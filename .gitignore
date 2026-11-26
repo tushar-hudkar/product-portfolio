@@ -45,3 +45,19 @@ next-env.d.ts
 
 # local Claude Code settings
 /.claude/
+
+# Source photos for the Flow B prototype (compressed copies live in public/)
+/maayka-source/
+
+# Private working notes for the case study (not public)
+/docs/
+
+# Flow A of the marketplace prototype: kept locally, not published.
+# Flow B reuses the shared shell, components, data and styles in src/prototype/marketplace.
+/src/app/prototype/marketplace/
+/src/prototype/marketplace/prototype.tsx
+/src/prototype/marketplace/components/amazon-mark.tsx
+/src/prototype/marketplace/overlays/
+/src/prototype/marketplace/screens/listing-products.tsx
+/src/prototype/marketplace/screens/product-detail.tsx
+/src/prototype/marketplace/styles/listing.css

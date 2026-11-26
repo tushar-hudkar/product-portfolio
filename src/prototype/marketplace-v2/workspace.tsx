@@ -1,0 +1,748 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  Award,
+  BadgeCheck,
+  Check,
+  ChevronDown,
+  CircleAlert,
+  CircleCheck,
+  Clock,
+  Download,
+  ExternalLink,
+  Eye,
+  Gauge,
+  Info,
+  MousePointerClick,
+  FileSpreadsheet,
+  ImageUp,
+  KeyRound,
+  Plus,
+  RefreshCw,
+  Rocket,
+  Send,
+  ShieldCheck,
+  Store,
+  TrendingUp,
+  TriangleAlert,
+  X,
+} from "lucide-react";
+import { Button, Progress, cx } from "../marketplace/components/ui";
+import { Checkbox, Spinner } from "../marketplace/components/controls";
+import { Modal, Popover } from "../marketplace/components/overlay";
+import { useToast } from "../marketplace/components/toast";
+import { useFlow } from "./store";
+import { Catalogue } from "./catalogue";
+import { Review } from "./review";
+import { Editor } from "./editor";
+import { PublishModal } from "./publish";
+import { ImportMoreModal, UploadPhotosModal, BulkUploadModal } from "./add-listings";
+import { SyncModal } from "./sync";
+import { Lift, MarketMark } from "./parts";
+import { catalog as maayka, catalogProducts, DRAFTS } from "./catalog";
+import { issuesFor } from "./rejections";
+
+type Dialog = null | "import" | "upload" | "csv" | "sync" | "publish";
+
+export function Workspace() {
+  const flow = useFlow();
+  const { catalog } = flow.shell.state;
+  const { stage } = flow.state;
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const close = () => setDialog(null);
+
+  if (catalog !== "ready") return <Connect />;
+
+  return (
+    <>
+      {stage === "editor" ? (
+        <Editor />
+      ) : stage === "review" ? (
+        <Review onPublish={() => setDialog("publish")} />
+      ) : (
+        <div className="pmb-page">
+          <WorkspaceHead onOpen={setDialog} />
+          <NextSteps onPublish={() => setDialog("publish")} onSync={() => setDialog("sync")} />
+          <Catalogue />
+        </div>
+      )}
+      {dialog === "import" && <ImportMoreModal onClose={close} />}
+      {dialog === "upload" && <UploadPhotosModal onClose={close} />}
+      {dialog === "csv" && <BulkUploadModal onClose={close} />}
+      {dialog === "sync" && <SyncModal onClose={close} />}
+      {dialog === "publish" && <PublishModal onClose={close} />}
+    </>
+  );
+}
+
+/* ── Header: account health, sync, add listings ───────── */
+
+function WorkspaceHead({ onOpen }: { onOpen: (d: Dialog) => void }) {
+  const flow = useFlow();
+  const [addOpen, setAddOpen] = useState(false);
+  const [connOpen, setConnOpen] = useState(false);
+  const healthy = flow.state.searchTerms;
+  const n = flow.products.length;
+
+  return (
+    <div className="pmb-head">
+      <div>
+        <h1 className="pm-title-lg">Amazon Listing</h1>
+        <div className="pmb-head__sub">
+          <span className="pm-caption pm-inline-icon">
+            <MarketMark /> preeti@maayka.co.in · Amazon.in · {n} listings
+          </span>
+          <span className="pm-anchor">
+            <button className={cx("pmb-conn", !healthy && "is-warn")} onClick={() => setConnOpen((o) => !o)} aria-expanded={connOpen}>
+              {healthy ? <CircleCheck aria-hidden="true" /> : <TriangleAlert aria-hidden="true" />}
+              {healthy ? "Connection healthy" : "Better keywords available"}
+              <ChevronDown aria-hidden="true" />
+            </button>
+            <Popover open={connOpen} onClose={() => setConnOpen(false)} className="pmb-conn-pop">
+              <p className="pm-overline">Connection check</p>
+              <IntegrationChecks compact minimal />
+            </Popover>
+          </span>
+        </div>
+      </div>
+      <div className="pmb-head__actions">
+        <Button size="sm" variant="ghost" icon={<RefreshCw />} onClick={() => onOpen("sync")}>
+          Sync<span className="pm-hide-sm"> with Seller Central</span>
+        </Button>
+        <span className="pm-anchor">
+          <Button size="sm" variant="primary" icon={<Plus />} iconAfter={<ChevronDown />} onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen}>
+            Add listings
+          </Button>
+          <Popover open={addOpen} onClose={() => setAddOpen(false)} align="end" className="pmb-add-pop">
+            {[
+              { id: "import" as const, icon: <MarketMark size={18} />, t: "Import more from Seller Central", d: "New, inactive or draft listings not in Dresma yet", tag: "Recommended" },
+              { id: "upload" as const, icon: <ImageUp aria-hidden="true" />, t: "Upload product photos", d: "AI writes the listing from your photos" },
+              { id: "csv" as const, icon: <FileSpreadsheet aria-hidden="true" />, t: "Bulk upload", d: "Spreadsheet + images, for many SKUs at once" },
+            ].map((o) => (
+              <button
+                key={o.id}
+                className="pmb-add-opt"
+                onClick={() => {
+                  setAddOpen(false);
+                  onOpen(o.id);
+                }}
+              >
+                <span className="pmb-add-opt__icon">{o.icon}</span>
+                <span>
+                  <span className="pm-title-sm">
+                    {o.t} {o.tag && <span className="pmb-pill">{o.tag}</span>}
+                  </span>
+                  <span className="pm-caption">{o.d}</span>
+                </span>
+              </button>
+            ))}
+          </Popover>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ── Next steps: replaces the old pipeline tabs ──────────
+   Only what needs the seller right now, in the order they'd do it. */
+
+function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () => void }) {
+  const flow = useFlow();
+  const notify = useToast();
+  const { items, run, lastRun, publish, publishIds, log } = flow.state;
+  const all = Object.values(items);
+  const n = (s: string) => all.filter((i) => i.status === s).length;
+  const review = n("review");
+  const approved = n("approved");
+  const designer = all.filter((i) => i.designer.length > 0).length;
+  const errors = all.filter((i) => i.status === "error");
+  const steps: React.ReactNode[] = [];
+
+  // Keyword suggestions are offered from the header pill ("Better keywords available"), not repeated here.
+
+  if (run === "running" && lastRun) {
+    const done = lastRun.ids.filter((id) => items[id].status !== "generating").length;
+    steps.push(
+      <Step key="run" tone="ai" icon={<Spinner size={16} />} title={`AI is improving ${lastRun.ids.length} listing${lastRun.ids.length > 1 ? "s" : ""}`} text="Scores update as each listing finishes. Keeps running if you leave.">
+        <span className="pmb-step__count">{done}/{lastRun.ids.length}</span>
+        <Progress value={(done / lastRun.ids.length) * 100} label="Improvement progress" />
+      </Step>,
+    );
+  }
+
+  if (errors.length) {
+    // One banner for all rejections: what's wrong in plain words, and a way straight to the fix.
+    const first = errors[0];
+    const names = errors.map((it) => flow.product(it.id).name);
+    const one = errors.length === 1;
+    const issues = issuesFor(first.id);
+    steps.push(
+      <Step
+        key="rejected"
+        tone="danger"
+        icon={<CircleAlert />}
+        title={one ? `Amazon rejected ${names[0]}` : `Amazon rejected ${errors.length} listings`}
+        text={
+          one
+            ? `${issues.map((i) => i.problem).join(". ")}. Fix it and resubmit; the rest of your listings are live.`
+            : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} each need a quick fix before they go live. The rest are live.`
+        }
+      >
+        <Button size="sm" variant="primary" onClick={() => flow.openEditor(first.id)}>
+          {one ? "Fix it" : "Start fixing"}
+        </Button>
+      </Step>,
+    );
+  }
+
+  if (review > 0 && run !== "running") {
+    steps.push(
+      <Step key="review" tone="warn" icon={<Check />} title={`${review} listing${review > 1 ? "s" : ""} ready for your review`} text="Compare before and after, then approve what should go to Amazon.">
+        <Button size="sm" variant="primary" iconAfter={<ArrowRight />} onClick={() => { flow.dismissRun(); flow.setStage("review"); }}>
+          Review changes
+        </Button>
+      </Step>,
+    );
+  }
+
+  if (approved > 0 && publish !== "running") {
+    steps.push(
+      <Step key="pub" tone="ok" icon={<Rocket />} title={`${approved} approved, ready to publish`} text="Nothing changes on Amazon until you publish.">
+        <Button size="sm" variant={review ? "secondary" : "primary"} onClick={onPublish}>
+          Publish to Amazon
+        </Button>
+      </Step>,
+    );
+  }
+
+  if (publish === "running") {
+    const done = publishIds.filter((id) => items[id].status !== "publishing").length;
+    steps.push(
+      <Step key="publishing" tone="info" icon={<Spinner size={16} />} title={`Publishing ${publishIds.length} listings to Amazon`} text="Amazon usually shows changes within 15 minutes.">
+        <span className="pmb-step__count">{done}/{publishIds.length}</span>
+        <Progress value={(done / publishIds.length) * 100} label="Publishing progress" />
+      </Step>,
+    );
+  }
+
+  // The latest thing that moved the catalogue score, until the seller dismisses it.
+  if (log.length > flow.state.seenLog && publish !== "running" && !errors.length) {
+    steps.push(
+      <Step
+        key="log"
+        tone="ok"
+        icon={<CircleCheck />}
+        title={log[0].text}
+        text={
+          log[0].to === log[0].from
+            ? "Catalogue score unchanged: the new listings score close to your average."
+            : log[0].to > log[0].from
+              ? "Catalogue score went up."
+              : "Catalogue score went down: new or edited listings score below your average. See the recommendations to lift them."
+        }
+      >
+        <Lift from={log[0].from} to={log[0].to} />
+        <button className="pm-icon-btn" aria-label="Dismiss" onClick={flow.dismissLog}>
+          <X aria-hidden="true" />
+        </button>
+      </Step>,
+    );
+  }
+
+  if (designer > 0) {
+    steps.push(
+      <Step key="designer" tone="ai" icon={<Clock />} title={`${designer} listing${designer > 1 ? "s" : ""} with Pro touch`} text="Our team delivers within 48 hours, then the work joins your review. Pro touch always meets the score benchmark.">
+        <Button size="sm" onClick={() => { flow.deliverDesigners(); notify({ message: "Pro touch delivered and waiting for your review." }); }}>
+          Simulate delivery
+        </Button>
+      </Step>,
+    );
+  }
+
+  // Only once something has gone live: right after import, nothing on Seller Central can have changed yet.
+  if (flow.state.syncs === 0 && !steps.length && all.some((i) => i.live.length > 0)) {
+    steps.push(
+      <Step key="sync" tone="info" icon={<RefreshCw />} title="Seller Central has changes since your import" text="Some listings were edited on Amazon and new ones were added.">
+        <Button size="sm" onClick={onSync}>
+          See changes
+        </Button>
+      </Step>,
+    );
+  }
+
+  if (!steps.length) return null;
+  return (
+    <section className="pmb-steps" aria-label="Next steps">
+      {steps}
+    </section>
+  );
+}
+
+function Step({ tone, icon, title, text, children }: { tone: "ok" | "warn" | "danger" | "ai" | "info"; icon: React.ReactNode; title: string; text: string; children?: React.ReactNode }) {
+  return (
+    <div className={cx("pmb-step", `is-${tone}`)}>
+      <span className="pmb-step__icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="pmb-step__text">
+        <span className="pm-title-sm">{title}</span>
+        <span className="pm-caption">{text}</span>
+      </span>
+      {children && <span className="pmb-step__act">{children}</span>}
+    </div>
+  );
+}
+
+/* ── Connection check ──────────────────────────────── */
+
+function IntegrationChecks({ compact, onlyMissing, minimal }: { compact?: boolean; onlyMissing?: boolean; minimal?: boolean }) {
+  const flow = useFlow();
+  const notify = useToast();
+  const [granting, setGranting] = useState(false);
+  const [tip, setTip] = useState(false);
+  const ok = flow.state.searchTerms;
+  const checks = [
+    { t: "Marketplace", short: "Amazon.in · INR · English", d: "Amazon.in · INR · English", pass: true },
+    { t: "Listings read & write access", short: "Read & write access", d: "Needed to publish improvements", pass: true },
+    { t: "Brand Registry found: Maayka", short: "Brand Registry: Maayka", d: "A+ content can be published", pass: true },
+    flow.state.autoSync
+      ? { t: "Daily sync from Seller Central", short: "Daily sync", d: "Edits and new listings come in once a day. You can also sync any time.", pass: true }
+      : { t: "Sync is manual", short: "Manual sync", d: "Use Sync to bring in edits and new listings from Seller Central.", pass: true },
+    { t: ok ? "Keyword suggestions use your search terms" : "Get better keyword suggestions", short: ok ? "Search terms shared" : "Search terms", d: ok ? "The words your shoppers actually type, from Amazon Brand Analytics" : "Share your Amazon search terms so we suggest the words your shoppers actually use.", pass: ok },
+  ];
+  return (
+    <ul className={cx("pmb-int", compact && "is-compact", minimal && "is-minimal")}>
+      {checks.filter((c) => !onlyMissing || !c.pass).map((c) => (
+        <li key={c.t} className={c.pass ? "is-pass" : "is-warn"}>
+          {c.pass ? <CircleCheck aria-hidden="true" /> : <TriangleAlert aria-hidden="true" />}
+          {c.pass ? (
+            minimal ? (
+              <span className="pmb-int__line">{c.short}</span>
+            ) : (
+              <span>
+                <span className="pm-title-sm">{c.t}</span>
+                <span className="pm-caption">{c.d}</span>
+              </span>
+            )
+          ) : (
+            <span className="pmb-int__title">
+              <span className={minimal ? "pmb-int__line" : "pm-title-sm"}>{minimal ? c.short : c.t}</span>
+              <span className="pm-anchor">
+                <button className="pmb-info" aria-label="About keyword suggestions" aria-expanded={tip} onClick={() => setTip((o) => !o)}>
+                  <Info aria-hidden="true" />
+                </button>
+                <Popover open={tip} onClose={() => setTip(false)} align="end" className="pmb-tip pmb-tip--up">
+                  <p className="pm-caption">{c.d}</p>
+                </Popover>
+              </span>
+            </span>
+          )}
+          {!c.pass && (
+            <Button
+              size="sm"
+              icon={granting ? <Spinner size={13} /> : undefined}
+              disabled={granting}
+              title="Re-authorizes Dresma on Amazon to share your Brand Analytics search terms"
+              onClick={() => {
+                setGranting(true);
+                setTimeout(() => {
+                  flow.reauthorize();
+                  setGranting(false);
+                  notify({ message: "Search terms shared. Keyword suggestions now use the words your shoppers type." });
+                }, 1100);
+              }}
+            >
+              {/* The header popover is narrow: the row already says "Search terms", so the button only needs the verb. */}
+              {minimal ? (granting ? "Sharing" : "Share") : "Share search terms"}
+            </Button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ── First run ─────────────────────────────────────────────
+   1. Integrate: a popup covers the sign-in and approval that happen on Amazon (Professional plan only).
+   2. It confirms the account is authenticated and shows the connection check.
+   3. The popup closes on the import step. Nothing changes on Amazon until they publish. */
+
+const authSteps = ["Signing in on Amazon", "Approving Dresma's access", "Checking marketplace and permissions", "Looking for Brand Registry"];
+const scanSteps = [`Reading ${maayka.length} listings`, "Detecting category and sub-category", "Finding missing details, images and A+", "Scoring against each category's guidelines", "Ranking what to fix first"];
+
+function Connect() {
+  const flow = useFlow();
+  const { shell } = flow;
+  const notify = useToast();
+  const { catalog } = shell.state;
+  const [authOpen, setAuthOpen] = useState(false);
+  const [planInfo, setPlanInfo] = useState(false);
+  const [draftTip, setDraftTip] = useState(false);
+  const [importInBg, setImportInBg] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [connected, setConnected] = useState(false);
+  const [skipDrafts, setSkipDrafts] = useState(true);
+  const [authStep, setAuthStep] = useState(0);
+  const [scanStep, setScanStep] = useState(0);
+  const importing = catalog === "importing";
+  const authDone = authStep >= authSteps.length;
+
+  useEffect(() => {
+    if (!authOpen || authDone) return;
+    const t = setTimeout(() => setAuthStep((s) => s + 1), authStep === 0 ? 1200 : 800);
+    return () => clearTimeout(t);
+  }, [authOpen, authStep, authDone]);
+  useEffect(() => {
+    if (!importing) return;
+    const t = setInterval(() => setScanStep((s) => s + 1), 1300);
+    return () => clearInterval(t);
+  }, [importing]);
+  useEffect(() => {
+    if (importing && scanStep >= scanSteps.length) {
+      shell.finishImport(catalogProducts());
+      notify({ message: `${maayka.length} listings imported, categorised and scored.` });
+    }
+  }, [scanStep, importing, shell, notify]);
+
+  const integrate = () => {
+    setAuthStep(0);
+    setAuthOpen(true);
+  };
+  const finishAuth = () => {
+    setAuthOpen(false);
+    setConnected(true);
+  };
+
+  return (
+    <div className="pmb-page">
+      <div className="pmb-head">
+        <div>
+          <h1 className="pm-title-lg">Amazon Listing</h1>
+          <p className="pm-caption pmb-connect__lede">Scores every listing against its category&apos;s guidelines, shows the biggest wins first and fixes them in your brand. You approve everything before it goes live.</p>
+        </div>
+      </div>
+
+      <div className="pmb-connect">
+        <section className="pm-card pmb-connect__card is-primary" aria-live="polite">
+          {importing ? (
+            <Progressing title="Importing and scoring" text="Running in the background. We'll notify you when your catalogue is ready." list={scanSteps} step={scanStep} />
+          ) : !connected ? (
+            <>
+              <span className="pmb-connect__icon">
+                <Store aria-hidden="true" />
+              </span>
+              <h2 className="pm-title-lg pmb-connect__title">Connect Amazon Seller Central</h2>
+
+              <div className="pmb-plan">
+                <span className="pmb-plan__q">
+                  Have a Professional selling plan?
+                  <span className="pm-anchor">
+                    <button className="pmb-info" aria-label="Why a Professional selling plan is needed" aria-expanded={planInfo} onClick={() => setPlanInfo((o) => !o)}>
+                      <Info aria-hidden="true" />
+                    </button>
+                    <Popover open={planInfo} onClose={() => setPlanInfo(false)} className="pmb-tip">
+                      <p className="pm-caption">Amazon only lets Professional accounts connect apps. Sign in as the account&apos;s primary user so every permission can be approved.</p>
+                    </Popover>
+                  </span>
+                </span>
+                <button className="pmb-link" onClick={() => setHelpOpen(true)}>
+                  Not yet? Get help
+                </button>
+              </div>
+
+              <div className="pmb-perms">
+                <p className="pm-overline">Dresma will ask Amazon to</p>
+                <ul>
+                  <li>
+                    <Eye aria-hidden="true" /> Read your listings, images and categories
+                  </li>
+                  <li>
+                    <Award aria-hidden="true" /> Check Brand Registry, so A+ content can be published
+                  </li>
+                  <li>
+                    <Send aria-hidden="true" /> Publish only the changes you approve
+                  </li>
+                </ul>
+              </div>
+
+              <Button variant="primary" size="lg" className="pmb-connect__cta" iconAfter={<ExternalLink />} onClick={integrate}>
+                Integrate an Amazon Seller Central account
+              </Button>
+              <p className="pm-caption pmb-connect__safe">
+                <ShieldCheck aria-hidden="true" /> Nothing changes on Amazon until you publish · Disconnect any time
+              </p>
+            </>
+          ) : (
+            <>
+              <ConnectedAccount brand="Maayka" />
+              {!flow.state.searchTerms && <IntegrationChecks compact onlyMissing />}
+
+              <div className="pmb-connect__block pmb-import">
+                <h3 className="pm-title-sm">Import your listings</h3>
+                <p className="pm-body pmb-muted">
+                  We found <strong>{maayka.length} active listings</strong>{skipDrafts ? "" : ` and ${DRAFTS} drafts`} on Amazon.in.
+                </p>
+                <ul className="pmb-next">
+                  <li>
+                    <Download aria-hidden="true" /> Copies titles, images, A+ and categories into Dresma
+                  </li>
+                  <li>
+                    <Gauge aria-hidden="true" /> Scores each one against its category&apos;s guidelines and lists what&apos;s missing
+                  </li>
+                  <li>
+                    <ShieldCheck aria-hidden="true" /> Nothing changes on Amazon until you review and publish
+                  </li>
+                </ul>
+                <div className="pmb-option">
+                  <Checkbox checked={skipDrafts} onChange={setSkipDrafts} label={`Skip ${DRAFTS} draft listings for now`} />
+                  <span className="pm-anchor">
+                    <button className="pmb-info" aria-label="About draft listings" aria-expanded={draftTip} onClick={() => setDraftTip((o) => !o)}>
+                      <Info aria-hidden="true" />
+                    </button>
+                    <Popover open={draftTip} onClose={() => setDraftTip(false)} className="pmb-tip pmb-tip--up">
+                      <p className="pm-caption">You can import them later from Add listings.</p>
+                    </Popover>
+                  </span>
+                </div>
+                <Button variant="primary" size="lg" className="pmb-connect__cta" onClick={() => shell.startImport()}>
+                  Import {skipDrafts ? maayka.length : maayka.length + DRAFTS} listings
+                </Button>
+              </div>
+            </>
+          )}
+        </section>
+
+        <aside className="pmb-side" aria-labelledby="pmb-side-title">
+          <h2 id="pmb-side-title" className="pm-title-sm">
+            What Amazon recommends, and how Dresma covers it
+          </h2>
+          <ul className="pmb-side__list">
+            <li>
+              <span className="pmb-side__icon">
+                <MousePointerClick aria-hidden="true" />
+              </span>
+              <span>
+                <span className="pm-title-sm">Conversion</span>
+                <span className="pm-caption">A pure-white main image, several angles and the words buyers search for. Dresma checks each one and fills the gaps.</span>
+              </span>
+            </li>
+            <li>
+              <span className="pmb-side__icon">
+                <Eye aria-hidden="true" />
+              </span>
+              <span>
+                <span className="pm-title-sm">Engagement</span>
+                <span className="pm-caption">Lifestyle views, a video and an infographic show size, use and key specs. Dresma adds what&apos;s missing.</span>
+              </span>
+            </li>
+            <li>
+              <span className="pmb-side__icon">
+                <TrendingUp aria-hidden="true" />
+              </span>
+              <span>
+                <span className="pm-title-sm">Sales</span>
+                <span className="pm-caption">
+                  <strong className="pmb-side__num">Up to 20% more sales</strong> from Premium A+ and up to 8% from Basic A+, according to Amazon. Dresma builds both.
+                </span>
+              </span>
+            </li>
+          </ul>
+          <p className="pm-caption pmb-side__src">
+            Amazon&apos;s own figures, not a guarantee.{" "}
+            <a href="https://sell.amazon.com/tools/a-content" target="_blank" rel="noreferrer">
+              Source
+            </a>
+          </p>
+        </aside>
+      </div>
+
+      {importing && !importInBg && (
+        <Modal
+          open
+          size="md"
+          className="pmb-auth-modal"
+          onClose={() => setImportInBg(true)}
+          title="Importing and scoring"
+          description="About a minute for most catalogues. You can leave; we'll notify you."
+          footer={<Button onClick={() => setImportInBg(true)}>Run in background</Button>}
+        >
+          <div className="pmb-auth">
+            <DataFlow count={Math.min(maayka.length, Math.round((scanStep / scanSteps.length) * maayka.length))} total={maayka.length} />
+            <ol className="pmb-scan">
+              {scanSteps.map((st, i) => (
+                <li key={st} className={cx(i < scanStep && "is-done", i === scanStep && "is-active")}>
+                  <span className="pmb-scan__dot">{i < scanStep ? <Check aria-hidden="true" /> : i === scanStep ? <Spinner size={12} /> : null}</span>
+                  {st}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Modal>
+      )}
+
+      {helpOpen && (
+        <Modal
+          open
+          size="md"
+          onClose={() => setHelpOpen(false)}
+          title="Need help with Seller Central?"
+          description="No Professional selling plan yet, or not the primary user? Our team can set it up with you."
+          footer={
+            <>
+              <Button onClick={() => setHelpOpen(false)}>Not now</Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setHelpOpen(false);
+                  notify({ message: "Thanks. Our team will contact you within one business day." });
+                }}
+              >
+                Request a call
+              </Button>
+            </>
+          }
+        >
+          <ul className="pmb-next">
+            <li>
+              <BadgeCheck aria-hidden="true" /> Upgrade to the Professional selling plan
+            </li>
+            <li>
+              <KeyRound aria-hidden="true" /> Connect as the account&apos;s primary user
+            </li>
+            <li>
+              <Award aria-hidden="true" /> Enrol in Brand Registry to publish A+ content
+            </li>
+          </ul>
+        </Modal>
+      )}
+
+      {authOpen && (
+        <Modal
+          open
+          size="md"
+          className="pmb-auth-modal"
+          onClose={() => setAuthOpen(false)}
+          title={authDone ? "Account authenticated" : "Connecting to Amazon"}
+          description={authDone ? undefined : "Sign-in and approval happen on Amazon's side. Dresma never sees your password."}
+          footer={
+            authDone ? (
+              <Button variant="primary" iconAfter={<ArrowRight />} onClick={finishAuth}>
+                Continue to import
+              </Button>
+            ) : (
+              <Button onClick={() => setAuthOpen(false)}>Cancel</Button>
+            )
+          }
+        >
+          {authDone ? (
+            <div className="pmb-auth">
+              <ConnectedAccount />
+              <p className="pm-overline">Connection check</p>
+              <IntegrationChecks compact />
+              {!flow.state.searchTerms && <p className="pm-caption">Optional: you can import now and share search terms later.</p>}
+            </div>
+          ) : (
+            <div className="pmb-auth">
+              <div className="pmb-auth__link" aria-hidden="true">
+                <span className="pmb-auth__tile">
+                  <span className="pmb-dresma-mark" />
+                </span>
+                <span className="pmb-auth__dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="pmb-auth__tile">
+                  <MarketMark size={32} />
+                </span>
+              </div>
+              <ol className="pmb-scan">
+                {authSteps.map((s, i) => (
+                  <li key={s} className={cx(i < authStep && "is-done", i === authStep && "is-active")}>
+                    <span className="pmb-scan__dot">{i < authStep ? <Check aria-hidden="true" /> : i === authStep ? <Spinner size={12} /> : null}</span>
+                    {s}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/** The account the seller just connected: the headline of the connected state. */
+function ConnectedAccount({ brand }: { brand?: string }) {
+  return (
+    <div className="pmb-account">
+      <span className="pmb-account__mark" aria-hidden="true">
+        <MarketMark size={28} />
+      </span>
+      <span className="pmb-account__text">
+        <span className="pm-title-sm">preeti@maayka.co.in</span>
+        <span className="pm-caption">Amazon.in · Seller Central{brand ? ` · Brand: ${brand}` : ""}</span>
+      </span>
+      <span className="pmb-account__status">
+        <CircleCheck aria-hidden="true" /> Connected
+      </span>
+    </div>
+  );
+}
+
+/** Listings travelling from the Amazon store into Dresma while the catalogue imports. */
+function DataFlow({ count, total }: { count: number; total: number }) {
+  return (
+    <div className="pmb-flow">
+      <div className="pmb-flow__row" aria-hidden="true">
+        <span className="pmb-flow__node">
+          <span className="pmb-flow__tile">
+            <MarketMark size={30} />
+          </span>
+          <span className="pmb-flow__label">Amazon store</span>
+        </span>
+        <span className="pmb-flow__track">
+          {[0, 1, 2, 3].map((i) => (
+            <i key={i} className="pmb-flow__packet" style={{ animationDelay: `${i * 0.5}s` }}>
+              <b />
+              <b />
+            </i>
+          ))}
+        </span>
+        <span className="pmb-flow__node">
+          <span className="pmb-flow__tile is-dresma">
+            <span className="pmb-dresma-mark" />
+          </span>
+          <span className="pmb-flow__label">Dresma</span>
+        </span>
+      </div>
+      <p className="pm-caption pmb-flow__count" aria-live="polite">
+        <strong>{count}</strong> of {total} listings in Dresma
+      </p>
+    </div>
+  );
+}
+
+function Progressing({ title, text, list, step }: { title: string; text: string; list: string[]; step: number }) {
+  return (
+    <>
+      <span className="pmb-connect__icon is-busy">
+        <Spinner size={22} />
+      </span>
+      <div className="pmb-connect__intro">
+        <h2 className="pm-title-md">{title}</h2>
+        <p className="pm-body pmb-muted">{text}</p>
+      </div>
+      <ol className="pmb-scan">
+        {list.map((s, i) => (
+          <li key={s} className={cx(i < step && "is-done", i === step && "is-active")}>
+            <span className="pmb-scan__dot">{i < step ? <Check aria-hidden="true" /> : i === step ? <Spinner size={12} /> : null}</span>
+            {s}
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
