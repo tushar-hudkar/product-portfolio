@@ -4,8 +4,10 @@
  */
 
 /* ── Readable type (Flow B only) ───────────────
-   Modelled on Airbnb's listing highlights: 16px titles in near-black,
-   14px supporting text in a mid grey with 20px line height. Both pass WCAG AA. */
+   Calm scale, modelled on Airbnb's qualities (not its look): size and weight step down together,
+   so a heading never shouts louder than its job. Page 22/600 · section 16/600 · item 14/500 ·
+   body 15 · supporting 14 grey. Item titles and supporting text share a size and differ by
+   weight and colour, like a list row. All text passes WCAG AA. */
 .pm.pmb-root {
   --pm-text: #222222;           /* 15.9:1 on white */
   --pm-text-secondary: #6a6a6a; /* 5.4:1 on white */
@@ -13,12 +15,20 @@
   --pm-text-sm: 0.875rem;       /* 13 → 14 */
   --pm-credit: #c2410c;         /* credit orange, darkened to 5.2:1 for text */
   --pm-success-fg: #166534;     /* green text, 7:1 on white and still 6:1 on tinted panels */
+  /* Score red and green, one step deeper so white text on them passes AA (4.8:1 and 5.0:1).
+     Used everywhere a score colour appears (rings, table bars, the health bar), so they always match. */
+  --pm-score-low: #d03b3b;
+  --pm-score-high: #15803d;
 }
-.pmb-root .pm-title-sm { font-size: 1rem; line-height: 1.25rem; font-weight: var(--pm-weight-semibold); }
-.pmb-root .pm-title-md { font-size: 1.125rem; line-height: 1.5rem; }
-.pmb-root .pm-body { font-size: 1rem; line-height: 1.5rem; color: var(--pm-text-secondary); }
+.pmb-root .pm-title-lg { font-size: 1.375rem; line-height: 1.75rem; }
+.pmb-root .pm-title-md { font-size: 1rem; line-height: 1.5rem; }
+.pmb-root .pm-title-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: var(--pm-weight-medium); }
+.pmb-root .pm-body { font-size: 0.9375rem; line-height: 1.375rem; color: var(--pm-text-secondary); }
 .pmb-root .pm-caption { font-size: 0.875rem; line-height: 1.25rem; color: var(--pm-text-secondary); }
 .pmb-root .pm-overline { font-size: 0.75rem; }
+/* Emphasis inside sentences: a step up from regular, not the browser's 700. */
+.pmb-root .pm-score__num { font-weight: var(--pm-weight-semibold); }
+.pmb-root strong, .pmb-root b { font-weight: var(--pm-weight-semibold); }
 
 /* ── Page frame ───────────────────────────────── */
 .pmb-page {
@@ -36,14 +46,17 @@
 .pmb-warn-text { color: var(--pm-warning-fg); }
 .pmb-ok { color: var(--pm-success); }
 .pmb-danger { color: var(--pm-danger); }
+/* Text links ("Show 2 more", "Change", "Show all 20", "How scores work", sources, rail fixes):
+   one quiet treatment everywhere: 12px semibold, no underline at rest, underline on hover. The semibold
+   weight (not colour alone) sets them apart from the regular grey text around them (WCAG 1.4.1). */
 .pmb-link {
   display: inline-flex; align-items: center; gap: 4px;
-  font: inherit; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-semibold);
-  color: var(--pm-text); text-decoration: underline; text-underline-offset: 3px;
+  font: inherit; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-semibold);
+  color: var(--pm-text-secondary); text-decoration: none;
   background: none; border: 0; padding: 0; cursor: pointer;
 }
 .pmb-link svg { width: 14px; height: 14px; }
-.pmb-link:hover { color: var(--pm-ai-strong); }
+.pmb-link:hover { color: var(--pm-text); }
 
 .pmb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--pm-space-4); flex-wrap: wrap; }
 .pmb-head__sub { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
@@ -83,7 +96,7 @@
 
 /* ── Catalogue: health ────────────────────────── */
 .pmb-cat { display: grid; gap: var(--pm-space-6); }
-.pmb-stat { font-size: var(--pm-text-2xl); font-weight: var(--pm-weight-bold); letter-spacing: var(--pm-tracking-tight); font-variant-numeric: tabular-nums; }
+.pmb-stat { font-size: var(--pm-text-2xl); font-weight: var(--pm-weight-semibold); letter-spacing: var(--pm-tracking-tight); font-variant-numeric: tabular-nums; }
 .pmb-stat.is-ok { color: var(--pm-success-fg); }
 .pmb-stat.is-ai { color: var(--pm-ai-strong); }
 
@@ -116,7 +129,7 @@
 .pmb-thumb.is-flip, .is-flip { transform: scaleX(-1); }
 
 .pmb-scorecell { display: flex; align-items: center; gap: var(--pm-space-2); font-variant-numeric: tabular-nums; }
-.pmb-scorecell__num { width: 24px; font-weight: var(--pm-weight-bold); font-size: var(--pm-text-md); }
+.pmb-scorecell__num { width: 24px; font-weight: var(--pm-weight-semibold); font-size: var(--pm-text-md); }
 .pmb-scorecell__num.is-low { color: var(--pm-danger-fg); }
 .pmb-scorecell__num.is-mid { color: var(--pm-warning-fg); }
 .pmb-scorecell__num.is-high { color: var(--pm-success-fg); }
@@ -169,7 +182,7 @@
 .pmb-checks .is-pass .pm-body { color: var(--pm-text-secondary); }
 .pmb-checks.is-compact li { padding: var(--pm-space-2) 0; }
 
-.pmb-lift { display: inline-flex; align-items: center; gap: 4px; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-bold); font-variant-numeric: tabular-nums; color: var(--pm-text-tertiary); }
+.pmb-lift { display: inline-flex; align-items: center; gap: 4px; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-semibold); font-variant-numeric: tabular-nums; color: var(--pm-text-tertiary); }
 .pmb-lift .is-low { color: var(--pm-danger-fg); }
 .pmb-lift .is-mid { color: var(--pm-warning-fg); }
 .pmb-lift .is-high { color: var(--pm-success-fg); }
@@ -247,7 +260,7 @@
 .pmb-run__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--pm-space-4); }
 .pmb-run__head > div { display: grid; gap: 8px; }
 .pmb-run__head .pm-inline-icon { gap: var(--pm-space-2); }
-.pmb-run__count { font-size: var(--pm-text-2xl); font-weight: var(--pm-weight-bold); font-variant-numeric: tabular-nums; }
+.pmb-run__count { font-size: var(--pm-text-2xl); font-weight: var(--pm-weight-semibold); font-variant-numeric: tabular-nums; }
 .pmb-run__stats { display: flex; gap: var(--pm-space-6); flex-wrap: wrap; font-size: var(--pm-text-sm); color: var(--pm-text-secondary); }
 .pmb-run__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--pm-space-2); }
 .pmb-run__tile { position: relative; aspect-ratio: 1; border-radius: var(--pm-radius-md); overflow: hidden; }
@@ -559,36 +572,59 @@
 .pmb-step__count { font-size: var(--pm-text-sm); font-weight: var(--pm-weight-semibold); font-variant-numeric: tabular-nums; }
 
 /* Listing health */
-.pmb-health { padding: var(--pm-space-5) var(--pm-space-6); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: var(--pm-space-6); align-items: center; }
+/* Bands get the room; the score box is only as wide as its content (ring + one-line status) */
+.pmb-health { padding: var(--pm-space-6); display: grid; grid-template-columns: minmax(0, 1fr) fit-content(460px); gap: var(--pm-space-4) var(--pm-space-6); align-items: start; }
+.pmb-health__head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-3); }
 .pmb-health__main { display: grid; gap: var(--pm-space-3); min-width: 0; }
-.pmb-health__top { display: grid; gap: 8px; }
-.pmb-bands { display: flex; height: 36px; gap: 3px; border-radius: var(--pm-radius-md); overflow: hidden; }
+.pmb-health__top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pm-space-3); }
+.pmb-health__hint { font-size: var(--pm-text-xs); color: var(--pm-text-secondary); white-space: nowrap; }
+/* Thin bar in the same colours as the score ring: it shows the shape of the split without shouting.
+   Counts are text in the legend, so the colours aren't the only carrier of information. */
+/* Bands in the same score colours as the table bars and the ring, counts written straight on them at 14px
+   semibold: white on red 4.8:1, white on green 5.0:1, dark on amber 7.5:1 (all AA). Each segment is a 28px
+   button that filters the table. */
+.pmb-bands { display: flex; height: 28px; gap: 3px; border-radius: var(--pm-radius-sm); overflow: hidden; }
 .pmb-bands__seg {
-  min-width: 36px; border: 0; cursor: pointer; display: flex; align-items: center; padding: 0 var(--pm-space-3);
-  font: inherit; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-bold); color: #fff; transition: filter var(--pm-duration-fast), flex-grow var(--pm-duration) var(--pm-ease);
+  min-width: 36px; padding: 0 10px; border: 0; display: flex; align-items: center; cursor: pointer;
+  font: inherit; font-size: var(--pm-text-md); font-weight: var(--pm-weight-semibold); line-height: 1; font-variant-numeric: tabular-nums; color: #fff;
+  transition: flex-grow var(--pm-duration) var(--pm-ease), opacity var(--pm-duration-fast), filter var(--pm-duration-fast);
 }
-.pmb-bands__seg:hover { filter: brightness(0.92); }
-.pmb-bands__seg:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: -2px; }
-/* Darker fills so the counts on them pass 4.5:1 (white on red-700 6.5:1, dark on amber 7:1, white on green-700 5:1). */
-.pmb-bands__seg.is-low { background: var(--pm-red-700); }
+.pmb-bands__seg.is-low { background: var(--pm-score-low); }
 .pmb-bands__seg.is-mid { background: var(--pm-score-mid); color: var(--pm-text); }
-.pmb-bands__seg.is-high { background: var(--pm-green-700); }
-.pmb-bands__legend { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--pm-space-4); flex-wrap: wrap; font-size: var(--pm-text-xs); color: var(--pm-text-secondary); }
+.pmb-bands__seg.is-high { background: var(--pm-score-high); }
+.pmb-bands__seg:hover { filter: brightness(0.94); }
+/* Picking a band changes nothing on the bar: the table's filter chip and the filtered list show the choice (aria-pressed tells screen readers). */
+.pmb-bands__seg:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: -2px; }
+.pmb-bands__legend { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--pm-space-5); flex-wrap: wrap; align-items: center; font-size: var(--pm-text-xs); color: var(--pm-text-secondary); }
 .pmb-bands__legend li { display: inline-flex; align-items: center; gap: 6px; }
-.pmb-bands__legend li::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
-.pmb-bands__legend .is-low::before { background: var(--pm-red-700); }
-.pmb-bands__legend .is-mid::before { background: var(--pm-score-mid); }
-.pmb-bands__legend .is-high::before { background: var(--pm-green-700); }
-.pmb-bands__legend .is-draft::before { background: transparent; border: 1px dashed var(--pm-text-tertiary); }
-.pmb-health__score { display: flex; align-items: center; gap: var(--pm-space-4); padding-left: var(--pm-space-6); border-left: 1px solid var(--pm-border); }
-.pmb-health__score > div { display: grid; gap: 4px; }
-.pmb-health__score svg.lucide { width: 14px; height: 14px; }
-.pmb-health__why { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pmb-bands__legend li::before { content: ""; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.pmb-bands__legend li.is-low::before { background: var(--pm-score-low); }
+.pmb-bands__legend li.is-mid::before { background: var(--pm-score-mid); }
+.pmb-bands__legend li.is-high::before { background: var(--pm-score-high); }
+
+.pmb-bands__legend li.is-draft::before { content: ""; width: 10px; height: 10px; border-radius: 2px; border: 1px dashed var(--pm-text-tertiary); box-sizing: border-box; }
+/* Both halves are outlined boxes (1px border, no fill): aligned, light, and they leave the colour to the data. */
+.pmb-health__score { display: grid; gap: 8px; align-content: start; min-width: 0; padding: var(--pm-space-5); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg); }
+.pmb-health__main { padding: var(--pm-space-5); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg); }
+.pmb-health h3.pm-overline { margin: 0; }
+.pmb-health__scorebody { display: flex; align-items: center; gap: var(--pm-space-4); min-width: 0; }
+.pmb-health__scoretext { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; } /* track can shrink, so the one-line status truncates instead of overflowing on phones */
+.pmb-health__score svg.lucide { width: 14px; height: 14px; flex: none; }
+/* One status line, always one line: the sentence truncates with "…" (full text on hover), the number never does */
+.pmb-health__line { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.pmb-health__line > strong { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.pmb-health__line > strong.is-up { color: var(--pm-success-fg); }
+.pmb-health__line > strong.is-down { color: var(--pm-danger-fg); }
+.pmb-health__linetext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pmb-health__linetext strong { color: inherit; }
+.pmb-health__line:not(.pmb-ai-text) .pmb-health__linetext strong { color: var(--pm-text); }
+.pmb-health__note { font-size: var(--pm-text-xs); }
+.pmb-tring__target { stroke: var(--pm-ai); opacity: 0.22; }
 .pmb-info { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 0; background: none; border-radius: 50%; color: var(--pm-text-tertiary); cursor: help; }
 .pmb-info:hover { color: var(--pm-text); background: var(--pm-surface-hover); }
 
 /* AI recommendations */
-.pmb-recs { padding: var(--pm-space-5) var(--pm-space-6); display: grid; gap: var(--pm-space-4); }
+.pmb-recs { padding: var(--pm-space-6); display: grid; gap: var(--pm-space-4); }
 .pmb-recs.is-empty { display: flex; align-items: center; gap: var(--pm-space-3); }
 .pmb-recs__head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--pm-space-4); flex-wrap: wrap; }
 .pmb-recs__head > div:first-child { display: grid; gap: 8px; max-width: 62ch; }
@@ -600,7 +636,7 @@
   padding: var(--pm-space-4); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg);
 }
 .pmb-rec.is-top { border-color: var(--pm-ai-soft-2); background: linear-gradient(90deg, var(--pm-ai-soft), transparent 70%); }
-.pmb-rec__rank { font-size: var(--pm-text-lg); font-weight: var(--pm-weight-bold); color: var(--pm-text-tertiary); text-align: center; font-variant-numeric: tabular-nums; }
+.pmb-rec__rank { font-size: var(--pm-text-md); font-weight: var(--pm-weight-semibold); color: var(--pm-text-tertiary); text-align: center; font-variant-numeric: tabular-nums; }
 .pmb-rec.is-top .pmb-rec__rank { color: var(--pm-ai-strong); }
 .pmb-rec__icon { width: 36px; height: 36px; border-radius: var(--pm-radius-md); display: grid; place-items: center; background: var(--pm-ai-soft); color: var(--pm-ai-strong); }
 .pmb-rec__icon svg { width: 18px; height: 18px; }
@@ -719,7 +755,8 @@
 
 @media (max-width: 1023px) {
   .pmb-health { grid-template-columns: minmax(0, 1fr); }
-  .pmb-health__score { padding-left: 0; border-left: 0; padding-top: var(--pm-space-4); border-top: 1px solid var(--pm-border); }
+
+  .pmb-health__head { grid-column: 1; }
   .pmb-rec { grid-template-columns: 24px 36px minmax(0, 1fr); }
   .pmb-rec__act { grid-column: 3; }
 }
@@ -784,7 +821,7 @@
 
 /* How scoring works */
 .pmb-how-link { font-size: var(--pm-text-xs); color: var(--pm-text-secondary); text-decoration: none; }
-.pmb-how-link:hover { text-decoration: underline; }
+.pmb-how-link:hover { color: var(--pm-text); }
 .pmb-how-link svg { width: 13px; height: 13px; }
 .pmb-howsc { display: grid; gap: var(--pm-space-4); }
 .pmb-howsc__table { width: 100%; border-collapse: collapse; font-size: var(--pm-text-sm); }
@@ -915,7 +952,6 @@
 .pmb-plan { width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--pm-space-2) var(--pm-space-4); padding: var(--pm-space-3) var(--pm-space-4); border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle); font-size: var(--pm-text-sm); color: var(--pm-text); font-weight: var(--pm-weight-medium); }
 .pmb-plan__q { display: inline-flex; align-items: center; gap: 4px; }
 .pmb-plan .pmb-info svg { width: 16px; height: 16px; }
-.pmb-plan .pmb-link { font-size: var(--pm-text-sm); }
 .pmb-tip { width: min(300px, calc(100vw - 32px)); padding: var(--pm-space-3) var(--pm-space-4); }
 .pmb-tip .pm-caption { margin: 0; color: var(--pm-text); }
 
@@ -930,7 +966,8 @@
 .pmb-side__icon svg { width: 16px; height: 16px; }
 .pmb-side__num { color: var(--pm-text); font-weight: var(--pm-weight-semibold); }
 .pmb-side__src { margin: 0; }
-.pmb-side__src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; display: inline-flex; min-height: 24px; align-items: center; }
+.pmb-side__src a { font-weight: var(--pm-weight-semibold); color: var(--pm-text-secondary); text-decoration: none; display: inline-flex; min-height: 24px; align-items: center; }
+.pmb-side__src a:hover { color: var(--pm-text); }
 
 /* Recommendations: a narrower, tinted "learn" panel, clearly apart from the action card */
 @media (min-width: 1024px) { .pmb-root .pmb-connect { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } }
@@ -1255,7 +1292,7 @@
 .pmb-pkg2__freebadge { padding: 3px 10px; line-height: 1rem; }
 /* Brand change is a quiet, secondary action inside the field */
 .pmb-brandf__name { flex: 1; min-width: 0; }
-.pmb-root .pmb-brandf__change { flex: none; min-height: 24px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-medium); color: var(--pm-text-secondary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; justify-self: auto; }
+.pmb-root .pmb-brandf__change { flex: none; min-height: 24px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-semibold); color: var(--pm-text-secondary); text-decoration: none; cursor: pointer; justify-self: auto; }
 .pmb-root .pmb-brandf__change:hover { color: var(--pm-text); }
 .pmb-brandf.is-inline { grid-template-columns: 1fr; }
 
@@ -1428,7 +1465,7 @@
 .pmb-ed__back svg { width: 18px; height: 18px; }
 .pmb-ed__id { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .pmb-crumbs__link { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; min-height: 24px; }
-.pmb-crumbs__link:hover { color: var(--pm-text); text-decoration: underline; }
+.pmb-crumbs__link:hover { color: var(--pm-text); }
 .pmb-ed__switch { min-width: 0; max-width: 100%; }
 .pmb-ed__title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; margin-left: -6px; padding: 2px 6px; border-radius: var(--pm-radius-md); background: none; border: 0; font: inherit; color: var(--pm-text); cursor: pointer; text-align: left; }
 .pmb-ed__title:hover { background: var(--pm-surface-hover); }
@@ -1471,17 +1508,17 @@
 .pmb-rail__how { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-2); }
 .pmb-rail__expert .pm-title-sm { display: flex; align-items: center; gap: var(--pm-space-2); }
 .pmb-rail__expert > .pm-btn { justify-self: start; }
-.pmb-root .pmb-ed__rail .pmb-bd { gap: var(--pm-space-4); }
-.pmb-root .pmb-ed__rail .pmb-bd.is-compact .pmb-bd__row { grid-template-columns: 20px minmax(0, 1fr); gap: 4px var(--pm-space-3); padding: 0; border: 0; border-radius: 0; background: none; }
-.pmb-root .pmb-ed__rail .pmb-bd.is-compact .pmb-bd__icon { width: 20px; height: 20px; background: none; }
-.pmb-root .pmb-ed__rail .pmb-bd__icon svg { width: 18px; height: 18px; }
-.pmb-root .pmb-ed__rail .pmb-bd__row.is-full .pmb-bd__icon { background: none; color: var(--pm-success-fg); }
+.pmb-root .pmb-bd.is-compact { gap: var(--pm-space-4); }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row { grid-template-columns: 20px minmax(0, 1fr); gap: 4px var(--pm-space-3); padding: 0; border: 0; border-radius: 0; background: none; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__icon { width: 20px; height: 20px; background: none; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__icon svg { width: 18px; height: 18px; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row.is-full .pmb-bd__icon { background: none; color: var(--pm-success-fg); }
 /* Per-part fixes read as text links, so the rail has one button: Fix all */
-.pmb-root .pmb-ed__rail .pmb-bd.is-compact .pmb-bd__row > .pm-btn {
+.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn {
   grid-column: 2; justify-self: start; height: auto; min-height: 24px; padding: 0; border: 0; background: none; box-shadow: none;
-  color: var(--pm-ai-strong); font-size: var(--pm-text-sm); font-weight: var(--pm-weight-semibold);
+  color: var(--pm-ai-strong); font-size: var(--pm-text-xs); font-weight: var(--pm-weight-semibold);
 }
-.pmb-root .pmb-ed__rail .pmb-bd.is-compact .pmb-bd__row > .pm-btn:hover:not(:disabled) { text-decoration: underline; background: none; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn:hover:not(:disabled) { color: var(--pm-ai); background: none; }
 
 @media (max-width: 1023px) {
   .pmb-ed { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "rail" "main"; }
@@ -1508,7 +1545,7 @@
   .pmb-ed__main { padding: var(--pm-space-4) var(--pm-space-4) 96px; }
   .pmb-root .pm-popover.pmb-ed__menu { width: min(380px, calc(100vw - 32px)); }
 }
-.pmb-root .pmb-ed__rail .pmb-bd.is-compact .pmb-bd__row > .pm-btn svg { display: none; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn svg { display: none; }
 
 /* Fix all on a partly improved listing: finished work is kept */
 .pmb-kept { display: flex; gap: var(--pm-space-3); align-items: flex-start; padding: var(--pm-space-3) var(--pm-space-4); border-radius: var(--pm-radius-md); background: var(--pm-success-soft); }
@@ -1516,22 +1553,26 @@
 .pmb-kept > div { display: grid; gap: 4px; }
 .pmb-kept .pm-caption { color: var(--pm-text); }
 
-/* Score by part (rail): each part its own grey tile, smaller type, fix link on the advice line */
-.pmb-root .pmb-ed__rail .pmb-bd { gap: var(--pm-space-2); }
-.pmb-root .pmb-ed__rail .pmb-bd.is-compact .pmb-bd__row {
+/* Score by part (product page rail and quick view): each part its own grey tile, smaller type,
+   fix link on the advice line. The advice stays on one line and truncates with "…"; the points it adds never get cut. */
+.pmb-root .pmb-bd.is-compact { gap: var(--pm-space-2); }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row {
   position: relative; grid-template-columns: 18px minmax(0, 1fr); gap: var(--pm-space-3); align-items: start;
   padding: var(--pm-space-3); border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle);
 }
-.pmb-root .pmb-ed__rail .pmb-bd.is-compact .pmb-bd__icon { width: 18px; height: 18px; margin-top: 1px; }
-.pmb-root .pmb-ed__rail .pmb-bd__icon svg { width: 16px; height: 16px; }
-.pmb-root .pmb-ed__rail .pmb-bd__main { gap: 6px; }
-.pmb-root .pmb-ed__rail .pmb-bd__top .pm-title-sm { font-size: var(--pm-text-md); line-height: 1.25rem; font-weight: var(--pm-weight-semibold); }
-.pmb-root .pmb-ed__rail .pmb-bd__pts { font-size: var(--pm-text-xs); color: var(--pm-text-secondary); }
-.pmb-root .pmb-ed__rail .pmb-bd__pts strong { font-size: var(--pm-text-md); }
-.pmb-root .pmb-ed__rail .pmb-bd__bar { height: 4px; background: var(--pm-surface); }
-.pmb-root .pmb-ed__rail .pmb-bd__adv { font-size: var(--pm-text-xs); line-height: 1rem; color: var(--pm-text-secondary); }
-.pmb-root .pmb-ed__rail .pmb-bd__row:has(> .pm-btn) .pmb-bd__adv { padding-right: 76px; }
-.pmb-root .pmb-ed__rail .pmb-bd.is-compact .pmb-bd__row > .pm-btn {
+.pmb-root .pmb-bd.is-compact .pmb-bd__icon { width: 18px; height: 18px; margin-top: 1px; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__icon svg { width: 16px; height: 16px; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__main { gap: 6px; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__top .pm-title-sm { font-size: var(--pm-text-md); line-height: 1.25rem; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__pts { font-size: var(--pm-text-xs); color: var(--pm-text-secondary); }
+.pmb-root .pmb-bd.is-compact .pmb-bd__pts strong { font-size: var(--pm-text-md); }
+.pmb-root .pmb-bd.is-compact .pmb-bd__bar { height: 4px; background: var(--pm-surface); }
+.pmb-root .pmb-bd.is-compact .pmb-bd__adv { font-size: var(--pm-text-xs); line-height: 1rem; color: var(--pm-text-secondary); }
+.pmb-root .pmb-bd__adv.is-line { display: flex; align-items: baseline; gap: 4px; min-width: 0; white-space: nowrap; }
+.pmb-root .pmb-bd__advtext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pmb-root .pmb-bd__adv.is-line > :not(.pmb-bd__advtext) { flex: none; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row:has(> .pm-btn) .pmb-bd__adv { padding-right: 76px; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn {
   position: absolute; right: var(--pm-space-3); bottom: 10px; min-height: 20px; font-size: var(--pm-text-xs);
 }
 
@@ -1539,7 +1580,7 @@
    AI actions are purple; Pro touch is ordered with the everyday black/outline buttons and a gem,
    so "purple = AI, free" never blurs with "people, credits". */
 .pmb-root .pm-btn.is-pro { color: var(--pm-text); }
-.pmb-root .pmb-ed__rail .pmb-bd.is-compact .pmb-bd__row > .pm-btn.is-pro { color: var(--pm-text); text-decoration: underline; text-underline-offset: 2px; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn.is-pro { color: var(--pm-text); }
 .pmb-bd__protag { color: var(--pm-text-secondary); }
 .pmb-slot.is-pro { border-style: solid; border-color: var(--pm-border-strong); color: var(--pm-text); }
 .pmb-slot.is-pro span { font-weight: var(--pm-weight-bold); }
@@ -1772,10 +1813,166 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-peek__cat .pmb-catfield .pm-title-sm { font-size: var(--pm-text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--pm-text-secondary); }
 /* "Change" is available but quiet: same size as the category, secondary colour, right next to it */
 .pmb-catfield__row { justify-content: flex-start; gap: var(--pm-space-3); }
-.pmb-catfield__row .pmb-link {
-  font-size: var(--pm-text-xs); font-weight: var(--pm-weight-regular); color: var(--pm-text-secondary);
-  text-decoration: underline; text-decoration-color: var(--pm-border-strong); text-underline-offset: 3px;
+/* Category picker hangs from the category row, not from the "Change" link: it starts at the row's
+   left edge and is never wider than the row, so it can't overflow a drawer or card. Before, it started
+   at the link and ran past the quick view's right edge; the drawer then scrolled sideways to show it. */
+.pmb-root .pmb-catfield__row { position: relative; }
+.pmb-root .pmb-catfield__row > .pm-anchor { position: static; }
+.pmb-root .pmb-catpick { left: 0; right: auto; width: min(280px, 100%); }
+
+/* ── Mobile: a companion. Desk jobs show a clear "open this on your computer" note ── */
+.pmb-desknote { display: flex; gap: var(--pm-space-3); align-items: flex-start; padding: var(--pm-space-4); border-radius: var(--pm-radius-md); background: var(--pm-info-soft, var(--pm-surface-subtle)); }
+.pmb-desknote > svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--pm-text-secondary); }
+.pmb-desknote > div { display: grid; gap: 4px; justify-items: start; }
+.pmb-desknote .pm-btn { margin-top: var(--pm-space-2); }
+.pmb-desknote.is-compact { padding: var(--pm-space-3); }
+
+@media (max-width: 767px) {
+  /* Listing rows as cards: the name gets the full width; selecting many for bulk work is a desk job */
+  .pmb-root .pmb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "p p" "s b"; row-gap: var(--pm-space-2); }
+  .pmb-root .pmb-row > :nth-child(1) { display: none; }
+  .pmb-root .pmb-row > :nth-child(4) { display: none; }
+  .pmb-root .pmb-row--head { display: none; }
+  .pmb-root .pmb-row__product .pm-title-sm { white-space: normal; }
+  .pmb-root .pmb-bulk { display: none; }
+
+  /* Product page: the score panel's part list folds away, so images and content come sooner */
+  .pmb-rail__toggle { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; color: inherit; }
+  .pmb-rail__toggle svg { width: 16px; height: 16px; }
+
+  /* The one next step stays in reach at the bottom of the screen */
+  .pmb-root .pmb-ed__cta:has(.pm-btn) {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0;
+    padding: var(--pm-space-3) var(--pm-space-4) calc(var(--pm-space-3) + env(safe-area-inset-bottom));
+    background: var(--pm-surface); border-top: 1px solid var(--pm-border); box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  }
+  .pmb-root .pmb-ed__cta .pm-btn { width: 100%; justify-content: center; }
+  .pmb-root .pmb-ed:has(.pmb-ed__cta .pm-btn) .pmb-ed__main { padding-bottom: 96px; }
+
+  /* Photos on a phone: two big choices */
+  .pmb-photos--phone { display: grid; gap: var(--pm-space-3); }
+  .pmb-photos--phone > .pm-btn { width: 100%; justify-content: center; min-height: 48px; }
 }
-.pmb-catfield__row .pmb-link:hover { color: var(--pm-text); text-decoration-color: currentColor; }
-/* Category picker opens from "Change" towards the right, inside its card or drawer */
-.pmb-root .pmb-catpick { left: 0; right: auto; width: min(280px, calc(100vw - 48px)); }
+@media (max-width: 767px) {
+  .pmb-root .pmb-hide-phone { display: none; }
+  /* Review on a phone: Regenerate and Approve fixed at the bottom of the screen, nothing floats over the images */
+  .pmb-root .pmb-detail__actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; flex-wrap: nowrap;
+    padding: var(--pm-space-3) var(--pm-space-4) calc(var(--pm-space-3) + env(safe-area-inset-bottom));
+    border-radius: 0; border-top: 1px solid var(--pm-border); box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  }
+  .pmb-root .pmb-detail__actions .pmb-grow { display: none; }
+  .pmb-root .pmb-detail__actions .pm-btn { flex: 1; justify-content: center; }
+  .pmb-root .pmb-review__split { padding-bottom: 96px; }
+}
+@media (max-width: 1023px) {
+  /* A rejected listing: the fix comes first, the score after */
+  .pmb-root .pmb-ed:has(.pmb-ed__main > .pmb-reject) { grid-template-areas: "head" "main" "rail"; }
+}
+
+/* Do My Shoot: a request that appears in the app; the listing waits for the photos to sync back */
+.pmb-root .pmb-photos__shoot { grid-template-columns: minmax(0, 1fr) 112px; }
+.pmb-photos__get { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.pmb-photos__get .pmb-qr { width: 80px; height: 80px; }
+.pmb-slot.is-shoot { border-style: solid; border-color: var(--pm-border-strong); background: var(--pm-surface-subtle); color: var(--pm-text); }
+.pmb-slot.is-shoot span { font-weight: var(--pm-weight-semibold); }
+.pmb-slot.is-empty span { font-weight: var(--pm-weight-semibold); color: var(--pm-text-secondary); }
+@media (max-width: 600px) { .pmb-root .pmb-photos__shoot { grid-template-columns: 1fr; } }
+/* Category: "Know more" holds who detected it, the match and which rules apply */
+/* "Know more" uses the same treatment as "How scores work" */
+.pmb-catfield__more { cursor: help; border-radius: 4px; }
+.pmb-catfield__more:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+.pmb-catfield__tip { display: grid; gap: 4px; }
+.pmb-catfield__tip strong { font-weight: var(--pm-weight-semibold); }
+
+/* Category: the category itself is the primary information, so it reads in the main text colour and size.
+   (In listing rows it stays small and secondary, as metadata under the product name.) */
+.pmb-root .pmb-catfield .pmb-cat-tag { font-size: var(--pm-text-md); color: var(--pm-text); gap: 6px; }
+.pmb-root .pmb-catfield .pmb-cat-tag svg { width: 16px; height: 16px; color: var(--pm-ai); }
+/* Without the per-part bar, a part is two lines: name + points, then what to do (4px apart) */
+.pmb-root .pmb-bd__main { gap: 4px; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__main { gap: 4px; }
+/* Score by part without icons: name + points, advice, action. Two columns (text, button) everywhere */
+.pmb-root .pmb-bd__row,
+.pmb-root .pmb-bd.is-compact .pmb-bd__row { grid-template-columns: minmax(0, 1fr) auto; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row { grid-template-columns: minmax(0, 1fr); }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn,
+.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn { grid-column: auto; }
+@media (max-width: 639px) {
+  .pmb-root .pmb-bd__row { grid-template-columns: minmax(0, 1fr); }
+  .pmb-root .pmb-bd__row > .pm-btn { grid-column: 1; }
+}
+
+/* "How scores work": why each part matters, under its rule (4px between the two lines of a row) */
+.pmb-root .pmb-howsc__why { display: block; margin-top: var(--pm-space-1); font-size: var(--pm-text-xs); line-height: 1.5; color: var(--pm-text-secondary); }
+/* Recommendation cards without the value line: title → impact is 8px (heading to its text) */
+.pmb-root .pmb-rec__impact { margin-top: var(--pm-space-1); }
+
+/* Shared components inside this flow: no underline on hover either, just a darker colour. */
+.pmb-root .pm-crumbs button:hover, .pmb-root .pm-field__hint:hover, .pmb-root .pm-sugs li button:not(:disabled):hover .pm-sugs__label { text-decoration: none; }
+/* Text links and text actions: no underline at rest, underline on hover as the "this is clickable" cue. */
+.pmb-root .pmb-link:hover, .pmb-root .pmb-how-link:hover, .pmb-root .pmb-brandf__change:hover,
+.pmb-root .pmb-side__src a:hover, .pmb-root .pmb-crumbs__link:hover, .pmb-root .pmb-back:hover,
+.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn:hover:not(:disabled) {
+  text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+/* Tooltip triggers ("Know more") only reveal information, they don't go anywhere: no underline on hover. */
+.pmb-root .pmb-catfield__more:hover { text-decoration: none; }
+.pmb-health { align-items: stretch; } /* score panel runs the full height of the bands side */
+
+/* Overline label with its info button on the same line */
+.pmb-health__label { display: flex; align-items: center; gap: 4px; }
+.pmb-health__label .pmb-info { margin: -4px 0; }
+.pmb-health__label .pmb-info svg { width: 14px; height: 14px; }
+.pmb-health__label .pm-tip__bubble { text-transform: none; letter-spacing: normal; font-weight: var(--pm-weight-regular); color: #fff; } /* not uppercase like its label */
+
+/* AI recommendations: collapsed by default. The whole header is the toggle. */
+.pmb-recs__h { margin: 0; font: inherit; }
+.pmb-recs__toggle {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-4);
+  padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: var(--pm-radius-sm);
+}
+.pmb-recs__toggle:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 4px; }
+.pmb-recs__titles { display: grid; gap: 8px; min-width: 0; }
+.pmb-recs__titles .pm-overline svg { width: 14px; height: 14px; }
+.pmb-recs__titles .pm-caption strong { color: var(--pm-text); font-weight: var(--pm-weight-semibold); }
+.pmb-recs__chev { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-semibold); color: var(--pm-text-secondary); }
+.pmb-recs__chev svg { width: 14px; height: 14px; transition: transform var(--pm-duration-fast) var(--pm-ease); }
+.pmb-recs__chev svg.is-flip-y { transform: rotate(180deg); }
+.pmb-recs__toggle:hover .pmb-recs__chev { color: var(--pm-text); text-decoration: underline; text-underline-offset: 3px; }
+.pmb-recs__body { display: grid; gap: var(--pm-space-4); }
+
+/* Importing: skeleton of the listing page behind the progress popup */
+.pmb-sk { display: block; border-radius: 6px; max-width: 100%; }
+.pmb-importing__ring { display: block; flex: none; width: 72px; height: 72px; border-radius: 50%; }
+.pmb-importing__legend { display: flex; gap: var(--pm-space-5); flex-wrap: wrap; }
+.pmb-importing__row { cursor: default; }
+.pmb-importing__row:hover { background: none; }
+.pmb-importing__row .pmb-row__product > span { gap: 4px; }
+/* Each listing lands with a soft fade and a 4px rise */
+.pmb-importing__row.is-in { animation: pmb-row-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes pmb-row-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* Lives in the header's action slot, so nothing below shifts when the import finishes */
+.pmb-importing__note { display: flex; align-items: center; gap: var(--pm-space-2); min-height: 32px; }
+.pmb-importing__note .pmb-link { margin-left: var(--pm-space-2); }
+/* Same box sizes as the real page, so nothing jumps when the import finishes */
+.pmb-importing .pmb-head__sub { min-height: 24px; }
+.pmb-importing__row:not(.pmb-row--head) { height: 69px; }
+
+/* Score reveal, once, right after an import (about 1s): bars grow, the band bar wipes in,
+   the ring draws, key numbers count up (JS). "Reduce motion" skips straight to the end. */
+.pmb-cat.is-revealing .pmb-scorecell__bar > span { transform-origin: left center; animation: pmb-grow-x 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.pmb-cat.is-revealing .pmb-scorecell__num,
+.pmb-cat.is-revealing .pmb-chips { animation: pmb-fade-in 500ms ease-out 150ms both; }
+.pmb-cat.is-revealing .pmb-bands { animation: pmb-wipe 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.pmb-cat.is-revealing .pmb-tring .pm-score__value,
+.pmb-cat.is-revealing .pmb-tring__target { animation: pmb-ring-draw 1000ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes pmb-grow-x { from { transform: scaleX(0); } }
+@keyframes pmb-fade-in { from { opacity: 0; } }
+@keyframes pmb-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pmb-ring-draw { from { stroke-dashoffset: var(--c); } }
+.pmb-sk.is-inline { display: inline-block; vertical-align: middle; }
+.pmb-importing .pmb-recs { min-height: 128px; } /* same height as the real collapsed card, skeleton or text */
+/* Open recommendations: the description sits 8px under the title (heading → text rule), Apply all aligns to its top */
+.pmb-recs.is-open .pmb-recs__body { margin-top: calc(8px - var(--pm-space-4)); }
+.pmb-recs__body .pmb-recs__head { align-items: flex-start; }

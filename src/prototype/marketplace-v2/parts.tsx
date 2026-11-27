@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Armchair, Brush, CircleCheck, Clock, Gem, Info, Upload, LayoutTemplate, PanelsTopLeft, Play, Rotate3d, Sparkles, Tag, TriangleAlert, Type, Video, WandSparkles } from "lucide-react";
+import { Armchair, Brush, CircleCheck, Clock, Info, LayoutTemplate, PanelsTopLeft, Play, Rotate3d, Sparkles, Tag, TriangleAlert, Type, Video } from "lucide-react";
 import { Badge, Button, cx, scoreBand, type Tone } from "../marketplace/components/ui";
 import { Modal } from "../marketplace/components/overlay";
 import { imagesFor, itemFor, photoFor } from "./catalog";
@@ -25,7 +25,9 @@ export function FixIcon({ id, className }: { id: FixId; className?: string }) {
 }
 
 /** Small icon chips for what a listing is missing. */
-export function IssueChips({ ids, max = 5 }: { ids: FixId[]; max?: number }) {
+export function IssueChips({ ids: raw, max = 5 }: { ids: FixId[]; max?: number }) {
+  // One chip per part: A+ can be both an AI fix (Basic) and a Pro touch upgrade (Premium), but it's one gap
+  const ids = [...new Set(raw)];
   if (!ids.length) return <span className="pmb-muted">Nothing missing</span>;
   return (
     <span className="pmb-chips">
@@ -223,6 +225,7 @@ export function ScoreBreakdown({
   onPro,
   onPhotos,
   withPro,
+  waiting,
   compact,
 }: {
   a: Assets;
@@ -237,6 +240,8 @@ export function ScoreBreakdown({
   onPhotos?: () => void;
   /** Parts with Pro touch right now. */
   withPro?: FixId[];
+  /** Parts waiting on something outside Dresma (e.g. photos from the Do My Shoot app), with the note to show. */
+  waiting?: Partial<Record<FixId, string>>;
   compact?: boolean;
 }) {
   const total = parts.reduce((t, p) => t + partScore(a, p.id), 0);
@@ -249,15 +254,14 @@ export function ScoreBreakdown({
           const adv = adviceFor(a, p.id, p.id === "aplus" && a.aplus === "basic" ? "premium" : "basic");
           const loss = a.loss[p.id];
           const withTeam = withPro?.includes(p.id);
+          const wait = waiting?.[p.id];
           const full = adv.gain <= 0 && !withTeam;
           const working = busy?.includes(p.id);
           const photo = isPhotoOnly(p.id);
           const act = photo ? (onPhotos ? () => onPhotos() : undefined) : pro ? onPro : onFix;
           return (
             <li key={p.id} className={cx("pmb-bd__row", full && "is-full", loss && "is-short")}>
-              <span className="pmb-bd__icon">
-                <FixIcon id={p.id} />
-              </span>
+              {/* No icon per part: the name says what it is, and the space goes to the advice */}
               <div className="pmb-bd__main">
                 <div className="pmb-bd__top">
                   <span className="pm-title-sm">{p.label}</span>
@@ -265,24 +269,29 @@ export function ScoreBreakdown({
                     <strong>{got}</strong>/{p.max}
                   </span>
                 </div>
-                <span className="pmb-bd__bar" aria-hidden="true">
-                  <span style={{ width: `${(got / p.max) * 100}%` }} />
-                  {loss && <span className="is-loss" style={{ width: `${(loss.pts / p.max) * 100}%` }} />}
-                </span>
+                {/* No bar per part: parts have different maximums (2 to 25), so equal-looking bars would mislead.
+                    The points, what to do and what it adds are enough; the listing's own score keeps its bar. */}
                 {loss && (
                   <span className="pmb-bd__why">
                     <TriangleAlert aria-hidden="true" /> Below benchmark: {loss.why}
                   </span>
                 )}
-                {withTeam ? (
+                {wait ? (
+                  <span className="pmb-bd__adv pm-inline-icon">
+                    <Clock aria-hidden="true" /> {wait}
+                  </span>
+                ) : withTeam ? (
                   <span className="pmb-bd__adv pm-inline-icon">
                     <Clock aria-hidden="true" /> With Pro touch
                   </span>
                 ) : !full ? (
-                  <span className="pmb-bd__adv">
-                    {adv.label} <span className="pmb-ai-text">+{adv.gain}</span>
-                    {pro && <span className="pmb-bd__protag"> · Pro touch</span>}
-                    {photo && <span className="pmb-bd__protag"> · your photos</span>}
+                  // One line: the advice truncates with "…" (full text on hover), the points always show
+                  <span className="pmb-bd__adv is-line">
+                    <span className="pmb-bd__advtext" title={adv.label}>{adv.label}</span>
+                    <span className="pmb-ai-text">+{adv.gain}</span>
+                    {/* Who does it, only when there's no button already saying so */}
+                    {pro && !act && <span className="pmb-bd__protag">· Pro touch</span>}
+                    {photo && !act && <span className="pmb-bd__protag">· your photos</span>}
                   </span>
                 ) : (
                   !compact && (
@@ -292,8 +301,8 @@ export function ScoreBreakdown({
                   )
                 )}
               </div>
-              {act && !full && !withTeam && (
-                <Button size="sm" variant="secondary" icon={photo ? <Upload /> : pro ? <Gem /> : <WandSparkles />} className={cx((pro || photo) && "is-pro")} disabled={working} onClick={() => act(p.id)}>
+              {act && !full && !withTeam && !wait && (
+                <Button size="sm" variant="secondary" className={cx((pro || photo) && "is-pro")} disabled={working} onClick={() => act(p.id)}>
                   {working ? "Working…" : photo ? "Add photos" : pro ? "Pro touch" : fixLabel}
                 </Button>
               )}
@@ -318,10 +327,10 @@ export function HowScoring() {
       <button className="pmb-link pmb-how-link" onClick={() => setOpen(true)}>
         <Info aria-hidden="true" /> How scores work
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} size="md" title="How listing scores work" footer={<Button variant="primary" onClick={() => setOpen(false)}>Got it</Button>}>
+      <Modal open={open} onClose={() => setOpen(false)} size="lg" title="How listing scores work" footer={<Button variant="primary" onClick={() => setOpen(false)}>Got it</Button>}>
         <div className="pmb-howsc">
           <p className="pm-body">
-            Every listing is scored out of <strong>{CAP}</strong>, the benchmark. It never reaches 100: there&apos;s always room to improve, and when Amazon&apos;s content and compliance rules change, scores change with them.
+            Every listing is scored out of <strong>{CAP}</strong>, the benchmark. It never reaches 100: there&apos;s always room to improve. Here&apos;s what earns points.
           </p>
           <table className="pmb-howsc__table">
             <thead>
@@ -339,23 +348,17 @@ export function HowScoring() {
                       <FixIcon id={p.id} /> {p.label}
                     </span>
                   </td>
-                  <td>{p.rule}</td>
+                  <td>
+                    {p.rule}
+                    {/* Why the part is worth having: education lives here, not on the action cards */}
+                    <span className="pmb-howsc__why">{fixes[p.id].why}</span>
+                  </td>
                   <td>{p.max}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="pm-caption">
-            <strong>Quality counts.</strong> An asset earns full points only when it meets the benchmark (resolution, readability, Amazon&apos;s image rules). If it falls short, the score shows why, and regenerating or sending it to our experts closes the gap.
-          </p>
-          <p className="pm-caption">
-            <strong>Example:</strong> a listing with 2 product angles and basic text scores 15 (Low). Adding a third angle (+5), keyword-rich copy (+5), a lifestyle view (+10) and an infographic (+15) takes it to 50.
-          </p>
-          <ul className="pmb-howsc__bands">
-            <li className="is-low">Low · 0–30</li>
-            <li className="is-mid">Medium · 31–70</li>
-            <li className="is-high">High · 71–{CAP}</li>
-          </ul>
+          <p className="pm-caption">Full points need each asset to meet Amazon&apos;s benchmark (resolution, readability, image rules). When one falls short, the listing&apos;s score shows why. Scores can also change when Amazon updates its content and compliance rules.</p>
         </div>
       </Modal>
     </>

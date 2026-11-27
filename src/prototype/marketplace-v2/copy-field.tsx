@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { MessageSquare, Pencil, RefreshCw, RotateCcw, WandSparkles } from "lucide-react";
+import { MessageSquare, Pencil, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 import { Button, cx } from "../marketplace/components/ui";
 import { EditPanel, ItemMenu, type MenuItem } from "./item-menu";
 import { useToast } from "../marketplace/components/toast";
@@ -105,7 +105,7 @@ export function CopyField({
       ? [
           {
             label: "Edit with AI",
-            icon: <WandSparkles aria-hidden="true" />,
+            icon: <Sparkles aria-hidden="true" />,
             meta: "Free",
             panel: (close: () => void) => (
               <EditPanel
@@ -271,7 +271,7 @@ export function BulletsField({
       ? [
           {
             label: "Edit with AI",
-            icon: <WandSparkles aria-hidden="true" />,
+            icon: <Sparkles aria-hidden="true" />,
             meta: "Free",
             panel: (close: () => void) => (
               <EditPanel

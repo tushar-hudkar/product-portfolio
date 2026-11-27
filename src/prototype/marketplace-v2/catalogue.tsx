@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, ChevronRight, CircleCheck, Clock, Gem, Info, Lock, Pencil, RefreshCw, Search, Sparkles, TrendingUp, Upload, WandSparkles, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowRight, ChevronDown, ChevronRight, CircleCheck, Clock, Gem, Info, Lock, Pencil, RefreshCw, Search, Sparkles, TrendingDown, TrendingUp, Upload, X } from "lucide-react";
 import { Button, ScoreRing, cx, scoreBand } from "../marketplace/components/ui";
 import { Checkbox, Segmented, Select, Tooltip } from "../marketplace/components/controls";
 import { Drawer, Modal } from "../marketplace/components/overlay";
@@ -13,6 +13,7 @@ import { FixDrawer, type FixRequest } from "./fix-drawer";
 import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
 import { CategoryField } from "./category";
+import { DesktopNote, useIsMobile } from "./mobile";
 
 type View = "all" | "work" | "progress" | "drafts";
 type Band = "low" | "mid" | "high";
@@ -25,11 +26,44 @@ const viewHint: Record<Exclude<View, "all">, string> = {
   drafts: "Not on Amazon yet: drafts from Seller Central and listings made from your photos. They join the catalogue score once published.",
 };
 
+/** Set by the import when it finishes, so the first catalogue view after it plays the score reveal once. */
+let revealNext = false;
+export const playScoreReveal = () => {
+  revealNext = true;
+};
+
+/** Counts a number up from 0 while `active`; jumps straight to the value under "reduce motion". */
+function useCountUp(value: number, active: boolean, ms = 900) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = reduce ? 1 : Math.min(1, (t - t0) / ms);
+      setN(Math.round(value * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, active, ms]);
+  return active ? n : value;
+}
+
 export function Catalogue() {
   const flow = useFlow();
   const { items } = flow.state;
   const { products } = flow;
   const [view, setView] = useState<View>("all");
+  // Score reveal right after an import: bars grow, key numbers count up, then it's a normal page
+  const [reveal, setReveal] = useState(() => revealNext);
+  useEffect(() => {
+    revealNext = false;
+    if (!reveal) return;
+    const t = setTimeout(() => setReveal(false), 1600);
+    return () => clearTimeout(t);
+  }, [reveal]);
   const [band, setBand] = useState<Band | null>(null);
   const [issue, setIssue] = useState<"any" | FixId>("any");
   const [cat, setCat] = useState("All categories");
@@ -97,8 +131,8 @@ export function Catalogue() {
   if (!ready) return null;
 
   return (
-    <div className="pmb-cat">
-      <Health active={band} onBand={(b) => showListings({ band: b })} drafts={drafts} />
+    <div className={cx("pmb-cat", reveal && "is-revealing")}>
+      <Health reveal={reveal} active={band} onBand={(b) => (band === b ? setBand(null) : showListings({ band: b }))} drafts={drafts} />
       <Recommendations onFix={setFix} onPro={setBulkPro} onPhotos={setPhotos} onShow={(f) => showListings({ issue: f })} />
 
       {/* Listings */}
@@ -255,7 +289,6 @@ export function Catalogue() {
           <span className="pmb-grow" />
           <Button
             variant="ai"
-            icon={<WandSparkles />}
             disabled={!selectable.length}
             onClick={() => {
               setFix({ ids: selectable, fix: "all", title: `Improve ${selectable.length} selected listing${selectable.length > 1 ? "s" : ""}` });
@@ -316,15 +349,18 @@ export function Catalogue() {
 }
 
 /* ── Listing health ──────────────────────────────────────
-   Leads with how many listings are in good shape (easy to read),
-   and explains the catalogue score next to it. */
+   One heading over two equal halves: how listings split by score (bar = parts of a whole)
+   and the catalogue score (ring = one value out of 97). "How scores work" explains both, so it
+   sits in the card header. Under the score there is exactly one status line, the most relevant:
+   improvements waiting to publish › a recent change › what's reachable. The ring shows the
+   target as a light arc, so the gap is visible without more words. */
 
-function Health({ active, onBand, drafts }: { active: Band | null; onBand: (b: Band) => void; drafts: number }) {
+function Health({ reveal = false, active, onBand, drafts }: { reveal?: boolean; active: Band | null; onBand: (b: Band) => void; drafts: number }) {
   const flow = useFlow();
   const ids = flow.countedIds;
   const bands: Record<Band, number> = { low: 0, mid: 0, high: 0 };
   ids.forEach((id) => bands[scoreBand(flow.liveScore(id))]++);
-  const last = flow.state.log[0];
+  const shownBands: Record<Band, number> = { low: useCountUp(bands.low, reveal), mid: useCountUp(bands.mid, reveal), high: useCountUp(bands.high, reveal) };
   const potential = Math.round(
     ids.reduce((t, id) => {
       let a = flow.pendingAssets(id);
@@ -332,64 +368,138 @@ function Health({ active, onBand, drafts }: { active: Band | null; onBand: (b: B
       return t + scoreOf(a);
     }, 0) / (ids.length || 1),
   );
+  const waiting = ids.filter((id) => scoreOf(flow.pendingAssets(id)) > flow.liveScore(id)).length;
+  // A change counts as recent until it's dismissed from Next steps, and only if it moved the score.
+  const last = flow.state.log.length > flow.state.seenLog ? flow.state.log[0] : null;
+  const moved = last && last.to !== last.from ? last : null;
+
+  let line: ReactNode;
+  let full: string;
+  let target = potential;
+  if (flow.projected > flow.score) {
+    target = flow.projected;
+    full = `${flow.projected} once ${waiting} improved listing${waiting === 1 ? " goes" : "s go"} live`;
+    line = (
+      <span className="pmb-health__line pmb-ai-text">
+        <TrendingUp aria-hidden="true" />
+        <span className="pmb-health__linetext">
+          <strong>{flow.projected}</strong> once {waiting} improved listing{waiting === 1 ? " goes" : "s go"} live
+        </span>
+      </span>
+    );
+  } else if (moved) {
+    const up = moved.to > moved.from;
+    full = `${up ? "+" : "−"}${Math.abs(moved.to - moved.from)} · ${moved.text}`;
+    line = (
+      <span className="pmb-health__line">
+        <strong className={up ? "is-up" : "is-down"}>
+          {up ? <TrendingUp aria-hidden="true" /> : <TrendingDown aria-hidden="true" />} {up ? "+" : "−"}
+          {Math.abs(moved.to - moved.from)}
+        </strong>
+        <span className="pmb-health__linetext">· {moved.text}</span>
+      </span>
+    );
+  } else {
+    full = `Up to ${potential} with all recommendations`;
+    line = (
+      <span className="pmb-health__line">
+        <span className="pmb-health__linetext">
+          Up to <strong>{potential}</strong> with all recommendations
+        </span>
+      </span>
+    );
+  }
 
   return (
     <section className="pm-card pmb-health" aria-labelledby="health-t">
+      <div className="pmb-health__head">
+        <h2 id="health-t" className="pm-title-md">
+          Listing health
+        </h2>
+        <HowScoring />
+      </div>
+
       <div className="pmb-health__main">
         <div className="pmb-health__top">
-          <h2 id="health-t" className="pm-title-md">
-            Listing health
-          </h2>
-          <p className="pm-caption">
-            <strong>{bands.high}</strong> of {ids.length} listings on Amazon score High. Click a band to see them.
-          </p>
+          <h3 className="pm-overline">Listings by score</h3>
+          {/* The bar already says how many score High; only the hint that it's clickable is needed */}
+          <span className="pmb-health__hint">Pick a band to see them</span>
         </div>
+        {/* Bar in the score colours with each count on it; clicking a band filters the table */}
         <div className="pmb-bands" role="group" aria-label="Listings by score">
           {(["low", "mid", "high"] as Band[]).map((b) =>
             bands[b] ? (
-              <button key={b} className={cx("pmb-bands__seg", `is-${b}`, active === b && "is-active")} style={{ flexGrow: bands[b] }} onClick={() => onBand(b)} aria-pressed={active === b} aria-label={`${bands[b]} ${bandName[b]} listings`}>
-                <span>{bands[b]}</span>
+              <button
+                key={b}
+                className={cx("pmb-bands__seg", `is-${b}`)}
+                style={{ flexGrow: bands[b] }}
+                onClick={() => onBand(b)}
+                aria-pressed={active === b}
+                aria-label={`${bands[b]} ${bandName[b]} listings`}
+                title={`${bands[b]} ${bandName[b]}`}
+              >
+                <span aria-hidden="true">{shownBands[b]}</span>
               </button>
             ) : null,
           )}
         </div>
+        {/* Legend only explains colours and ranges; the bar itself is what you click */}
         <ul className="pmb-bands__legend">
-          <li className="is-low">Low · 0–30</li>
-          <li className="is-mid">Medium · 31–70</li>
-          <li className="is-high">High · 71–{CAP}</li>
+          {(["low", "mid", "high"] as Band[]).map((b) => (
+            <li key={b} className={`is-${b}`}>
+              {bandName[b]} · {b === "low" ? "0–30" : b === "mid" ? "31–70" : `71–${CAP}`}
+            </li>
+          ))}
           {drafts > 0 && <li className="is-draft">{drafts} draft{drafts > 1 ? "s" : ""} not on Amazon yet</li>}
         </ul>
       </div>
 
       <div className="pmb-health__score">
-        <ScoreRing value={flow.score} size={76} />
-        <div>
-          <p className="pm-title-sm pm-inline-icon">
-            Catalogue score
-            <Tooltip content={`The average score of every listing that's live on Amazon, out of ${CAP}. Drafts join once they're published. It only moves when changes go live, so it always reflects what shoppers see.`}>
-              <button className="pmb-info" aria-label="How the catalogue score works">
-                <Info aria-hidden="true" />
-              </button>
-            </Tooltip>
-          </p>
-          {flow.projected > flow.score ? (
-            <p className="pm-caption pmb-ai-text pm-inline-icon">
-              <TrendingUp aria-hidden="true" /> {flow.projected} once your improvements are published
+        <h3 className="pm-overline pmb-health__label">
+          Catalogue score
+          {/* Its own explanation, right where the question comes up: why the number moves only on publish */}
+          <Tooltip content={`Out of ${CAP}. Drafts join once they're published, and it only moves when changes go live, so it always reflects what shoppers see.`}>
+            <button className="pmb-info" aria-label="How the catalogue score works">
+              <Info aria-hidden="true" />
+            </button>
+          </Tooltip>
+        </h3>
+        <div className="pmb-health__scorebody">
+          <TargetRing value={flow.score} target={target} reveal={reveal} />
+          <div className="pmb-health__scoretext">
+            <p className="pm-caption" title={full} aria-live="polite">
+              {line}
             </p>
-          ) : (
-            <p className="pm-caption">Can reach {potential} if every recommendation is applied</p>
-          )}
-          <HowScoring />
-          {last && (
-            <p className="pm-caption pmb-health__why">
-              <Lift from={last.from} to={last.to} /> {last.text}
-            </p>
-          )}
+            <p className="pm-caption pmb-health__note">Average of listings live on Amazon</p>
+          </div>
         </div>
       </div>
     </section>
   );
 }
+
+/** Score ring with the reachable score drawn as a light purple arc ahead of the current one. */
+function TargetRing({ value, target, size = 72, stroke = 8, reveal = false }: { value: number; target: number; size?: number; stroke?: number; reveal?: boolean }) {
+  const shown = useCountUp(value, reveal);
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const at = (v: number) => c * (1 - Math.min(v, CAP) / CAP);
+  return (
+    <div className={cx("pm-score", `pm-score--${scoreBand(value)}`, "pmb-tring")} style={{ width: size, height: size }} role="img" aria-label={`Catalogue score ${value} out of ${CAP}${target > value ? `, can reach ${target}` : ""}`}>
+      <svg width={size} height={size} aria-hidden="true" style={{ "--c": c } as CSSProperties}>
+        <circle className="pm-score__track" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} />
+        {target > value && <circle className="pmb-tring__target" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={at(target)} />}
+        <circle className="pm-score__value" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={at(value)} />
+      </svg>
+      <div className="pm-score__label" aria-hidden="true">
+        <span className="pm-score__num" style={{ fontSize: size * 0.32 }}>{shown}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Open/closed state of AI recommendations for this visit (resets on reload). */
+let recsOpen = false;
 
 /* ── AI recommendations ──────────────────────────────────
    One issue, fixed on every listing that has it. Numbered so the ranking is obvious;
@@ -409,7 +519,12 @@ function Recommendations({
   const flow = useFlow();
   const { items } = flow.state;
   const [more, setMore] = useState(false);
+  // Remembered while the prototype stays open, so coming back from a listing doesn't fold it again
+  const [open, setOpenState] = useState(recsOpen);
+  const setOpen = (fn: (o: boolean) => boolean) => setOpenState((o) => (recsOpen = fn(o)));
   const total = flow.countedIds.length || 1;
+  // On a phone the recommendations are for reading: what's wrong and what each fix is worth. Running them is a desk job.
+  const mobile = useIsMobile();
 
   const recs = useMemo(
     () =>
@@ -454,15 +569,17 @@ function Recommendations({
         <p className="pm-title-sm">
           {photoIds.length} listing{photoIds.length > 1 ? "s need" : " needs"} more product angles
         </p>
-        <p className="pm-caption">Only you have these photos. Upload a folder (matched by SKU or ASIN in the file name), or shoot them with Do My Shoot.</p>
+        <p className="pm-caption">Upload a folder (matched by SKU or ASIN in the file name), or shoot them with Do My Shoot.</p>
       </div>
       <div className="pmb-rec__act">
         <Button size="sm" variant="ghost" onClick={() => onShow("angle")}>
           See listings
         </Button>
-        <Button size="sm" icon={<Upload />} onClick={() => onPhotos(photoIds)}>
-          Add photos
-        </Button>
+        {!mobile && (
+          <Button size="sm" icon={<Upload />} onClick={() => onPhotos(photoIds)}>
+            Add photos
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -490,11 +607,13 @@ function Recommendations({
                 </li>
               </ul>
             </div>
-            <div className="pmb-rec__act">
-              <Button size="sm" icon={<Gem />} onClick={() => onPro({ f: r.f, ids: r.ids })}>
-                Send {r.ids.length} for Pro touch
-              </Button>
-            </div>
+            {!mobile && (
+              <div className="pmb-rec__act">
+                <Button size="sm" icon={<Gem />} onClick={() => onPro({ f: r.f, ids: r.ids })}>
+                  Send {r.ids.length} for Pro touch
+                </Button>
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -523,28 +642,52 @@ function Recommendations({
   }
 
   const shown = more ? recs : recs.slice(0, 3);
+  const reach = Math.min(CAP, Math.round(flow.projected + recs.reduce((t, r) => t + r.lift, 0)));
 
   return (
-    <section className="pm-card pmb-recs" aria-labelledby="recs-t">
+    <section className={cx("pm-card pmb-recs", open && "is-open")} aria-labelledby="recs-t">
+      {/* Collapsed by default: the header is one button that opens the full list (disclosure pattern) */}
+      <h2 id="recs-t" className="pmb-recs__h">
+        <button className="pmb-recs__toggle" aria-expanded={open} aria-controls="recs-body" onClick={() => setOpen((o) => !o)}>
+          <span className="pmb-recs__titles">
+            <span className="pm-overline pm-inline-icon pmb-ai-text">
+              <Sparkles aria-hidden="true" /> AI recommendations
+            </span>
+            <span className="pm-title-md">Fix one gap across every listing that has it</span>
+            {!open && (
+              <span className="pm-caption">
+                <strong>{recs.length}</strong> recommendation{recs.length > 1 ? "s" : ""} · free AI can take your catalogue to <strong>{reach}</strong>
+              </span>
+            )}
+          </span>
+          <span className="pmb-recs__chev">
+            {open ? "Hide" : "Show all"} <ChevronDown className={cx(open && "is-flip-y")} aria-hidden="true" />
+          </span>
+        </button>
+      </h2>
+
+      {open && (
+      <div id="recs-body" className="pmb-recs__body">
       <div className="pmb-recs__head">
         <div>
-          <p className="pm-overline pm-inline-icon pmb-ai-text">
-            <Sparkles aria-hidden="true" /> AI recommendations
-          </p>
-          <h2 id="recs-t" className="pm-title-md">
-            Fix one gap across every listing that has it
-          </h2>
           <p className="pm-caption">
             Ranked by how much each one lifts your catalogue score. You review every result before it goes to Amazon.
             {busy > 0 && ` ${busy} listing${busy > 1 ? "s" : ""} with changes in progress aren't included.`}
           </p>
         </div>
-        {everything.length > 1 && (
+        {mobile && (
+          <DesktopNote
+            compact
+            title="Improve listings on your computer"
+            text="Running AI fixes needs a bigger screen to check what changes. Here you can see what's holding listings back, review changes and publish."
+          />
+        )}
+        {everything.length > 1 && !mobile && (
           <div className="pmb-recs__all">
-            <Button variant="ai" icon={<WandSparkles />} onClick={() => onFix({ ids: everything, fix: "all", title: `Apply all recommendations` })}>
+            <Button variant="ai" onClick={() => onFix({ ids: everything, fix: "all", title: `Apply all recommendations` })}>
               Apply all · {everything.length} listings
             </Button>
-            <span className="pm-caption">Free · catalogue can reach {Math.min(CAP, Math.round(flow.projected + recs.reduce((a, r) => a + r.lift, 0)))}</span>
+            <span className="pm-caption">Free · catalogue can reach {reach}</span>
           </div>
         )}
       </div>
@@ -563,7 +706,6 @@ function Recommendations({
                 {fixes[r.f].action} on {r.ids.length} listing{r.ids.length > 1 ? "s" : ""}
                 {i === 0 && <span className="pmb-pill is-ai">Biggest lift</span>}
               </p>
-              <p className="pm-caption">{fixes[r.f].why}</p>
               <ul className="pmb-rec__impact">
                 <li>
                   <strong>{r.range}</strong> per listing
@@ -583,9 +725,11 @@ function Recommendations({
               <Button size="sm" variant="ghost" className="pmb-reveal" onClick={() => onShow(r.f)}>
                 See listings
               </Button>
-              <Button size="sm" variant="secondary" icon={<WandSparkles />} onClick={() => onFix({ ids: r.ids, fix: r.f, title: `${fixes[r.f].action} on ${r.ids.length} listings` })}>
-                Fix {r.ids.length}
-              </Button>
+              {!mobile && (
+                <Button size="sm" variant="secondary" onClick={() => onFix({ ids: r.ids, fix: r.f, title: `${fixes[r.f].action} on ${r.ids.length} listings` })}>
+                  Fix {r.ids.length}
+                </Button>
+              )}
             </div>
           </li>
         ))}
@@ -597,6 +741,8 @@ function Recommendations({
       )}
       {photoNote}
       {proList}
+      </div>
+      )}
     </section>
   );
 }
@@ -617,6 +763,7 @@ function QuickView({
   onPhotos: () => void;
 }) {
   const flow = useFlow();
+  const mobile = useIsMobile();
   if (!id) return null;
   const p = flow.product(id);
   const it = flow.state.items[id];
@@ -642,8 +789,8 @@ function QuickView({
             Open product page
           </Button>
           <span className="pmb-grow" />
-          {canFix && (
-            <Button variant="ai" icon={<WandSparkles />} onClick={() => onFix({ ids: [id], fix: "all", title: `Improve ${p.name}` })}>
+          {canFix && !mobile && (
+            <Button variant="ai" onClick={() => onFix({ ids: [id], fix: "all", title: `Improve ${p.name}` })}>
               Fix all with AI
             </Button>
           )}
@@ -689,16 +836,19 @@ function QuickView({
       )}
 
       <div className="pmb-peek__h">
-        <p className="pm-overline">What&apos;s holding it back</p>
+        <p className="pm-overline">Score by part</p>
         <HowScoring />
       </div>
       <ScoreBreakdown
         a={assets}
         tier={it.tier}
         withPro={it.designer}
-        onFix={canFix ? (f) => onFix({ ids: [id], fix: f, title: `${fixes[f].action} · ${p.name}` }) : undefined}
-        onPro={orderable ? (f) => onPro(f) : undefined}
+        onFix={canFix && !mobile ? (f) => onFix({ ids: [id], fix: f, title: `${fixes[f].action} · ${p.name}` }) : undefined}
+        onPro={orderable && !mobile ? (f) => onPro(f) : undefined}
+        waiting={it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : undefined}
         onPhotos={orderable ? onPhotos : undefined}
+        compact
+        fixLabel="Fix with AI"
       />
       {!canFix && ["review", "approved"].includes(it.status) && (
         <p className="pm-caption pmb-peek__note">
@@ -736,6 +886,7 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
   const total = per.reduce((a, x) => a + x.cr, 0);
   const waiting = ids.filter((id) => flow.state.items[id].status === "review");
   const what = f === "video" ? "a product video" : "Premium A+";
+  const mobile = useIsMobile();
   const send = () => {
     flow.orderPro(
       per.map((x) => ({ id: x.id, fs: [f], credits: x.cr })),
@@ -745,6 +896,16 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
     notify({ message: `${ids.length} listing${ids.length > 1 ? "s" : ""} sent for Pro touch. Ready to review by ${due}.` });
     onClose();
   };
+
+  if (mobile)
+    return (
+      <Modal open onClose={onClose} size="sm" title="Pro touch" footer={<Button onClick={onClose}>Close</Button>}>
+        <DesktopNote
+          title="Send listings for Pro touch on your computer"
+          text={`Checking ${ids.length} listings and the credits for each needs a bigger screen. Free AI fixes and approvals work here on your phone.`}
+        />
+      </Modal>
+    );
 
   return (
     <Modal

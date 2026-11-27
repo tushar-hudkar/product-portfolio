@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   Award,
@@ -23,6 +23,7 @@ import {
   RefreshCw,
   Rocket,
   Send,
+  Sparkles,
   ShieldCheck,
   Store,
   TrendingUp,
@@ -34,13 +35,13 @@ import { Checkbox, Spinner } from "../marketplace/components/controls";
 import { Modal, Popover } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
 import { useFlow } from "./store";
-import { Catalogue } from "./catalogue";
+import { Catalogue, playScoreReveal } from "./catalogue";
 import { Review } from "./review";
 import { Editor } from "./editor";
 import { PublishModal } from "./publish";
 import { ImportMoreModal, UploadPhotosModal, BulkUploadModal } from "./add-listings";
 import { SyncModal } from "./sync";
-import { Lift, MarketMark } from "./parts";
+import { Lift, MarketMark, Thumb } from "./parts";
 import { catalog as maayka, catalogProducts, DRAFTS } from "./catalog";
 import { issuesFor } from "./rejections";
 
@@ -53,6 +54,7 @@ export function Workspace() {
   const [dialog, setDialog] = useState<Dialog>(null);
   const close = () => setDialog(null);
 
+  if (catalog === "importing") return <Importing />;
   if (catalog !== "ready") return <Connect />;
 
   return (
@@ -376,17 +378,13 @@ function Connect() {
   const flow = useFlow();
   const { shell } = flow;
   const notify = useToast();
-  const { catalog } = shell.state;
   const [authOpen, setAuthOpen] = useState(false);
   const [planInfo, setPlanInfo] = useState(false);
   const [draftTip, setDraftTip] = useState(false);
-  const [importInBg, setImportInBg] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [connected, setConnected] = useState(false);
   const [skipDrafts, setSkipDrafts] = useState(true);
   const [authStep, setAuthStep] = useState(0);
-  const [scanStep, setScanStep] = useState(0);
-  const importing = catalog === "importing";
   const authDone = authStep >= authSteps.length;
 
   useEffect(() => {
@@ -394,17 +392,6 @@ function Connect() {
     const t = setTimeout(() => setAuthStep((s) => s + 1), authStep === 0 ? 1200 : 800);
     return () => clearTimeout(t);
   }, [authOpen, authStep, authDone]);
-  useEffect(() => {
-    if (!importing) return;
-    const t = setInterval(() => setScanStep((s) => s + 1), 1300);
-    return () => clearInterval(t);
-  }, [importing]);
-  useEffect(() => {
-    if (importing && scanStep >= scanSteps.length) {
-      shell.finishImport(catalogProducts());
-      notify({ message: `${maayka.length} listings imported, categorised and scored.` });
-    }
-  }, [scanStep, importing, shell, notify]);
 
   const integrate = () => {
     setAuthStep(0);
@@ -426,9 +413,7 @@ function Connect() {
 
       <div className="pmb-connect">
         <section className="pm-card pmb-connect__card is-primary" aria-live="polite">
-          {importing ? (
-            <Progressing title="Importing and scoring" text="Running in the background. We'll notify you when your catalogue is ready." list={scanSteps} step={scanStep} />
-          ) : !connected ? (
+          {!connected ? (
             <>
               <span className="pmb-connect__icon">
                 <Store aria-hidden="true" />
@@ -557,30 +542,6 @@ function Connect() {
           </p>
         </aside>
       </div>
-
-      {importing && !importInBg && (
-        <Modal
-          open
-          size="md"
-          className="pmb-auth-modal"
-          onClose={() => setImportInBg(true)}
-          title="Importing and scoring"
-          description="About a minute for most catalogues. You can leave; we'll notify you."
-          footer={<Button onClick={() => setImportInBg(true)}>Run in background</Button>}
-        >
-          <div className="pmb-auth">
-            <DataFlow count={Math.min(maayka.length, Math.round((scanStep / scanSteps.length) * maayka.length))} total={maayka.length} />
-            <ol className="pmb-scan">
-              {scanSteps.map((st, i) => (
-                <li key={st} className={cx(i < scanStep && "is-done", i === scanStep && "is-active")}>
-                  <span className="pmb-scan__dot">{i < scanStep ? <Check aria-hidden="true" /> : i === scanStep ? <Spinner size={12} /> : null}</span>
-                  {st}
-                </li>
-              ))}
-            </ol>
-          </div>
-        </Modal>
-      )}
 
       {helpOpen && (
         <Modal
@@ -725,24 +686,207 @@ function DataFlow({ count, total }: { count: number; total: number }) {
   );
 }
 
-function Progressing({ title, text, list, step }: { title: string; text: string; list: string[]; step: number }) {
+
+/* ── Importing: the listing page builds itself behind the progress popup ──────────
+   The seller lands on the page their listings are going to, as a skeleton in its real layout.
+   After "Run in background", rows turn into real listings as they arrive; Listing health and
+   AI recommendations stay skeletons until scoring and ranking finish, so no half-made score
+   is ever shown. The shimmer stops under "reduce motion" (global rule in components.css). */
+
+const SCORE_STEP = 3; // "Scoring against each category's guidelines"
+const RANK_STEP = 4; // "Ranking what to fix first"
+
+function Importing() {
+  const { shell } = useFlow();
+  const notify = useToast();
+  const [step, setStep] = useState(0);
+  const [inBg, setInBg] = useState(false);
+  const total = maayka.length;
+  // Listings land one at a time during the first steps; all 24 are in before scoring starts
+  const [count, setCount] = useState(0);
+  const catsKnown = step >= 2;
+
+  useEffect(() => {
+    const t = setInterval(() => setStep((x) => x + 1), 1300);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    if (count >= total) return;
+    const t = setTimeout(() => setCount((n) => n + 1), (SCORE_STEP * 1300 - 300) / total);
+    return () => clearTimeout(t);
+  }, [count, total]);
+  useEffect(() => {
+    if (step >= scanSteps.length) {
+      playScoreReveal();
+      shell.finishImport(catalogProducts());
+      notify({ message: `${total} listings imported, categorised and scored.` });
+    }
+  }, [step, shell, notify, total]);
+
+  const current = scanSteps[Math.min(step, scanSteps.length - 1)];
+  // While the popup is up, the page behind is pure skeleton: only the title and account line are real
+  const quiet = !inBg;
+  const sk = (text: ReactNode, w: number, h = 12) => (quiet ? <span className="pm-skel pmb-sk is-inline" style={{ width: w, height: h }} /> : text);
+
   return (
-    <>
-      <span className="pmb-connect__icon is-busy">
-        <Spinner size={22} />
-      </span>
-      <div className="pmb-connect__intro">
-        <h2 className="pm-title-md">{title}</h2>
-        <p className="pm-body pmb-muted">{text}</p>
+    <div className="pmb-page pmb-importing" aria-busy="true">
+      <p className="pm-sr-only" aria-live="polite">
+        Importing listings, {count} of {total}. {current}.
+      </p>
+
+      <div className="pmb-head">
+        <div>
+          <h1 className="pm-title-lg">Amazon Listing</h1>
+          <div className="pmb-head__sub">
+            <span className="pm-caption pm-inline-icon">
+              <MarketMark /> preeti@maayka.co.in · Amazon.in · {total} listings
+            </span>
+          </div>
+        </div>
+        {inBg && (
+          <div className="pmb-importing__note" role="status">
+            <Spinner size={14} />
+            <span className="pm-caption">
+              <strong>Importing and scoring</strong> · {current}
+            </span>
+            <button className="pmb-link" onClick={() => setInBg(false)}>
+              Show progress
+            </button>
+          </div>
+        )}
       </div>
-      <ol className="pmb-scan">
-        {list.map((s, i) => (
-          <li key={s} className={cx(i < step && "is-done", i === step && "is-active")}>
-            <span className="pmb-scan__dot">{i < step ? <Check aria-hidden="true" /> : i === step ? <Spinner size={12} /> : null}</span>
-            {s}
-          </li>
-        ))}
-      </ol>
-    </>
+
+
+      {/* Listing health: real headings, skeleton data until scoring is done */}
+      <section className="pm-card pmb-health" aria-label="Listing health, scoring">
+        <div className="pmb-health__head">
+          <h2 className="pm-title-md">{sk("Listing health", 120, 16)}</h2>
+          <span className="pm-skel pmb-sk" style={{ width: 110, height: 12 }} />
+        </div>
+        <div className="pmb-health__main">
+          <div className="pmb-health__top">
+            <h3 className="pm-overline">{sk("Listings by score", 120, 10)}</h3>
+            <span className="pmb-health__hint">{sk(step >= SCORE_STEP ? "Scoring…" : "Waiting for listings…", 110, 10)}</span>
+          </div>
+          <span className="pm-skel pmb-sk" style={{ height: 28 }} />
+          <span className="pmb-importing__legend">
+            <span className="pm-skel pmb-sk" style={{ width: 80, height: 10 }} />
+            <span className="pm-skel pmb-sk" style={{ width: 100, height: 10 }} />
+            <span className="pm-skel pmb-sk" style={{ width: 84, height: 10 }} />
+          </span>
+        </div>
+        <div className="pmb-health__score">
+          <h3 className="pm-overline">{sk("Catalogue score", 110, 10)}</h3>
+          <div className="pmb-health__scorebody">
+            <span className="pm-skel pmb-importing__ring" />
+            <div className="pmb-health__scoretext">
+              <span className="pm-skel pmb-sk" style={{ width: 180, height: 12 }} />
+              <span className="pm-skel pmb-sk" style={{ width: 140, height: 10 }} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* AI recommendations: same collapsed header as the real card */}
+      <section className="pm-card pmb-recs" aria-label="AI recommendations, ranking">
+        <div className="pmb-recs__titles">
+          <span className="pm-overline pm-inline-icon pmb-ai-text">
+            {quiet ? sk(null, 150, 10) : (
+              <>
+                <Sparkles aria-hidden="true" /> AI recommendations
+              </>
+            )}
+          </span>
+          <span className="pm-title-md">{sk("Fix one gap across every listing that has it", 320, 16)}</span>
+          <span className="pm-caption">{sk(step >= RANK_STEP ? "Ranking what to fix first…" : "Ready once every listing is scored", 260, 12)}</span>
+        </div>
+      </section>
+
+      {/* Listings: rows become real as they arrive */}
+      <section className="pm-card pmb-table" aria-label="Listings, importing">
+        <div className="pmb-table__bar">
+          <h2 className="pm-title-md">{sk("Listings", 80, 16)}</h2>
+        </div>
+        <div className="pmb-rows" role="table" aria-label="Listings">
+          <div className="pmb-row pmb-row--head" role="row">
+            <span role="columnheader" />
+            <span role="columnheader">{sk("Product · AI category", 140, 8)}</span>
+            <span role="columnheader">{sk("Score", 50, 8)}</span>
+            <span role="columnheader">{sk("Can improve", 80, 8)}</span>
+            <span role="columnheader">{sk("Status", 50, 8)}</span>
+            <span role="columnheader" />
+          </div>
+          {maayka.map((c, i) =>
+            !quiet && i < count ? (
+              <div key={c.id} role="row" className="pmb-row pmb-importing__row is-in">
+                <span role="cell" />
+                <span role="cell" className="pmb-row__product">
+                  <Thumb name={c.name} />
+                  <span>
+                    <span className="pm-title-sm pmb-ellipsis">{c.name}</span>
+                    <span className="pmb-row__meta pm-caption">{catsKnown ? `${c.audience} › ${c.sub}` : "Detecting category…"}</span>
+                  </span>
+                </span>
+                <span role="cell">
+                  <span className="pm-skel pmb-sk" style={{ width: 96, height: 8 }} />
+                </span>
+                <span role="cell">
+                  <span className="pm-skel pmb-sk" style={{ width: 72, height: 20 }} />
+                </span>
+                <span role="cell" className="pm-caption">
+                  Scoring…
+                </span>
+                <span role="cell" />
+              </div>
+            ) : (
+              <div key={c.id} role="row" className="pmb-row pmb-importing__row" aria-hidden="true">
+                <span role="cell" />
+                <span role="cell" className="pmb-row__product">
+                  <span className="pm-skel pmb-sk" style={{ width: 40, height: 40, flex: "none" }} />
+                  <span>
+                    <span className="pm-skel pmb-sk" style={{ width: 180, height: 12 }} />
+                    <span className="pm-skel pmb-sk" style={{ width: 110, height: 10 }} />
+                  </span>
+                </span>
+                <span role="cell">
+                  <span className="pm-skel pmb-sk" style={{ width: 96, height: 8 }} />
+                </span>
+                <span role="cell">
+                  <span className="pm-skel pmb-sk" style={{ width: 72, height: 20 }} />
+                </span>
+                <span role="cell">
+                  <span className="pm-skel pmb-sk" style={{ width: 80, height: 20 }} />
+                </span>
+                <span role="cell" />
+              </div>
+            ),
+          )}
+        </div>
+      </section>
+
+      {!inBg && (
+        <Modal
+          open
+          size="md"
+          className="pmb-auth-modal"
+          onClose={() => setInBg(true)}
+          title="Importing and scoring"
+          description="About a minute for most catalogues. You can leave; we'll notify you."
+          footer={<Button onClick={() => setInBg(true)}>Run in background</Button>}
+        >
+          <div className="pmb-auth">
+            <DataFlow count={count} total={total} />
+            <ol className="pmb-scan">
+              {scanSteps.map((st, i) => (
+                <li key={st} className={cx(i < step && "is-done", i === step && "is-active")}>
+                  <span className="pmb-scan__dot">{i < step ? <Check aria-hidden="true" /> : i === step ? <Spinner size={12} /> : null}</span>
+                  {st}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Modal>
+      )}
+    </div>
   );
 }

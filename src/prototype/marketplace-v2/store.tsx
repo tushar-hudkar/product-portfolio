@@ -26,6 +26,11 @@ export type Item = {
   regen?: Partial<Record<FixId, number>>;
   /** The seller's own wording for the title or description (typed, or an AI edit they applied). */
   copy?: { title?: string; description?: string; bullets?: string[] };
+  /**
+   * A shoot request sent to the Do My Shoot app (iOS/Android, same Dresma account). The app guides each
+   * missing angle by the marketplace's image rules; photos sync back to this listing automatically.
+   */
+  shoot?: { at: number; angles: number };
   /** Searches the seller put in Amazon's hidden search terms field, and ones they marked not relevant. */
   kw?: { terms: string[]; hidden: string[] };
   /** Edits the seller asked for, by gallery slot or copy field ("warmer light", "replaced with your photo", "edited by you"). */
@@ -428,6 +433,9 @@ function useFlowValue() {
        * The seller's own photos arrived (upload, Drive, or Do My Shoot). AI checks them against Amazon's
        * image rules and retouches them for free; the listing goes to review like any other change.
        */
+      /** Ask for photos in the Do My Shoot app; the request shows up there as a shoot for this listing. */
+      requestShoot: (id: string, angles: number) => patchItems((it) => (it.id === id ? { ...it, shoot: { at: Date.now(), angles } } : null)),
+      cancelShoot: (id: string) => patchItems((it) => (it.id === id && it.shoot ? { ...it, shoot: undefined } : null)),
       addPhotos: (ids: string[]) =>
         setState((s) => {
           const items = { ...s.items };
@@ -438,6 +446,7 @@ function useFlowValue() {
             const retouch = gainOf(applyFix(a, "angle"), "retouch") > 0 && !it.fixed.includes("retouch");
             items[id] = {
               ...it,
+              shoot: undefined,
               ...withFixes(it, ["angle", ...(retouch ? (["retouch"] as FixId[]) : [])]),
               status: ["new", "live", "approved"].includes(it.status) ? "review" : it.status,
             };

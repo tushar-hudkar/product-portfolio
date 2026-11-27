@@ -8,6 +8,7 @@ import { Modal } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
 import { aplusCredits, applyFix, fixes, proTouchWhat, scoreOf, type Assets, type FixId, type Tier } from "./data";
 import { useFlow } from "./store";
+import { DesktopNote, useIsMobile } from "./mobile";
 import { BrandField, FixIcon, Lift, Thumb } from "./parts";
 
 type Pack = { angle: number; lifestyle: number; infographic: number; video: number; aplus: boolean; tier: Tier; copy: boolean };
@@ -89,6 +90,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
   const [pack, setPack] = useState<Pack>(() => recommended(a, focus));
   /** Expert delivery: 48 hours from now. */
   const [due] = useState(() => new Date(Date.now() + 2 * 86_400_000).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }));
+  const mobile = useIsMobile();
   /** Free AI fixes still open: worth doing before the listing locks. */
   const freeLeft = flow.openIssues(id);
 
@@ -136,6 +138,16 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
     onClose();
     notify({ message: `Sent for Pro touch. Ready to review by ${due}.` });
   };
+
+  if (mobile)
+    return (
+      <Modal open onClose={onClose} size="sm" title="Pro touch" footer={<Button onClick={onClose}>Close</Button>}>
+        <DesktopNote
+          title="Set up Pro touch on your computer"
+          text="Choosing items, quantities and notes for our team needs a bigger screen. Your free AI fixes, photos and approvals work here on your phone."
+        />
+      </Modal>
+    );
 
   return (
     <>

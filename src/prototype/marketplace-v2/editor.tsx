@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Camera, Clock, Gem, Lock, Sparkles, Star, Upload, WandSparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Camera, Clock, Gem, Lock, Smartphone, Sparkles, Star, Plus, Upload } from "lucide-react";
 import { Button, ScoreRing, cx, scoreBand } from "../marketplace/components/ui";
 import { Segmented, Spinner } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
@@ -20,6 +20,7 @@ import { AssetActions, APlusActions, originOf } from "./asset-actions";
 import { BulletsField, CopyField, type CopyOrigin } from "./copy-field";
 import { KeywordChips } from "./keywords";
 import { CategoryField } from "./category";
+import { DesktopNote, useIsMobile } from "./mobile";
 
 const backLabel = { catalogue: "Amazon Listing", review: "Review" } as const;
 /** Who made a thumbnail, shown as a small icon on hover. */
@@ -78,6 +79,9 @@ function EditorPage({ id }: { id: string }) {
   const [pkg, setPkg] = useState<boolean | FixId>(false);
   const [fixAll, setFixAll] = useState(false);
   const [photos, setPhotos] = useState(false);
+  // Phone: a companion view. Review, approve, one-tap AI fixes and photos work here; editing is on desktop.
+  const mobile = useIsMobile();
+  const [partsOpen, setPartsOpen] = useState(false);
   const [flash, setFlash] = useState(0);
   /** The listing that was rejected when the seller opened it here, so the "accepted" note shows only right after fixing. */
   const [openedRejected, setOpenedRejected] = useState<string | null>(() => (flow.state.items[id]?.status === "error" ? id : null));
@@ -137,7 +141,8 @@ function EditorPage({ id }: { id: string }) {
 
   const openAll = flow.openIssues(id);
   const reach = flow.reachOf(id);
-  const canFixAll = !frozen && !rejected && openAll.length > 0;
+  // On a phone: review and decide. Generating with AI and editing are desk jobs.
+  const canFixAll = !frozen && !rejected && !mobile && openAll.length > 0;
   const canPro = !frozen && !rejected && flow.proIssues(id).length + openAll.length > 0;
   let withTeam = a;
   withExperts.forEach((f) => (withTeam = applyAsset(withTeam, f, it.tier)));
@@ -172,14 +177,15 @@ function EditorPage({ id }: { id: string }) {
           {/* Actions for the image in view appear on hover or keyboard focus (always on touch screens). */}
           <div className="pmb-stage pmb-hoverzone">
             {current && <ImageTile key={`${current.key}-${it.variant}-${it.regen?.[current.kind === "main" ? "angle" : current.kind] ?? 0}-${it.edits?.[current.key] ?? ""}`} img={current} className="pmb-stage__img" />}
-            {current && <AssetActions id={id} img={current} frozen={frozen || rejected} />}
+            {current && <AssetActions id={id} img={current} frozen={frozen || rejected || mobile} />}
           </div>
           <ul className="pmb-slots">
             {slots.map((s) => {
               const img = byKey[s.key];
-              const canGen = !img && !frozen && s.fix !== "video" && s.fix !== "angle" && gainOf(a, s.fix) > 0;
+              const canGen = !img && !frozen && !mobile && s.fix !== "video" && s.fix !== "angle" && gainOf(a, s.fix) > 0;
+              const shooting = !img && s.fix === "angle" && !!it.shoot;
               const canPhoto = !img && !frozen && !rejected && s.fix === "angle";
-              const canPro = !img && !frozen && !rejected && s.fix === "video" && gainOf(a, "video") > 0;
+              const canPro = !img && !frozen && !rejected && !mobile && s.fix === "video" && gainOf(a, "video") > 0;
               const loading = busy === s.fix && !img;
               return (
                 <li key={s.key} className="pmb-hoverzone">
@@ -210,6 +216,11 @@ function EditorPage({ id }: { id: string }) {
                       <Gem aria-hidden="true" />
                       <span>{s.pts}</span>
                     </button>
+                  ) : shooting ? (
+                    <button className="pmb-slot is-shoot" onClick={() => setPhotos(true)} aria-label={`${s.label}: waiting for photos from Do My Shoot`}>
+                      <Smartphone aria-hidden="true" />
+                      <span>In app</span>
+                    </button>
                   ) : canPhoto ? (
                     <button className="pmb-slot is-pro" onClick={() => setPhotos(true)} aria-label={`${s.label}: add your photo, ${s.pts} points`}>
                       <Upload aria-hidden="true" />
@@ -217,9 +228,13 @@ function EditorPage({ id }: { id: string }) {
                     </button>
                   ) : frozen ? (
                     <span className="pmb-slot is-empty" aria-label={`${s.label}, empty`} />
+                  ) : mobile && gainOf(a, s.fix) > 0 ? (
+                    <span className="pmb-slot is-empty" aria-label={`${s.label}, empty, ${s.pts} points`}>
+                      <span>{s.pts}</span>
+                    </span>
                   ) : canGen ? (
                     <button className="pmb-slot is-gen" onClick={() => run(s.fix, it.tier, () => setActive(s.key))} aria-label={`Generate ${s.label}, ${s.pts} points`}>
-                      <WandSparkles aria-hidden="true" />
+                      <Plus aria-hidden="true" />
                       <span>{s.pts}</span>
                     </button>
                   ) : (
@@ -245,9 +260,9 @@ function EditorPage({ id }: { id: string }) {
                 <p className="pm-caption">{a.aplus === "premium" ? "Premium A+ · up to 7 modules · 25 points" : "Basic A+ · up to 5 modules · 20 points"}</p>
                 <div className="pmb-aplusprev pmb-hoverzone">
                   <APlusPreview name={p.name} variant={it.index + it.variant + (it.regen?.aplus ?? 0)} />
-                  <APlusActions id={id} frozen={frozen || rejected} />
+                  <APlusActions id={id} frozen={frozen || rejected || mobile} />
                 </div>
-                {a.aplus === "basic" && !frozen && !rejected && (
+                {a.aplus === "basic" && !frozen && !rejected && !mobile && (
                   <Button size="sm" icon={<Gem />} onClick={() => setPkg("aplus")}>
                     Upgrade to Premium · +5 · Pro touch
                   </Button>
@@ -263,7 +278,7 @@ function EditorPage({ id }: { id: string }) {
                   <button
                     key={tier}
                     className={cx("pmb-aplusbox__opt", tier === "premium" && "is-pro")}
-                    disabled={frozen || rejected || !!busy}
+                    disabled={frozen || rejected || !!busy || mobile}
                     onClick={() => (tier === "basic" ? run("aplus", "basic") : setPkg("aplus"))}
                   >
                     <span className="pm-title-sm">{tier === "basic" ? "Basic A+" : "Premium A+"}</span>
@@ -299,25 +314,32 @@ function EditorPage({ id }: { id: string }) {
 
           {tab === "content" ? (
             <div className="pmb-content">
-              <CategoryField id={id} locked={frozen || rejected} />
+              {mobile && !frozen && !rejected && (
+                <DesktopNote
+                  compact
+                  title="Improve and edit on your computer"
+                  text="Creating with AI and editing images, copy, keywords or the category needs a bigger screen. Here you can check scores, review, approve, shoot photos and publish."
+                />
+              )}
+              <CategoryField id={id} locked={frozen || rejected || mobile} />
 
-              <CopyField id={id} field="title" label="Product title" text={rawTitle} origin={copyOrigin("title")} keywords={kws} max={200} locked={frozen || rejected || !!busy} meta={`${title.length}/200`}>
+              <CopyField id={id} field="title" label="Product title" text={rawTitle} origin={copyOrigin("title")} keywords={kws} max={200} locked={frozen || rejected || !!busy || mobile} meta={`${title.length}/200`}>
                 <p id="issue-title" className={cx("pmb-field__value", busy === "title" && "is-busy", flagOf("title") && "is-flagged")}>
                   {flagOf("title") ? <Flagged text={title} phrase={flagOf("title")!.phrase!} /> : copyDone ? highlight(title, kws) : title}
                 </p>
-                <KeywordChips id={id} title={rawTitle} keywords={kws} locked={frozen || rejected || !!busy} />
+                <KeywordChips id={id} title={rawTitle} keywords={kws} locked={frozen || rejected || !!busy || mobile} />
               </CopyField>
 
-              <CopyField id={id} field="description" label="Product description" text={description} origin={copyOrigin("description")} keywords={kws} locked={frozen || rejected || !!busy}>
+              <CopyField id={id} field="description" label="Product description" text={description} origin={copyOrigin("description")} keywords={kws} locked={frozen || rejected || !!busy || mobile}>
                 <p className={cx("pmb-field__value", busy === "title" && "is-busy")}>{description}</p>
-                {!copyDone && !frozen && !rejected && (
-                  <Button size="sm" variant="ai" icon={busy === "title" ? <Spinner size={14} /> : <WandSparkles />} disabled={!!busy} onClick={() => run("title")}>
+                {!copyDone && !frozen && !rejected && !mobile && (
+                  <Button size="sm" variant="ai" icon={busy === "title" ? <Spinner size={14} /> : undefined} disabled={!!busy} onClick={() => run("title")}>
                     {busy === "title" ? `Writing in ${kit.name}'s voice…` : `Rewrite title & description · +${gainOf(a, "title")}`}
                   </Button>
                 )}
               </CopyField>
 
-              <BulletsField id={id} bullets={bullets} origin={copyOrigin("bullets")} keywords={kws} locked={frozen || rejected || !!busy}>
+              <BulletsField id={id} bullets={bullets} origin={copyOrigin("bullets")} keywords={kws} locked={frozen || rejected || !!busy || mobile}>
                 <ol className="pmb-bullets">
                   {bullets.map((b, i) => (
                     <li key={b} id={i === 0 ? "issue-claim" : undefined} className={cx(i === 0 && flagOf("claim") && "is-flagged")}>
@@ -373,7 +395,7 @@ function EditorPage({ id }: { id: string }) {
 
           {canFixAll && (
             <div className="pmb-rail__fixall">
-              <Button variant="ai" icon={<WandSparkles />} onClick={() => setFixAll(true)}>
+              <Button variant="ai" onClick={() => setFixAll(true)}>
                 {it.fixed.length ? "Fix the rest with AI" : "Fix all with AI"}
               </Button>
               <p className="pm-caption">
@@ -396,6 +418,11 @@ function EditorPage({ id }: { id: string }) {
             </div>
           )}
           {locked && <p className="pm-caption">This listing is being worked on in a batch, so edits are paused.</p>}
+          {mobile && !frozen && !rejected && openAll.length > 0 && (
+            <p className="pm-caption">
+              Free AI can reach <strong>{reach.free}</strong>. Improve it on your computer.
+            </p>
+          )}
           {pro && it.pro && (
             <div className="pmb-rail__proorder">
               <p className="pm-title-sm pm-inline-icon">
@@ -419,22 +446,29 @@ function EditorPage({ id }: { id: string }) {
 
           <div className="pmb-rail__parts">
             <div className="pmb-rail__how">
-              <p className="pm-overline">Score by part</p>
+              {mobile ? (
+                <button className="pmb-rail__toggle pm-overline" aria-expanded={partsOpen} onClick={() => setPartsOpen((o) => !o)}>
+                  Score by part <ChevronDown aria-hidden="true" className={cx(partsOpen && "is-flip-y")} />
+                </button>
+              ) : (
+                <p className="pm-overline">Score by part</p>
+              )}
               <HowScoring />
             </div>
-            <ScoreBreakdown
+            {(!mobile || partsOpen) && <ScoreBreakdown
               a={a}
               compact
               busy={busy ? [busy] : []}
               withPro={withExperts}
-              onFix={frozen || rejected ? undefined : (f) => run(f)}
-              onPro={frozen || rejected ? undefined : (f) => setPkg(f)}
+              onFix={frozen || rejected || mobile ? undefined : (f) => run(f)}
+              onPro={frozen || rejected || mobile ? undefined : (f) => setPkg(f)}
+              waiting={it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : undefined}
               onPhotos={frozen || rejected ? undefined : () => setPhotos(true)}
               fixLabel="Fix with AI"
-            />
+            />}
           </div>
 
-          {!pro && (
+          {!pro && !mobile && (
             <div className="pmb-rail__expert">
               <p className="pm-title-sm">
                 Pro touch <span className="pm-pro">Pro</span>

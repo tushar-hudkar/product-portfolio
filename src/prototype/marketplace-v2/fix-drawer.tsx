@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, CircleCheck, Coins, Gem, Palette, WandSparkles, Zap } from "lucide-react";
+import { ArrowLeft, CircleCheck, Coins, Gem, Palette, Zap } from "lucide-react";
 import { Button, cx } from "../marketplace/components/ui";
 import { Checkbox, Switch } from "../marketplace/components/controls";
 import { Drawer } from "../marketplace/components/overlay";
@@ -82,7 +82,8 @@ export function FixDrawer({
           request.title
         )
       }
-      description="Fixes only apply where a listing actually needs them."
+      // One fix: say why it's worth doing, at the moment of deciding. All fixes: the rule that covers them.
+      description={request.fix === "all" ? "Fixes only apply where a listing actually needs them." : fixes[request.fix].why}
       footer={
         <div className="pmb-fixfoot">
           <div className="pmb-fixfoot__proj">
@@ -100,7 +101,7 @@ export function FixDrawer({
               <Coins aria-hidden="true" /> Free, no credits used
             </span>
           </div>
-          <Button variant="ai" icon={<WandSparkles />} disabled={nothing} onClick={run}>
+          <Button variant="ai" disabled={nothing} onClick={run}>
             Improve {ids.length} listing{ids.length > 1 ? "s" : ""}
           </Button>
         </div>

@@ -353,7 +353,8 @@ function Detail({
 
       {tab !== "designer" && (
         <footer className="pmb-detail__actions">
-          <Button icon={<Pencil />} onClick={() => flow.openEditor(id)}>
+          {/* Editing is a desk job; on a phone the review is approve or regenerate. */}
+          <Button icon={<Pencil />} className="pmb-hide-phone" onClick={() => flow.openEditor(id)}>
             Edit
           </Button>
           <Button icon={<RefreshCw />} disabled={busy} onClick={onRegenerate}>

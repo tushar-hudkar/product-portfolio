@@ -8,6 +8,7 @@ import { useToast } from "../marketplace/components/toast";
 import { brandKits, titlesFor } from "./data";
 import { CLAIM_BULLET, bannedTitleWords, checkComposition, issuesFor, titleWithIssues, type Issue, type Resolution } from "./rejections";
 import { useFlow } from "./store";
+import { DesktopNote, useIsMobile } from "./mobile";
 
 /** Scroll the flagged spot on the product page into view and pulse it briefly. */
 export function showIssue(issueId: string) {
@@ -128,6 +129,8 @@ function Fix({ id, issue, onChange }: { id: string; issue: Issue; onChange: (r: 
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // On a phone, one-tap fixes (a suggestion AI already made) work; typing your own wording or facts is a desk job.
+  const mobile = useIsMobile();
 
   if (issue.kind === "claim") {
     return (
@@ -196,21 +199,35 @@ function Fix({ id, issue, onChange }: { id: string; issue: Issue; onChange: (r: 
           <Button size="sm" onClick={() => onChange({ how: "accept" })}>
             Remove &ldquo;{issue.phrase}&rdquo;
           </Button>
-          <button
-            className="pmb-link"
-            onClick={() => {
-              setText(clean);
-              setEditing(true);
-            }}
-          >
-            Write it myself
-          </button>
+          {mobile ? (
+            <span className="pm-caption">To write your own title, open this listing on your computer.</span>
+          ) : (
+            <button
+              className="pmb-link"
+              onClick={() => {
+                setText(clean);
+                setEditing(true);
+              }}
+            >
+              Write it myself
+            </button>
+          )}
         </div>
       </div>
     );
   }
 
-  // A fact only the seller knows.
+  // A fact only the seller knows: typed, so on a phone it's a desk job.
+  if (mobile)
+    return (
+      <div className="pmb-issue__fix">
+        <DesktopNote
+          compact
+          title={`Add the ${issue.field?.toLowerCase() ?? "missing detail"} on your computer`}
+          text="Only you know this detail, and typing it needs a bigger screen. The other fixes on this listing work here."
+        />
+      </div>
+    );
   const save = () => {
     const problem = checkComposition(text);
     if (problem) return setError(problem);

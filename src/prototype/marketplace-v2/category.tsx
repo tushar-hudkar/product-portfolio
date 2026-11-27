@@ -27,10 +27,11 @@ export function CategoryField({ id, locked, framed }: { id: string; locked?: boo
   const current = `${c.main} › ${c.sub}`;
   const options = pickCategories.filter((x) => x.toLowerCase().includes(q.trim().toLowerCase()));
 
+  // Everything about the category lives behind "Know more", so the card shows just the category.
+  // Only "Please confirm" stays visible, because it needs the seller's answer.
   const state = it.categoryConfirmed ? "Confirmed by you" : unsure ? "Please confirm" : "Detected by AI";
-  const info = it.categoryConfirmed
-    ? "You confirmed this category. Dresma checks the listing against Amazon's rules for it."
-    : `${c.confidence}% match, based on the title, images and product details. Amazon's image and content rules differ by category, so Dresma checks the listing against this one.`;
+  const how = it.categoryConfirmed ? "You picked or confirmed it." : `${c.confidence}% match, based on the title, images and product details.`;
+  const rules = `Checked against Amazon's rules for ${c.sub.toLowerCase()}. Image and content rules differ by category.`;
 
   const pick = (value: string) => {
     setOpen(false);
@@ -48,14 +49,25 @@ export function CategoryField({ id, locked, framed }: { id: string; locked?: boo
     <div className={cx("pmb-catfield", framed && "is-framed")}>
       <div className="pmb-catfield__head">
         <span className="pm-title-sm">Category</span>
-        <span className={cx("pmb-catfield__state pm-caption", unsure && "is-unsure")}>
-          {state}
-          <Tooltip content={info}>
-            <span className="pmb-tool pmb-tool--info pmb-catfield__info" tabIndex={0} aria-label={info}>
-              <Info aria-hidden="true" />
+        {unsure ? (
+          <span className="pmb-catfield__state pm-caption is-unsure">Please confirm</span>
+        ) : (
+          <Tooltip
+            // Opens downward: above, it would slide under the drawer's or product page's fixed header when scrolled
+            side="bottom"
+            content={
+              <span className="pmb-catfield__tip">
+                <strong>{state}</strong>
+                <span>{how}</span>
+                <span>{rules}</span>
+              </span>
+            }
+          >
+            <span className="pmb-link pmb-how-link pmb-catfield__more" tabIndex={0} aria-label={`${state}. ${how} ${rules}`}>
+              <Info aria-hidden="true" /> Know more
             </span>
           </Tooltip>
-        </span>
+        )}
       </div>
       <div className="pmb-catfield__row">
         <CategoryTag c={c} confirmed={it.categoryConfirmed} />
@@ -107,7 +119,6 @@ export function CategoryField({ id, locked, framed }: { id: string; locked?: boo
           </div>
         </div>
       )}
-      {!unsure && framed && <p className="pm-caption">Checked against Amazon&apos;s rules for {c.sub.toLowerCase()}.</p>}
     </div>
   );
 }

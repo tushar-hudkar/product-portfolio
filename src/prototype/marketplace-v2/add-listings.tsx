@@ -8,6 +8,7 @@ import { Modal } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
 import { imagesFor, itemFor } from "./catalog";
 import { adviceFor, brandKits, categoryFor, csvProduct, csvRows, issuesOf, poolLabel, scoreOf, sellerCentralPool, uploadedAssets, uploadedProduct, type PoolKind } from "./data";
+import { DesktopNote, useIsMobile } from "./mobile";
 import { useFlow } from "./store";
 import { CategoryTag, FixIcon, Thumb } from "./parts";
 
@@ -244,12 +245,23 @@ export function BulkUploadModal({ onClose }: { onClose: () => void }) {
   const checked = phase === "check" && step >= 3;
   const ok = csvRows.map((r, i) => ({ ...r, i })).filter((r) => !r.problem);
   const bad = csvRows.filter((r) => r.problem);
+  const mobile = useIsMobile();
 
   const importRows = () => {
     flow.addListings(ok.map((r) => ({ p: csvProduct(r.i), source: "csv", draft: true, sku: r.sku })));
     notify({ message: `${ok.length} drafts created from products_nov.csv.` });
     onClose();
   };
+
+  if (mobile)
+    return (
+      <Modal open onClose={onClose} size="sm" title="Bulk upload" footer={<Button onClick={onClose}>Close</Button>}>
+        <DesktopNote
+          title="Bulk upload works on your computer"
+          text="Checking a spreadsheet row by row needs a bigger screen. On your phone you can create a listing from photos, one product at a time."
+        />
+      </Modal>
+    );
 
   return (
     <Modal
