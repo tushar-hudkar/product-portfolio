@@ -1,20 +1,21 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { MessageSquare, Pencil, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
+import { MessageSquare, Pencil, RefreshCw, RotateCcw } from "lucide-react";
 import { Button, cx } from "../marketplace/components/ui";
 import { EditPanel, ItemMenu, type MenuItem } from "./item-menu";
 import { useToast } from "../marketplace/components/toast";
 import { bannedTitleWords, issuesFor } from "./rejections";
 import { claimWords, editBullets, editCopy } from "./data";
 import { useFlow } from "./store";
+import { ListAIIcon } from "./parts";
 
 type Field = "title" | "description";
 export type CopyOrigin = "amazon" | "ai" | "pro" | "you";
 
 const originText: Record<CopyOrigin, string> = {
   amazon: "From your Amazon listing",
-  ai: "Written by AI in your brand's voice",
+  ai: "Written by ListAI in your brand's voice",
   pro: "Written by our copywriter with Pro touch",
   you: "Edited by you",
 };
@@ -30,7 +31,7 @@ const bannedIn = (text: string) => bannedTitleWords.find((w) => (/^\w/.test(w) ?
 /**
  * A copy field with actions that follow who wrote it, like images:
  * - Anyone can edit the words by hand: it's the seller's listing. Titles are checked for words Amazon bans.
- * - AI-written: Edit with AI (suggestions), Regenerate (free), Restore original.
+ * - AI-written: Edit with ListAI (suggestions), Regenerate (free), Restore original.
  * - Pro touch: Request a change from our copywriter; AI doesn't rewrite expert copy.
  * Every change waits for review and publishes with the next batch.
  */
@@ -104,8 +105,8 @@ export function CopyField({
     ...(aiMade
       ? [
           {
-            label: "Edit with AI",
-            icon: <Sparkles aria-hidden="true" />,
+            label: "Edit with ListAI",
+            icon: <ListAIIcon />,
             meta: "Free",
             panel: (close: () => void) => (
               <EditPanel
@@ -116,7 +117,7 @@ export function CopyField({
                   const next = editCopy(text, c, keywords);
                   if (next === text) return notify({ message: c === "Add a missing keyword" ? "The title already covers every search keyword." : "Nothing to change there." });
                   flow.setCopy(id, field, next, c);
-                  notify({ message: `${name} edited with AI: “${c}”. Free; it waits for your review.` });
+                  notify({ message: `${name} edited with ListAI: “${c}”. Free; it waits for your review.` });
                 }}
               />
             ),
@@ -270,8 +271,8 @@ export function BulletsField({
     ...(aiMade
       ? [
           {
-            label: "Edit with AI",
-            icon: <Sparkles aria-hidden="true" />,
+            label: "Edit with ListAI",
+            icon: <ListAIIcon />,
             meta: "Free",
             panel: (close: () => void) => (
               <EditPanel
@@ -282,7 +283,7 @@ export function BulletsField({
                   const next = editBullets(bullets, c, keywords);
                   if (next.join() === bullets.join()) return notify({ message: c === "Add a missing keyword" ? "The bullet points already cover every search keyword." : "Nothing to change there." });
                   flow.setBullets(id, next, c);
-                  notify({ message: `Bullet points edited with AI: “${c}”. Free; they wait for your review.` });
+                  notify({ message: `Bullet points edited with ListAI: “${c}”. Free; they wait for your review.` });
                 }}
               />
             ),

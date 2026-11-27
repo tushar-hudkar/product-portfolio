@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useStore as useShellStore } from "../marketplace/store";
 import type { Product } from "../marketplace/data/listing";
 import { issuesFor, type Resolution, type Resolutions } from "./rejections";
-import { applyFix, assetsFor, categoryFor, creditsFor, fixOrder, gainOf, genLoss, scoreOf, type Assets, type Category, type FixId, type Quality, type Tier } from "./data";
+import { applyFix, assetsFor, brandForName, categoryFor, creditsFor, fixOrder, gainOf, genLoss, MISBRANDED, scoreOf, type Assets, type Category, type FixId, type Quality, type Tier } from "./data";
 
 /** One page (the catalogue) plus two focused full-screen views. No pipeline tabs. */
 export type Stage = "catalogue" | "review" | "editor";
@@ -62,8 +62,10 @@ export type Item = {
   resolved?: Resolutions;
   /** Fixed and sent back to Amazon after a rejection; Amazon accepted it. */
   resubmitted?: boolean;
-  /** The brand this listing belongs to; content Dresma creates follows its brand kit. Defaults to the account's brand. */
+  /** The brand this listing belongs to; content ListAI creates follows its brand kit. Defaults to the brand that fits the product. */
   brand?: string;
+  /** The seller has seen ListAI's brand suggestion and chose (moved it, or kept it as it is). */
+  brandChecked?: boolean;
 };
 
 export type PlanFix = { on: boolean; quality: Quality; tier?: Tier };
@@ -80,8 +82,6 @@ type State = {
   start: Record<string, Assets>;
   config: FixConfig;
   autoApprove: boolean;
-  /** Default brand for listings that don't set their own. */
-  brand: string;
   run: "idle" | "running" | "done";
   runIds: string[];
   lastRun: { ids: string[]; credits: number } | null;
@@ -122,7 +122,6 @@ const initial: State = {
   start: {},
   config: fixConfig(false),
   autoApprove: false,
-  brand: "maayka",
   run: "idle",
   runIds: [],
   lastRun: null,
@@ -264,7 +263,7 @@ function useFlowValue() {
     const items: Record<string, Item> = {};
     const start: Record<string, Assets> = {};
     shellProducts.forEach((p, index) => {
-      items[p.id] = newItem(p.id, index, p.name, "amazon");
+      items[p.id] = newItem(p.id, index, p.name, "amazon", p.id === MISBRANDED ? { brand: "apparel" } : {});
       start[p.id] = assetsFor(p, index);
     });
     setState((s) => ({ ...s, items, start }));
@@ -322,8 +321,15 @@ function useFlowValue() {
         after: scoreOf(after),
       };
     };
-    /** A listing's brand (its own, else the account default). */
-    const brandOf = (id: string) => state.items[id]?.brand ?? state.brand;
+    /** A listing's brand: the one it's tied to, else the brand that fits the product. */
+    const brandOf = (id: string) => state.items[id]?.brand ?? brandForName(byId[id]?.name ?? "");
+    /** ListAI thinks the listing belongs to another brand (e.g. footwear tied to Maayka Apparel). Null once the seller has chosen. */
+    const brandHint = (id: string) => {
+      const it = state.items[id];
+      if (!it || it.brandChecked || !byId[id]) return null;
+      const fit = brandForName(byId[id].name);
+      return fit !== brandOf(id) ? fit : null;
+    };
     const idLabel = (id: string) => {
       const it = state.items[id];
       return it?.draft ? `SKU ${it.sku ?? "—"}` : `ASIN ${byId[id]?.asin}`;
@@ -345,6 +351,7 @@ function useFlowValue() {
       planFor,
       idLabel,
       brandOf,
+      brandHint,
       score: catalogueScore(state),
       projected: catalogueScore(state, true),
       countedIds: Object.values(state.items).filter(counted).map((i) => i.id),
@@ -357,10 +364,12 @@ function useFlowValue() {
       openEditor: (id: string) => set((s) => ({ stage: "editor", editorId: id, back: s.stage === "editor" ? s.back : s.stage })),
       closeEditor: () => set((s) => ({ stage: s.back })),
       setReview: (id: string | null) => set({ reviewId: id }),
-      setBrand: (brand: string) => set({ brand }),
-      /** Tie one or more listings to a different brand. Other listings keep theirs. */
+      /** Tie one or more listings to a different brand. Other listings keep theirs. A deliberate choice, so no more brand hints for them. */
       setListingBrand: (ids: string[], brand: string) =>
-        set((s) => ({ items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, ids.includes(k) ? { ...it, brand } : it])) })),
+        set((s) => ({ items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, ids.includes(k) ? { ...it, brand, brandChecked: true } : it])) })),
+      /** The seller keeps the brand ListAI questioned. */
+      keepBrand: (ids: string[]) =>
+        set((s) => ({ items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, ids.includes(k) ? { ...it, brandChecked: true } : it])) })),
       setAutoApprove: (autoApprove: boolean) => set({ autoApprove }),
       setAutoSync: (autoSync: boolean) => set({ autoSync }),
       reauthorize: () => set({ searchTerms: true }),
@@ -405,7 +414,7 @@ function useFlowValue() {
         ),
       /**
        * Pro touch for one or more listings. Each listing locks until delivery: our team works from this exact version.
-       * AI changes still waiting for review are approved first, so they can go live with the next publish while the team works.
+       * ListAI changes still waiting for review are approved first, so they can go live with the next publish while the team works.
        */
       orderPro: (orders: { id: string; fs: FixId[]; credits: number }[], tier: Tier) => {
         spend(orders.reduce((a, o) => a + o.credits, 0));
@@ -430,7 +439,7 @@ function useFlowValue() {
       regenerate: (id: string) => patchItems((it) => (it.id === id ? { ...it, variant: it.variant + 1 } : null)),
 
       /**
-       * The seller's own photos arrived (upload, Drive, or Do My Shoot). AI checks them against Amazon's
+       * The seller's own photos arrived (upload, Drive, or Do My Shoot). ListAI checks them against Amazon's
        * image rules and retouches them for free; the listing goes to review like any other change.
        */
       /** Ask for photos in the Do My Shoot app; the request shows up there as a shoot for this listing. */

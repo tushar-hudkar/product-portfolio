@@ -632,12 +632,11 @@
 .pmb-recs__all { display: grid; justify-items: end; gap: 4px; }
 .pmb-recs__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pm-space-2); }
 .pmb-rec {
-  display: grid; grid-template-columns: 24px 36px minmax(0, 1fr) auto; gap: var(--pm-space-3); align-items: center;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--pm-space-3); align-items: center;
   padding: var(--pm-space-4); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg);
 }
 .pmb-rec.is-top { border-color: var(--pm-ai-soft-2); background: linear-gradient(90deg, var(--pm-ai-soft), transparent 70%); }
-.pmb-rec__rank { font-size: var(--pm-text-md); font-weight: var(--pm-weight-semibold); color: var(--pm-text-tertiary); text-align: center; font-variant-numeric: tabular-nums; }
-.pmb-rec.is-top .pmb-rec__rank { color: var(--pm-ai-strong); }
+/* No rank numbers: the order and the "Biggest lift" tag already say which comes first */
 .pmb-rec__icon { width: 36px; height: 36px; border-radius: var(--pm-radius-md); display: grid; place-items: center; background: var(--pm-ai-soft); color: var(--pm-ai-strong); }
 .pmb-rec__icon svg { width: 18px; height: 18px; }
 .pmb-rec__body { display: grid; gap: 4px; min-width: 0; }
@@ -757,8 +756,8 @@
   .pmb-health { grid-template-columns: minmax(0, 1fr); }
 
   .pmb-health__head { grid-column: 1; }
-  .pmb-rec { grid-template-columns: 24px 36px minmax(0, 1fr); }
-  .pmb-rec__act { grid-column: 3; }
+  .pmb-rec { grid-template-columns: 36px minmax(0, 1fr); }
+  .pmb-rec__act { grid-column: 2; }
 }
 @media (max-width: 639px) {
   .pmb-head__actions { width: 100%; }
@@ -770,7 +769,6 @@
   .pmb-recs, .pmb-health { padding: var(--pm-space-4); }
   .pmb-recs__all { justify-items: start; }
   .pmb-rec { grid-template-columns: 36px minmax(0, 1fr); padding: var(--pm-space-3); }
-  .pmb-rec__rank { display: none; }
   .pmb-rec__act { grid-column: 1 / -1; }
   .pmb-fixd .pmb-kits { grid-template-columns: minmax(0, 1fr); }
   .pmb-fixfoot { grid-template-columns: minmax(0, 1fr); }
@@ -1571,7 +1569,7 @@
 .pmb-root .pmb-bd__adv.is-line { display: flex; align-items: baseline; gap: 4px; min-width: 0; white-space: nowrap; }
 .pmb-root .pmb-bd__advtext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pmb-root .pmb-bd__adv.is-line > :not(.pmb-bd__advtext) { flex: none; }
-.pmb-root .pmb-bd.is-compact .pmb-bd__row:has(> .pm-btn) .pmb-bd__adv { padding-right: 76px; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row:has(> .pm-btn) .pmb-bd__adv { padding-right: 100px; } /* room for "Fix with ListAI" (87px) + 12px */
 .pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn {
   position: absolute; right: var(--pm-space-3); bottom: 10px; min-height: 20px; font-size: var(--pm-text-xs);
 }
@@ -1976,3 +1974,246 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 /* Open recommendations: the description sits 8px under the title (heading → text rule), Apply all aligns to its top */
 .pmb-recs.is-open .pmb-recs__body { margin-top: calc(8px - var(--pm-space-4)); }
 .pmb-recs__body .pmb-recs__head { align-items: flex-start; }
+/* The AI's name keeps its casing inside uppercase labels, with normal tracking */
+.pmb-brand { text-transform: none; letter-spacing: 0.01em; }
+
+/* ── Brands: the Maayka family (Maayka Apparel, Maayka Feet) ── */
+/* In each row, before the category, only for multi-brand accounts. Same size and colour as the category so it reads as meta, not a heading. */
+.pmb-row__brand { display: inline-flex; align-items: center; gap: 4px; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-medium); color: var(--pm-text); white-space: nowrap; }
+.pmb-row__brand::after { content: "·"; margin-left: 4px; color: var(--pm-text-secondary); font-weight: 400; }
+.pmb-row__brand.is-unsure { color: var(--pm-warning-fg); }
+/* Quick view: a card like the category's, the field inside without its own border */
+.pmb-peek__brand { padding: var(--pm-space-4); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); margin-top: var(--pm-space-3); }
+.pmb-peek__brand .pmb-brandf__box { padding: 0; border: 0; background: none; }
+
+/* ListAI questions the brand: yellow = check first */
+.pmb-brandhint { display: flex; gap: var(--pm-space-3); padding: var(--pm-space-3) var(--pm-space-4); border-radius: var(--pm-radius-md); background: var(--pm-warning-soft); }
+.pmb-brandhint > svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--pm-warning-fg); }
+.pmb-brandhint .pm-caption { margin-top: 8px; color: var(--pm-text); }
+.pmb-brandhint__acts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--pm-space-2) var(--pm-space-4); margin-top: var(--pm-space-3); }
+.pmb-root .pmb-brandchip.is-unsure { border-color: var(--pm-warning-fg); }
+/* Brand picker: two colour swatches + what each brand sells */
+.pmb-brandpick__sw { flex: none; display: flex; }
+.pmb-brandpick__sw span { width: 14px; height: 28px; }
+.pmb-brandpick__sw span:first-child { border-radius: var(--pm-radius-sm) 0 0 var(--pm-radius-sm); }
+.pmb-brandpick__sw span:last-child { border-radius: 0 var(--pm-radius-sm) var(--pm-radius-sm) 0; }
+.pmb-brandpick__text { display: grid; gap: 4px; min-width: 0; }
+.pmb-brandpick__fit { font-weight: var(--pm-weight-medium); color: var(--pm-text-secondary); }
+/* Quick view: no icon tile, so the brand lines up with the category above it */
+.pmb-peek__brand .pmb-brandf__icon { display: none; }
+/* Fix drawer: the section overline already says it's about the brand, so the field drops its own label */
+.pmb-brandf.is-inline .pmb-brandf__label { display: none; }
+/* Category not sure: the check card sits 8px under the category line, like the brand check (no title-case override from the card label) */
+.pmb-peek__cat .pmb-catfield .pmb-brandhint .pm-title-sm { font-size: var(--pm-text-sm); letter-spacing: normal; text-transform: none; color: var(--pm-text); }
+/* Brand details popup: the brand's facts as label → value rows, then "Is this the right brand?" */
+.pmb-brandinfo { display: grid; gap: var(--pm-space-3); margin: 0; }
+.pmb-brandinfo + .pmb-brandinfo { margin-top: var(--pm-space-5); padding-top: var(--pm-space-5); border-top: 1px solid var(--pm-border); }
+.pmb-brandinfo > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--pm-space-3); align-items: baseline; }
+.pmb-brandinfo dt { font-size: var(--pm-text-sm); color: var(--pm-text-secondary); }
+.pmb-brandinfo dd { margin: 0; font-size: var(--pm-text-sm); color: var(--pm-text); }
+.pmb-brandq { display: grid; gap: var(--pm-space-2); margin-top: var(--pm-space-6, 24px); padding-top: var(--pm-space-5); border-top: 1px solid var(--pm-border); }
+.pmb-brandq .pmb-link { justify-self: start; }
+.pmb-brandq .pmb-brandwarn { margin-top: var(--pm-space-3); }
+.pmb-brandq .pmb-brandpick { margin-top: var(--pm-space-4); }
+@media (max-width: 560px) { .pmb-brandinfo > div { grid-template-columns: 1fr; gap: 4px; } }
+/* Brand details: the listing as Amazon shows it (brand line above the title) */
+.pmb-brandlisting { display: grid; gap: var(--pm-space-2); margin-top: var(--pm-space-6); }
+.pmb-brandlisting__card { display: flex; gap: var(--pm-space-3); align-items: flex-start; padding: var(--pm-space-4); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); }
+.pmb-brandlisting__card .pmb-thumb { flex: none; border-radius: var(--pm-radius-sm); }
+.pmb-brandlisting__card > div { display: grid; gap: 4px; min-width: 0; }
+.pmb-brandlisting__brand { font-size: var(--pm-text-sm); font-weight: var(--pm-weight-semibold); color: var(--pm-text); }
+@media (max-width: 560px) { .pmb-brandinfo > div { grid-template-columns: 1fr; } }
+/* Brand question: no divider; a quiet grey panel for the routine question, the yellow check card only on a ListAI doubt */
+.pmb-brandq { gap: var(--pm-space-4); padding-top: 0; border-top: 0; }
+.pmb-brandask { padding: var(--pm-space-3) var(--pm-space-4); border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle); }
+.pmb-brandask .pm-caption { margin-top: 8px; color: var(--pm-text); }
+.pmb-root .pmb-brandask__go, .pmb-brandask__go { display: inline-block; margin-top: var(--pm-space-3); }
+.pmb-brandq .pmb-brandwarn { margin-top: 0; }
+.pmb-brandq .pmb-brandpick { margin-top: var(--pm-space-2); }
+.pmb-brandwarn.is-quiet { background: var(--pm-surface-subtle); }
+.pmb-brandwarn.is-quiet > svg { color: var(--pm-text-secondary); }
+
+/* ── Quick view: labels outside the boxes, like "Score by part" ── */
+.pmb-catfield__body, .pmb-brandf__body { display: grid; gap: var(--pm-space-2); }
+.pmb-peek__cat, .pmb-peek__brand { padding: 0; border: 0; border-radius: 0; margin-top: var(--pm-space-6); }
+.pmb-peek__cat .pmb-catfield .pmb-catfield__head .pm-title-sm,
+.pmb-peek__brand .pmb-brandf__label { font-size: 0.6875rem; font-weight: var(--pm-weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--pm-text-tertiary); }
+.pmb-catfield__box, .pmb-peek__brand .pmb-brandf__body { padding: var(--pm-space-4); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); gap: var(--pm-space-3); }
+.pmb-peek__brand .pmb-brandf__box { padding: 0; border: 0; background: none; }
+
+/* ── One listing's score: a straight bar (the catalogue keeps its ring) ── */
+.pmb-lscore { display: grid; gap: var(--pm-space-2); width: 100%; }
+.pmb-lscore__top { display: flex; align-items: baseline; gap: var(--pm-space-3); flex-wrap: wrap; }
+.pmb-lscore__num { font-size: var(--pm-text-md); color: var(--pm-text-tertiary); font-variant-numeric: tabular-nums; }
+.pmb-lscore__num strong { font-size: 28px; line-height: 1; font-weight: var(--pm-weight-semibold); color: var(--pm-text); }
+.pmb-lscore__bar { position: relative; display: block; height: 8px; border-radius: 99px; background: var(--pm-surface-active); overflow: hidden; margin-bottom: 4px; }
+.pmb-lscore__bar > span { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 99px; }
+.pmb-lscore__fill.is-low { background: var(--pm-score-low); }
+.pmb-lscore__fill.is-mid { background: var(--pm-score-mid); }
+.pmb-lscore__fill.is-high { background: var(--pm-score-high); }
+/* What ListAI can add for free: purple, the colour of actions that raise the score */
+.pmb-lscore__reach { background: var(--pm-ai); opacity: 0.28; border-radius: 0 99px 99px 0; }
+.pmb-lscore > .pm-caption, .pmb-lscore > span:not(.pmb-lscore__bar) { justify-self: start; }
+.pmb-peek__score { display: block; }
+.pmb-rail__score { display: block; }
+
+/* ── Score by part, grouped by who does the work ── */
+.pmb-bd__group { display: grid; gap: var(--pm-space-2); }
+.pmb-bd__group + .pmb-bd__group { margin-top: var(--pm-space-4); }
+.pmb-bd__gh { font-size: var(--pm-text-xs); font-weight: var(--pm-weight-semibold); color: var(--pm-text-secondary); }
+/* The old ring layout centred its column's children; the bar must stretch full width */
+.pmb-peek__score > .pmb-lscore, .pmb-rail__score > .pmb-lscore { justify-items: stretch; gap: var(--pm-space-2); }
+.pmb-peek__score > .pmb-lscore > :not(.pmb-lscore__bar):not(.pmb-lscore__top), .pmb-rail__score > .pmb-lscore > :not(.pmb-lscore__bar):not(.pmb-lscore__top) { justify-self: start; }
+/* Same size as the "Score by part" overline */
+.pmb-peek__cat .pmb-catfield .pmb-catfield__head .pm-title-sm, .pmb-peek__brand .pmb-brandf__label { font-size: 12px; letter-spacing: 0.08em; }
+/* "+N" after a fix: at the right end of the score line, clear of "/ 97" */
+.pmb-root .pmb-rail__score .pmb-flash { left: auto; right: 0; top: 4px; }
+/* Category icon: a folder tree in neutral grey (no longer the ListAI purple, which now belongs to the ListAI mark) */
+.pmb-cat-tag svg, .pmb-root .pmb-catfield .pmb-cat-tag svg { color: var(--pm-text-secondary); }
+.pmb-cat-tag.is-unsure svg { color: var(--pm-warning-fg); }
+/* Quick view: Change sits on the right, like Details in the brand box */
+.pmb-root .pmb-catfield__box .pmb-catfield__row { justify-content: space-between; }
+/* Quick view brand: the tag icon (as on the product page chip) before the name, no tile */
+.pmb-peek__brand .pmb-brandf__icon { display: inline-grid; width: auto; height: auto; background: none; color: var(--pm-text); }
+.pmb-peek__brand .pmb-brandf__icon svg { width: 18px; height: 18px; }
+.pmb-peek__brand .pmb-brandf__box { gap: var(--pm-space-2); }
+/* …so the picker opens under it, from the right */
+.pmb-root .pmb-catfield__box .pmb-catpick { left: auto; right: 0; }
+
+/* ── Pro touch colour (#EB2E83, user's pick) ──────────────
+   #EB2E83 is 4.0:1 on white: fine for icons, borders and fills (3:1), short of AA for small text (4.5:1).
+   Small text uses a deeper shade of the same pink (#C8196A, 5.5:1); filled buttons use it too, so white text passes. */
+.pm.pmb-root { --pmb-pro: #eb2e83; --pmb-pro-text: #c8196a; --pmb-pro-strong: #b0155d; --pmb-pro-soft: #fdeef5; }
+.pmb-root .lucide-gem { color: var(--pmb-pro); }
+.pmb-root .pm-pro { background: var(--pmb-pro-soft); color: var(--pmb-pro-text); }
+.pmb-root .pm-btn.is-pro, .pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn.is-pro { color: var(--pmb-pro-text); }
+.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn.is-pro:hover:not(:disabled) { color: var(--pmb-pro-strong); }
+.pmb-root .pm-btn.is-photo, .pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn.is-photo { color: var(--pm-text); }
+.pmb-bd__gh.is-pro { color: var(--pmb-pro-text); }
+.pmb-root .pmb-recs__pro > .pm-overline { color: var(--pmb-pro-text); }
+.pmb-root .pm-btn.is-pro-cta { background: var(--pmb-pro-text); border-color: var(--pmb-pro-text); color: #fff; }
+.pmb-root .pm-btn.is-pro-cta:hover:not(:disabled) { background: var(--pmb-pro-strong); border-color: var(--pmb-pro-strong); }
+.pmb-root .pm-btn.is-pro-cta .lucide-gem { color: inherit; }
+.pmb-root .pmb-slot.is-pro:hover { border-color: var(--pmb-pro); }
+
+/* ListAI mark in overlines: bigger than the 14px line icons so the star reads clearly */
+.pmb-root .pm-overline .pmb-lai { width: 18px; height: 18px; }
+/* Category mark: neutral, amber when unsure */
+.pmb-cat-tag .pmb-caticon { color: var(--pm-text-secondary); }
+.pmb-cat-tag.is-unsure .pmb-caticon { color: var(--pm-warning-fg); }
+/* Pro touch recommendations: the item tiles take the pink too, so purple stays ListAI's alone */
+.pmb-root .pmb-rec.is-pro .pmb-rec__icon { background: var(--pmb-pro-soft); color: var(--pmb-pro); }
+
+/* ── Quick view facts: category, brand, status as compact rows in one card ── */
+.pmb-facts { border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); }
+.pmb-facts > * + * { border-top: 1px solid var(--pm-border); }
+.pmb-fact { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: var(--pm-space-3); min-height: 48px; padding: var(--pm-space-2) var(--pm-space-4); }
+.pmb-fact__label { font-size: var(--pm-text-sm); color: var(--pm-text-secondary); }
+.pmb-fact__value { display: inline-flex; align-items: center; gap: var(--pm-space-2); min-width: 0; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-medium); color: var(--pm-text); }
+.pmb-fact__value > svg { flex: none; width: 16px; height: 16px; color: var(--pm-text); }
+.pmb-fact .pmb-cat-tag { font-size: var(--pm-text-sm); color: var(--pm-text); font-weight: var(--pm-weight-medium); }
+.pmb-fact .pmb-cat-tag .pmb-caticon { width: 14px; height: 14px; }
+.pmb-fact > .pmb-link, .pmb-fact > .pm-anchor { justify-self: end; }
+/* the category picker opens under Change, from the right */
+.pmb-root .pmb-fact > .pm-anchor { position: static; }
+.pmb-root .pmb-fact .pmb-catpick { left: auto; right: var(--pm-space-4); top: calc(100% - 4px); }
+.pmb-catfield__more.is-icon { display: inline-grid; place-items: center; width: 24px; height: 24px; }
+.pmb-catfield__more.is-icon svg { width: 14px; height: 14px; }
+/* a check card sits inside its row, under the line */
+.pmb-catfield.is-row > .pmb-brandhint, .pmb-brandf.is-row > .pmb-brandhint { margin: 0 var(--pm-space-4) var(--pm-space-4); }
+.pmb-brandf.is-row { display: block; }
+/* the score follows 24px below the facts */
+.pmb-facts + .pmb-note, .pmb-facts + .pmb-peek__score { margin-top: var(--pm-space-6); }
+.pmb-note + .pmb-peek__score { margin-top: var(--pm-space-6); }
+
+/* ── Score by part group headers: label · what it adds, and the group's action on the right ── */
+.pmb-root .pmb-bd__gh { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-3); min-height: 32px; }
+.pmb-bd__ghsum { font-weight: var(--pm-weight-semibold); }
+.pmb-bd__gh.is-pro .pmb-bd__ghsum { color: var(--pmb-pro-text); }
+.pmb-root .pmb-pro-text { color: var(--pmb-pro-text); font-weight: var(--pm-weight-semibold); }
+.pmb-root .pmb-gain-plain { color: var(--pm-text); font-weight: var(--pm-weight-semibold); }
+/* Long values wrap instead of running into the action; narrower label column on phones */
+.pmb-fact__value { flex-wrap: wrap; }
+.pmb-fact .pmb-cat-tag { white-space: normal; min-width: 0; }
+@media (max-width: 560px) { .pmb-fact { grid-template-columns: 56px minmax(0, 1fr) auto; gap: var(--pm-space-2); padding-inline: var(--pm-space-3); } }
+@media (max-width: 560px) { .pmb-fact { grid-template-columns: 68px minmax(0, 1fr) auto; } .pmb-fact__label { white-space: nowrap; } }
+
+/* ── Quick view chips under the title (same chip style as the product page header) ── */
+.pmb-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pm-space-2); }
+.pmb-chips + .pmb-note, .pmb-chips + .pmb-peek__score { margin-top: var(--pm-space-6); }
+.pmb-chips__card { flex-basis: 100%; order: 10; }
+.pmb-chipwrap { position: relative; display: inline-flex; }
+.pmb-root .pmb-brandchip .pmb-caticon { width: 13px; height: 13px; color: var(--pm-text-secondary); }
+.pmb-root .pmb-brandchip.is-unsure .pmb-caticon { color: var(--pm-warning-fg); }
+.pmb-root .pmb-brandchip .pmb-chip__caret { width: 14px; height: 14px; margin-left: -2px; color: var(--pm-text-secondary); }
+.pmb-root .pmb-brandchip.is-static { cursor: default; }
+.pmb-root .pmb-brandchip.is-static:hover { background: var(--pm-surface); }
+.pmb-root .pmb-chipwrap .pmb-catpick { left: 0; right: auto; top: calc(100% + 6px); width: 300px; }
+.pmb-catpick__info { padding: var(--pm-space-2) var(--pm-space-2) var(--pm-space-1, 4px); }
+
+/* ── Score by part: group actions full width, under their parts ── */
+.pmb-root .pmb-bd__gcta { width: 100%; justify-content: center; margin-top: var(--pm-space-1, 4px); }
+.pmb-root .pm-btn.pmb-bd__gcta.is-pro-out { color: var(--pmb-pro-text); border-color: var(--pmb-pro); }
+.pmb-root .pm-btn.pmb-bd__gcta.is-pro-out:hover:not(:disabled) { background: var(--pmb-pro-soft); }
+.pmb-root .pmb-bd__gh { justify-content: flex-start; gap: 6px; }
+
+/* ── Meets the benchmark: light rows with a green tick, so finished parts recede ── */
+.pmb-bd__tick { width: 15px; height: 15px; color: var(--pm-success-fg); flex: none; vertical-align: -2px; margin-right: 6px; }
+.pmb-bd__group.is-done .pmb-bd__gh { color: var(--pm-success-fg); }
+.pmb-bd__group.is-done .pmb-bd__gh .pmb-bd__tick { margin-right: 0; }
+.pmb-root .pmb-bd__group.is-done .pmb-bd__list { gap: 0; }
+.pmb-root .pmb-bd.is-compact .pmb-bd__group.is-done .pmb-bd__row { background: none; border: 0; padding: 6px 12px; min-height: 0; }
+.pmb-bd__group.is-done .pmb-bd__row .pm-title-sm { font-weight: var(--pm-weight-regular); color: var(--pm-text-secondary); }
+.pmb-bd__group.is-done .pmb-bd__pts, .pmb-bd__group.is-done .pmb-bd__pts strong { color: var(--pm-success-fg); }
+/* Slightly tighter chips in the 500px panel so category · brand · status fit on one line for typical names */
+.pmb-root .pmb-chips { gap: 6px; }
+.pmb-root .pmb-chips .pmb-brandchip { padding: 0 10px; gap: 5px; }
+.pmb-bd__top > .pm-title-sm { display: inline-flex; align-items: center; min-width: 0; }
+.pmb-root .pmb-bd__top > .pm-title-sm > .pmb-bd__tick { display: inline-block; margin-right: 6px; }
+
+/* ── Quick view: status top-left, then category and brand filling one row, half each ── */
+.pmb-peek__status { display: flex; margin-bottom: var(--pm-space-3); }
+.pmb-root .pmb-chips.is-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--pm-space-2); }
+.pmb-chips.is-split > .pmb-chipwrap, .pmb-chips.is-split > .pmb-brandchip { width: 100%; min-width: 0; }
+.pmb-root .pmb-chips.is-split .pmb-brandchip { width: 100%; min-height: 40px; padding: 0 var(--pm-space-3); border-radius: var(--pm-radius-md); justify-content: flex-start; gap: 8px; }
+.pmb-root .pmb-chips.is-split .pmb-brandchip .pmb-chip__caret { margin-left: auto; }
+.pmb-chips.is-split .pmb-brandchip > span:not(.pmb-cat-tag__q) { min-width: 0; }
+.pmb-chips.is-split .pmb-chips__card { grid-column: 1 / -1; }
+/* Phones: half-width boxes clip even "Maayka Apparel", so category and brand stack, each full width */
+@media (max-width: 560px) { .pmb-root .pmb-chips.is-split { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Quick view: labelled Category / Brand boxes, compact ── */
+.pmb-peek__status + .pmb-peek__cat.is-compact { margin-top: var(--pm-space-4); }
+.pmb-peek__cat.is-compact + .pmb-peek__brand.is-compact { margin-top: var(--pm-space-4); }
+.pmb-peek__cat.is-compact .pmb-catfield { gap: 6px; }
+.pmb-peek__cat.is-compact .pmb-catfield__head { min-height: 20px; }
+.pmb-root .pmb-peek__cat.is-compact .pmb-catfield__box,
+.pmb-root .pmb-peek__brand.is-compact .pmb-brandf__body { padding: var(--pm-space-2) var(--pm-space-4); gap: var(--pm-space-2); }
+.pmb-peek__cat.is-compact .pmb-catfield__row, .pmb-peek__brand.is-compact .pmb-brandf__box { min-height: 24px; }
+.pmb-peek__brand.is-compact .pmb-brandf { gap: 6px; }
+.pmb-peek__brand.is-compact .pmb-brandf__name { font-size: var(--pm-text-sm); }
+.pmb-root .pmb-peek__cat.is-compact .pmb-cat-tag { font-size: var(--pm-text-sm); }
+/* a check card inside a compact box keeps a little room below it */
+.pmb-peek__cat.is-compact .pmb-catfield__box:has(.pmb-brandhint), .pmb-peek__brand.is-compact .pmb-brandf__body:has(.pmb-brandhint) { padding-bottom: var(--pm-space-4); }
+.pmb-peek__status + .pmb-peek__cat, .pmb-peek__brand + .pmb-note, .pmb-peek__brand + .pmb-peek__score { margin-top: var(--pm-space-6); }
+
+/* ── Quick view: grey boxes without a border, a separator before the score ── */
+.pmb-root .pmb-peek__cat.is-compact .pmb-catfield__box,
+.pmb-root .pmb-peek__brand.is-compact .pmb-brandf__body { border: 0; background: var(--pm-surface-subtle); }
+.pmb-peek__sep { border: 0; border-top: 1px solid var(--pm-border); margin: var(--pm-space-6) 0; }
+.pmb-peek__sep + .pmb-peek__score { margin-top: 0; }
+.pmb-peek__brand + .pmb-peek__sep, .pmb-note + .pmb-peek__sep { margin-top: var(--pm-space-6); }
+
+/* ── Quick view footer: three link-style actions, evenly in one row ── */
+.pmb-footlinks { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-4); width: 100%; }
+.pmb-footlink { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-semibold); color: var(--pm-text); cursor: pointer; white-space: nowrap; }
+.pmb-footlink svg { width: 16px; height: 16px; flex: none; }
+.pmb-footlink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pmb-footlink:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; border-radius: 4px; }
+.pmb-footlink.is-ai { color: var(--pm-ai-strong); }
+.pmb-footlink.is-pro { color: var(--pmb-pro-text); }
+.pmb-root .pmb-footlink.is-pro .lucide-gem { color: var(--pmb-pro); }
+/* Meets the benchmark: plain heading; the ticked parts sit together in one bordered box */
+.pmb-root .pmb-bd__group.is-done .pmb-bd__list { border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); padding: var(--pm-space-2) 0; }
+/* No separator: the score follows the status (or the "Changed on Amazon" note) 24px below */
+.pmb-peek__status + .pmb-peek__score, .pmb-peek__status + .pmb-note + .pmb-peek__score { margin-top: var(--pm-space-6); }

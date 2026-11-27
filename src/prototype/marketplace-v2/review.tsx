@@ -5,7 +5,7 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, Keyboard, Pencil, R
 import { Button, cx } from "../marketplace/components/ui";
 import { Segmented, Spinner } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
-import { CAP, coversKeyword, descriptionsFor, fixes, galleryOf, keywordsFor, partScore, parts, titlesFor } from "./data";
+import { CAP, coversKeyword, descriptionsFor, fixes, galleryOf, keywordsFor, kitOf, partScore, parts, titlesFor } from "./data";
 import { riskyOpen, titleWithIssues } from "./rejections";
 import { ClaimCheck } from "./rejection";
 import { useFlow } from "./store";
@@ -81,7 +81,7 @@ export function Review({ onPublish }: { onPublish: () => void }) {
           <Check aria-hidden="true" />
         </span>
         <h2 className="pm-title-md">Nothing to review</h2>
-        <p className="pm-body pmb-muted">AI results land here so you can compare before and after, then approve.</p>
+        <p className="pm-body pmb-muted">ListAI results land here so you can compare before and after, then approve.</p>
         <div className="pmb-blank__actions">
           <Button variant="primary" onClick={() => flow.setStage("catalogue")}>
             Back to Amazon Listing
@@ -219,7 +219,7 @@ function Detail({
   const flow = useFlow();
   const p = flow.product(id);
   const it = flow.state.items[id];
-  const raw = titlesFor(p, it.index);
+  const raw = titlesFor(p, it.index, 0, kitOf(flow.brandOf(id)).name);
   const t = { before: titleWithIssues(p.id, raw.before, it.resolved), after: titleWithIssues(p.id, raw.after, it.resolved) };
   const d = descriptionsFor(p);
   const titleFixed = it.fixed.includes("title");
@@ -347,7 +347,7 @@ function Detail({
       {it.fixed.includes("aplus") && (
         <div className="pmb-aplus">
           <p className="pm-overline">A+ content</p>
-          <APlusPreview name={p.name} variant={it.index + it.variant} />
+          <APlusPreview name={p.name} brand={kitOf(flow.brandOf(it.id)).name} variant={it.index + it.variant} />
         </div>
       )}
 

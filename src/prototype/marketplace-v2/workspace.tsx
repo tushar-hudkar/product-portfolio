@@ -23,7 +23,6 @@ import {
   RefreshCw,
   Rocket,
   Send,
-  Sparkles,
   ShieldCheck,
   Store,
   TrendingUp,
@@ -41,7 +40,7 @@ import { Editor } from "./editor";
 import { PublishModal } from "./publish";
 import { ImportMoreModal, UploadPhotosModal, BulkUploadModal } from "./add-listings";
 import { SyncModal } from "./sync";
-import { Lift, MarketMark, Thumb } from "./parts";
+import { Lift, ListAI, ListAIIcon, MarketMark, Thumb } from "./parts";
 import { catalog as maayka, catalogProducts, DRAFTS } from "./catalog";
 import { issuesFor } from "./rejections";
 
@@ -120,7 +119,7 @@ function WorkspaceHead({ onOpen }: { onOpen: (d: Dialog) => void }) {
           <Popover open={addOpen} onClose={() => setAddOpen(false)} align="end" className="pmb-add-pop">
             {[
               { id: "import" as const, icon: <MarketMark size={18} />, t: "Import more from Seller Central", d: "New, inactive or draft listings not in Dresma yet", tag: "Recommended" },
-              { id: "upload" as const, icon: <ImageUp aria-hidden="true" />, t: "Upload product photos", d: "AI writes the listing from your photos" },
+              { id: "upload" as const, icon: <ImageUp aria-hidden="true" />, t: "Upload product photos", d: "ListAI writes the listing from your photos" },
               { id: "csv" as const, icon: <FileSpreadsheet aria-hidden="true" />, t: "Bulk upload", d: "Spreadsheet + images, for many SKUs at once" },
             ].map((o) => (
               <button
@@ -167,7 +166,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   if (run === "running" && lastRun) {
     const done = lastRun.ids.filter((id) => items[id].status !== "generating").length;
     steps.push(
-      <Step key="run" tone="ai" icon={<Spinner size={16} />} title={`AI is improving ${lastRun.ids.length} listing${lastRun.ids.length > 1 ? "s" : ""}`} text="Scores update as each listing finishes. Keeps running if you leave.">
+      <Step key="run" tone="ai" icon={<Spinner size={16} />} title={`ListAI is improving ${lastRun.ids.length} listing${lastRun.ids.length > 1 ? "s" : ""}`} text="Scores update as each listing finishes. Keeps running if you leave.">
         <span className="pmb-step__count">{done}/{lastRun.ids.length}</span>
         <Progress value={(done / lastRun.ids.length) * 100} label="Improvement progress" />
       </Step>,
@@ -308,7 +307,7 @@ function IntegrationChecks({ compact, onlyMissing, minimal }: { compact?: boolea
   const checks = [
     { t: "Marketplace", short: "Amazon.in · INR · English", d: "Amazon.in · INR · English", pass: true },
     { t: "Listings read & write access", short: "Read & write access", d: "Needed to publish improvements", pass: true },
-    { t: "Brand Registry found: Maayka", short: "Brand Registry: Maayka", d: "A+ content can be published", pass: true },
+    { t: "Brand Registry found: Maayka Apparel, Maayka Feet", short: "Brand Registry: 2 brands", d: "Both Maayka brands can publish A+ content", pass: true },
     flow.state.autoSync
       ? { t: "Daily sync from Seller Central", short: "Daily sync", d: "Edits and new listings come in once a day. You can also sync any time.", pass: true }
       : { t: "Sync is manual", short: "Manual sync", d: "Use Sync to bring in edits and new listings from Seller Central.", pass: true },
@@ -461,7 +460,7 @@ function Connect() {
             </>
           ) : (
             <>
-              <ConnectedAccount brand="Maayka" />
+              <ConnectedAccount brand="Brands: Maayka Apparel, Maayka Feet" />
               {!flow.state.searchTerms && <IntegrationChecks compact onlyMissing />}
 
               <div className="pmb-connect__block pmb-import">
@@ -599,7 +598,7 @@ function Connect() {
         >
           {authDone ? (
             <div className="pmb-auth">
-              <ConnectedAccount />
+              <ConnectedAccount brand="Brands: Maayka Apparel, Maayka Feet" />
               <p className="pm-overline">Connection check</p>
               <IntegrationChecks compact />
               {!flow.state.searchTerms && <p className="pm-caption">Optional: you can import now and share search terms later.</p>}
@@ -644,7 +643,7 @@ function ConnectedAccount({ brand }: { brand?: string }) {
       </span>
       <span className="pmb-account__text">
         <span className="pm-title-sm">preeti@maayka.co.in</span>
-        <span className="pm-caption">Amazon.in · Seller Central{brand ? ` · Brand: ${brand}` : ""}</span>
+        <span className="pm-caption">Amazon.in · Seller Central{brand ? ` · ${brand}` : ""}</span>
       </span>
       <span className="pmb-account__status">
         <CircleCheck aria-hidden="true" /> Connected
@@ -690,7 +689,7 @@ function DataFlow({ count, total }: { count: number; total: number }) {
 /* ── Importing: the listing page builds itself behind the progress popup ──────────
    The seller lands on the page their listings are going to, as a skeleton in its real layout.
    After "Run in background", rows turn into real listings as they arrive; Listing health and
-   AI recommendations stay skeletons until scoring and ranking finish, so no half-made score
+   ListAI recommendations stay skeletons until scoring and ranking finish, so no half-made score
    is ever shown. The shimmer stops under "reduce motion" (global rule in components.css). */
 
 const SCORE_STEP = 3; // "Scoring against each category's guidelines"
@@ -787,13 +786,13 @@ function Importing() {
         </div>
       </section>
 
-      {/* AI recommendations: same collapsed header as the real card */}
-      <section className="pm-card pmb-recs" aria-label="AI recommendations, ranking">
+      {/* ListAI recommendations: same collapsed header as the real card */}
+      <section className="pm-card pmb-recs" aria-label="ListAI recommendations, ranking">
         <div className="pmb-recs__titles">
           <span className="pm-overline pm-inline-icon pmb-ai-text">
             {quiet ? sk(null, 150, 10) : (
               <>
-                <Sparkles aria-hidden="true" /> AI recommendations
+                <ListAIIcon /> <ListAI /> recommendations
               </>
             )}
           </span>
@@ -810,7 +809,7 @@ function Importing() {
         <div className="pmb-rows" role="table" aria-label="Listings">
           <div className="pmb-row pmb-row--head" role="row">
             <span role="columnheader" />
-            <span role="columnheader">{sk("Product · AI category", 140, 8)}</span>
+            <span role="columnheader">{sk(<>Product · <ListAI /> category</>, 140, 8)}</span>
             <span role="columnheader">{sk("Score", 50, 8)}</span>
             <span role="columnheader">{sk("Can improve", 80, 8)}</span>
             <span role="columnheader">{sk("Status", 50, 8)}</span>

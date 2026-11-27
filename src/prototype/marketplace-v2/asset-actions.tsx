@@ -19,8 +19,8 @@ export function originOf(img: Img, expert: FixId[]): Origin {
 }
 const originText: Record<Origin, string> = {
   amazon: "From your Amazon listing",
-  photo: "Your photo · checked and retouched by AI",
-  ai: "Made by AI",
+  photo: "Your photo · checked and retouched by ListAI",
+  ai: "Made by ListAI",
   pro: "Made by our team with Pro touch",
 };
 
@@ -63,7 +63,7 @@ export function AssetActions({ id, img, frozen }: { id: string; img: Img; frozen
 
   const applyEdit = (text: string) => {
     flow.editAsset(id, img.key, text);
-    notify({ message: `${name} edited with AI: “${text}”. Free; it waits for your review.` });
+    notify({ message: `${name} edited with ListAI: “${text}”. Free; it waits for your review.` });
   };
   const remove = () => {
     const pts = lossOf(a, f);
@@ -80,7 +80,7 @@ export function AssetActions({ id, img, frozen }: { id: string; img: Img; frozen
   if (origin === "pro") items.push({ label: "Request a change", icon: <MessageSquare aria-hidden="true" />, onSelect: () => notify({ message: "Change requested. Our team replies within 24 hours (simulated)." }) });
   else if (img.kind !== "video")
     items.push({
-      label: origin === "ai" ? "Edit with AI" : "Edit",
+      label: origin === "ai" ? "Edit with ListAI" : "Edit",
       icon: <Pencil aria-hidden="true" />,
       meta: "Free",
       panel: (close) => (
@@ -120,7 +120,7 @@ export function AssetActions({ id, img, frozen }: { id: string; img: Img; frozen
           onChange={(e) => {
             if (!e.target.files?.length) return;
             flow.editAsset(id, img.key, "Replaced with your photo");
-            notify({ message: `${name} replaced. AI checked it against Amazon's image rules and retouched it for free.` });
+            notify({ message: `${name} replaced. ListAI checked it against Amazon's image rules and retouched it for free.` });
           }}
         />
       )}
@@ -164,6 +164,6 @@ export function APlusActions({ id, frozen }: { id: string; frozen: boolean }) {
       },
     },
   ];
-  const info = it.expert.includes("aplus") ? "A+ content · Made by our team with Pro touch" : madeByAi ? "A+ content · Made by AI" : "A+ content · From your Amazon listing";
+  const info = it.expert.includes("aplus") ? "A+ content · Made by our team with Pro touch" : madeByAi ? "A+ content · Made by ListAI" : "A+ content · From your Amazon listing";
   return <ItemMenu className="pmb-stagetools pmb-reveal" label="A+ content" info={info} items={items} />;
 }

@@ -55,7 +55,8 @@ const rowGain = (a: Assets, p: Pack, key: keyof Pack) => {
  * did with AI is never redone. Opened from one item (the video slot, "Upgrade to Premium A+"),
  * only that item is picked; the rest stays one click away.
  */
-function recommended(a: Assets, focus?: FixId): Pack {
+/** focus "pro": just what only our team makes (video + Premium A+), from the quick view's Pro touch group. */
+function recommended(a: Assets, focus?: FixId | "pro"): Pack {
   const all: Pack = {
     // Product angles aren't offered: our team can't shoot a product it doesn't have. They come from the seller's photos.
     angle: 0,
@@ -67,6 +68,7 @@ function recommended(a: Assets, focus?: FixId): Pack {
     copy: a.text < 2 || !!a.loss.title,
   };
   if (!focus) return all;
+  if (focus === "pro") return { angle: 0, lifestyle: 0, infographic: 0, video: all.video, aplus: all.aplus, tier: "premium", copy: false };
   return { angle: 0, lifestyle: 0, infographic: 0, video: focus === "video" ? all.video || 1 : 0, aplus: focus === "aplus", tier: "premium", copy: false };
 }
 
@@ -77,14 +79,14 @@ const price = { angle: fixes.angle.designer, lifestyle: fixes.lifestyle.designer
  * chosen quantity and how many points it adds, capped by the score rules. Credits are only ever
  * used here, and the total is shown on the button before anything is charged.
  */
-export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; focus?: FixId; onClose: () => void; onFixFirst?: () => void }) {
+export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; focus?: FixId | "pro"; onClose: () => void; onFixFirst?: () => void }) {
   const flow = useFlow();
   const notify = useToast();
   const p = flow.product(id);
   const it = flow.state.items[id];
   const a = flow.pendingAssets(id);
   const credits = flow.shell.state.credits;
-  // AI changes waiting for review are approved first: our team works from the approved version,
+  // ListAI changes waiting for review are approved first: our team works from the approved version,
   // and those changes can go live with the next publish while the team works.
   const [step, setStep] = useState<"approve" | "package" | "done">(() => (it.status === "review" ? "approve" : "package"));
   const [pack, setPack] = useState<Pack>(() => recommended(a, focus));
@@ -144,7 +146,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
       <Modal open onClose={onClose} size="sm" title="Pro touch" footer={<Button onClick={onClose}>Close</Button>}>
         <DesktopNote
           title="Set up Pro touch on your computer"
-          text="Choosing items, quantities and notes for our team needs a bigger screen. Your free AI fixes, photos and approvals work here on your phone."
+          text="Choosing items, quantities and notes for our team needs a bigger screen. Your free ListAI fixes, photos and approvals work here on your phone."
         />
       </Modal>
     );
@@ -155,7 +157,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
         open={step === "approve"}
         onClose={onClose}
         size="sm"
-        title="Approve your AI changes first"
+        title="Approve your ListAI changes first"
         description={p.name}
         footer={
           <>
@@ -181,7 +183,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
           </>
         }
       >
-        <p className="pm-body">This listing has AI changes waiting for your review. Our team works from the approved version.</p>
+        <p className="pm-body">This listing has ListAI changes waiting for your review. Our team works from the approved version.</p>
         <p className="pm-caption pmb-gap-8">Approved changes still go live with your next publish while Pro touch is in progress, so your score doesn&apos;t wait 48 hours.</p>
       </Modal>
 
@@ -289,7 +291,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
             {freeLeft.length > 0 && onFixFirst && (
               <>
                 {" "}
-                Free AI can still improve {freeLeft.length} part{freeLeft.length > 1 ? "s" : ""}.{" "}
+                ListAI can still improve {freeLeft.length} part{freeLeft.length > 1 ? "s" : ""} for free.{" "}
                 <button
                   className="pmb-link"
                   onClick={() => {
@@ -297,7 +299,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
                     onFixFirst();
                   }}
                 >
-                  Fix with AI first
+                  Fix with ListAI first
                 </button>
               </>
             )}
@@ -331,6 +333,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
           ) : (
             <Button
               variant="primary"
+              className="is-pro-cta"
               icon={<Gem />}
               disabled={total === 0}
               onClick={() => {

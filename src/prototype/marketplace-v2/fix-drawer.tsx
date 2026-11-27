@@ -6,15 +6,15 @@ import { Button, cx } from "../marketplace/components/ui";
 import { Checkbox, Switch } from "../marketplace/components/controls";
 import { Drawer } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
-import { brandKits, fixOrder, fixes, gainOf, parts, titlesFor, unitsOf, type FixId, type Tier } from "./data";
+import { fixOrder, kitOf, fixes, gainOf, parts, titlesFor, unitsOf, type FixId, type Tier } from "./data";
 import { fixConfig, useFlow, type FixConfig } from "./store";
-import { BrandField, FixIcon, Lift, Thumb } from "./parts";
+import { BrandField, FixIcon, Lift, ListAI, Thumb } from "./parts";
 
 export type FixRequest = { ids: string[]; fix: FixId | "all"; title: string };
 
 /**
  * Everything needed to start an AI run, in one side sheet: what, in which brand, and what it will achieve.
- * AI only, and free: human work is Pro touch, ordered separately, so "Fix with AI" always means AI.
+ * AI only, and free: human work is Pro touch, ordered separately, so "Fix with ListAI" always means AI.
  * Opened from a listing's quick view, it's a second step of that panel: Back returns to the listing.
  */
 export function FixDrawer({
@@ -49,7 +49,7 @@ export function FixDrawer({
   const proLeft = ids.filter((id) => flow.proIssues(id).length > 0).length;
   const nothing = per.every((p) => !p.ai.length && !p.designer.length);
   const visible = fixOrder.filter((f) => ids.some((id) => flow.openIssues(id).includes(f)));
-  const kit = brandKits.find((k) => k.id === flow.brandOf(ids[0])) ?? brandKits[0];
+  const kit = kitOf(flow.brandOf(ids[0]));
   const sample = flow.product(ids[0]);
   // One listing already partly improved: reassure that finished work is kept and not charged again.
   const one = ids.length === 1 ? flow.state.items[ids[0]] : null;
@@ -61,7 +61,7 @@ export function FixDrawer({
 
   const run = () => {
     flow.startRun(ids, cfg, total);
-    notify({ message: `AI is improving ${ids.length} listing${ids.length > 1 ? "s" : ""}. Results will wait for your review.` });
+    notify({ message: `ListAI is improving ${ids.length} listing${ids.length > 1 ? "s" : ""}. Results will wait for your review.` });
     (onDone ?? onClose)();
   };
 
@@ -95,7 +95,7 @@ export function FixDrawer({
           </div>
           <div className="pmb-fixfoot__meta pm-caption">
             <span className="pm-inline-icon">
-              <Zap aria-hidden="true" /> AI ~2 min
+              <Zap aria-hidden="true" /> ListAI ~2 min
             </span>
             <span className="pm-inline-icon">
               <Coins aria-hidden="true" /> Free, no credits used
@@ -147,7 +147,9 @@ export function FixDrawer({
 
         {/* What */}
         <section>
-          <p className="pm-overline">What AI will create</p>
+          <p className="pm-overline">
+            What <ListAI /> will create
+          </p>
           <ul className="pmb-fixes">
             {visible.map((f) => {
               const ids_ = ids.filter((id) => flow.openIssues(id).includes(f));
@@ -178,12 +180,12 @@ export function FixDrawer({
               );
             })}
           </ul>
-          <p className="pm-caption">Points assume results meet the benchmark. AI output occasionally lands a couple of points short; you&apos;ll see why in review and can regenerate for free.</p>
+          <p className="pm-caption">Points assume results meet the benchmark. ListAI output occasionally lands a couple of points short; you&apos;ll see why in review and can regenerate for free.</p>
           {proLeft > 0 && (
             <p className="pmb-fixd__pro pm-caption">
               <Gem aria-hidden="true" />
               <span>
-                A product video and Premium A+ are made by our team with Pro touch, not AI
+                A product video and Premium A+ are made by our team with Pro touch, not ListAI
                 {ids.length > 1 ? `. ${proLeft} of these listings could use them.` : "."}{" "}
                 {onPro && ids.length === 1 && (
                   <button className="pmb-link" onClick={onPro}>
@@ -204,7 +206,7 @@ export function FixDrawer({
           {sample && (
             <div className="pmb-voice" style={{ borderColor: kit.colors[1] }}>
               <p className="pm-caption">Sample title in {kit.name}&apos;s voice · {kit.tone.toLowerCase()}</p>
-              <p className="pm-body">{titlesFor(sample, flow.state.items[ids[0]].index).after}</p>
+              <p className="pm-body">{titlesFor(sample, flow.state.items[ids[0]].index, 0, kit.name).after}</p>
             </div>
           )}
         </section>

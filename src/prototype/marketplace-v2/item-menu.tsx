@@ -12,7 +12,7 @@ export type MenuItem = {
   /** Small note on the right, e.g. "Free". */
   meta?: string;
   onSelect?: () => void;
-  /** Opens a second step in the same pop-up instead (e.g. "Edit with AI" suggestions). */
+  /** Opens a second step in the same pop-up instead (e.g. "Edit with ListAI" suggestions). */
   panel?: (close: () => void) => ReactNode;
 };
 
@@ -64,12 +64,12 @@ export function ItemMenu({ label, info, items, className }: { label: string; inf
   );
 }
 
-/** "Edit with AI" step: suggestions, plus an optional box to describe your own change. */
+/** "Edit with ListAI" step: suggestions, plus an optional box to describe your own change. */
 export function EditPanel({ hint, chips, placeholder, onApply }: { hint: string; chips: string[]; placeholder?: string; onApply: (text: string) => void }) {
   const [note, setNote] = useState("");
   return (
     <>
-      <p className="pm-title-sm">Edit with AI</p>
+      <p className="pm-title-sm">Edit with ListAI</p>
       <p className="pm-caption">{hint}</p>
       <div className="pmb-assetedit__chips">
         {chips.map((c) => (

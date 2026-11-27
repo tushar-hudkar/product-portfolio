@@ -5,7 +5,7 @@ import { ArrowRight, Check, CircleAlert, CircleCheck, FileUp, TriangleAlert, Und
 import { Button, cx } from "../marketplace/components/ui";
 import { Spinner } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
-import { brandKits, titlesFor } from "./data";
+import { kitOf, titlesFor } from "./data";
 import { CLAIM_BULLET, bannedTitleWords, checkComposition, issuesFor, titleWithIssues, type Issue, type Resolution } from "./rejections";
 import { useFlow } from "./store";
 import { DesktopNote, useIsMobile } from "./mobile";
@@ -149,7 +149,7 @@ function Fix({ id, issue, onChange }: { id: string; issue: Issue; onChange: (r: 
   }
 
   if (issue.kind === "title") {
-    const clean = titlesFor(p, it.index).after;
+    const clean = titlesFor(p, it.index, 0, kitOf(flow.brandOf(id)).name).after;
     const now = titleWithIssues(id, clean);
     if (editing) {
       const save = () => {
@@ -306,7 +306,7 @@ export function fixClaim(flow: ReturnType<typeof useFlow>, notify: ReturnType<ty
   const issue = issuesFor(id).find((i) => i.risk);
   if (!issue) return;
   flow.resolveIssue(id, issue.id, r);
-  const brand = (brandKits.find((k) => k.id === flow.brandOf(id)) ?? brandKits[0]).name;
+  const brand = kitOf(flow.brandOf(id)).name;
   if (r?.how === "reword") notify({ message: `Wording updated. Dresma will avoid “${issue.phrase}” for ${brand} from now on.` });
 }
 
@@ -363,7 +363,7 @@ export function ResubmittedNote({ id, onNext }: { id: string; onNext: (next: str
   const it = flow.state.items[id];
   const issues = issuesFor(id);
   const next = Object.values(flow.state.items).find((x) => x.status === "error" && x.id !== id);
-  const brand = (brandKits.find((k) => k.id === flow.brandOf(id)) ?? brandKits[0]).name;
+  const brand = kitOf(flow.brandOf(id)).name;
   const learned = issues
     .map((i) => {
       const r = it.resolved?.[i.id];

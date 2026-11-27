@@ -200,16 +200,17 @@ const forWhom: Record<string, string> = { Men: "Men", Women: "Women", Kids: "Kid
 const lc = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 /** `take` is a regenerated version: same facts and keywords, different wording. */
-export function titlesFor(p: Product, index: number, take = 0) {
+/** Amazon titles lead with the brand, so they follow the listing's brand ("Maayka Feet Women's …"). */
+export function titlesFor(p: Product, index: number, take = 0, brand = kitOf(brandForName(p.name)).name) {
   void index;
   const c = itemFor(p.name);
   const color = colorOf(p.name);
   const who = c.audience === "Kids" ? "Kids'" : `${c.audience}'s`;
   const base = baseName(p.name);
   const takes = [
-    `Maayka ${who} ${base} – ${c.fabric}, ${c.fit}, for ${lc(c.occasion)}, ${color}`,
-    `Maayka ${who} ${base} in ${color} – ${c.fit}, ${lc(c.fabric)}, made for ${lc(c.occasion)}`,
-    `${who} ${base} by Maayka – ${c.fabric}, ${lc(c.fit)}, ${color}, for ${lc(c.occasion)}`,
+    `${brand} ${who} ${base} – ${c.fabric}, ${c.fit}, for ${lc(c.occasion)}, ${color}`,
+    `${brand} ${who} ${base} in ${color} – ${c.fit}, ${lc(c.fabric)}, made for ${lc(c.occasion)}`,
+    `${who} ${base} by ${brand} – ${c.fabric}, ${lc(c.fit)}, ${color}, for ${lc(c.occasion)}`,
   ];
   return {
     before: `${base} for ${forWhom[c.audience]}`,
@@ -243,7 +244,11 @@ export function editCopy(text: string, how: string, keywords: string[] = []): st
   }
   if (how === "Warmer tone") return `Made to feel as good as it looks. ${text}`;
   if (how === "More on fabric") return `${text} The fabric is chosen to feel soft from the first wear.`;
-  if (how === "Lead with the product") return text.replace(/^Maayka\s+/, "").replace(/ – /, " by Maayka – ");
+  if (how === "Lead with the product") {
+    // "Maayka Feet Women's Slides – …" → "Women's Slides by Maayka Feet – …"
+    const m = /^(Maayka(?: Apparel| Feet| Home)?)\s+(.*)$/.exec(text);
+    return m ? m[2].replace(/ – /, ` by ${m[1]} – `) : text;
+  }
   return text;
 }
 
@@ -412,11 +417,39 @@ export function galleryOf(a: Assets, start: Assets, index: number, variant = 0, 
   return out;
 }
 
-export const brandKits = [
-  { id: "maayka", name: "Maayka", colors: ["#3a2a1f", "#c8a27a", "#f4ede4"], tone: "Warm, crafted, quietly premium" },
-  { id: "custom", name: "custom_brand", colors: ["#111113", "#e8772e", "#ffffff"], tone: "Bold, direct, modern" },
-  { id: "b002", name: "Brand 002", colors: ["#1d4fc4", "#9ec5ff", "#ffffff"], tone: "Friendly and practical" },
+export type BrandKit = {
+  id: string;
+  name: string;
+  colors: string[];
+  tone: string;
+  /** The brand family it belongs to: shares the parent's logo and typography, keeps its own colours and voice. */
+  parent?: string;
+  /** What it sells, in a few words. */
+  covers: string;
+  /** How ListAI names what this brand sells, for "This looks like …". */
+  noun?: string;
+};
+
+/**
+ * Maayka is the seller (one Seller Central account) and the parent of a brand family. Amazon itself has no
+ * parent and sub-brand structure: each sub-brand is its own Brand Registry entry. The family is a ListAI idea,
+ * so the sub-brands share a logo and type but write and look different. The parent isn't a listing brand.
+ */
+export const brandKits: BrandKit[] = [
+  { id: "maayka", name: "Maayka", colors: ["#3a2a1f", "#c8a27a", "#f4ede4"], tone: "Warm, crafted, quietly premium", covers: "Shared logo and typography" },
+  { id: "apparel", name: "Maayka Apparel", parent: "maayka", colors: ["#3a2a1f", "#c8a27a", "#f4ede4"], tone: "Warm and editorial", covers: "Clothing and bags", noun: "clothing or a bag" },
+  { id: "feet", name: "Maayka Feet", parent: "maayka", colors: ["#1f3b38", "#6fae9c", "#eef5f1"], tone: "Light, active, comfort-first", covers: "Footwear", noun: "footwear" },
+  // Set up in ListAI, nothing on Amazon yet: shows that a brand can exist before it has listings.
+  { id: "home", name: "Maayka Home", parent: "maayka", colors: ["#3d3a2a", "#b8a96a", "#f5f2e6"], tone: "Calm and natural", covers: "No listings yet" },
 ];
+
+/** Brands a listing can be tied to (the parent is a family, not a brand on Amazon). */
+export const listingBrands = brandKits.filter((k) => k.parent);
+export const kitOf = (id: string) => brandKits.find((k) => k.id === id) ?? listingBrands[0];
+/** The brand a product belongs with, judged from what it is: footwear goes to Maayka Feet, everything else to Maayka Apparel. */
+export const brandForName = (name: string) => (itemFor(name).kind === "shoes" ? "feet" : "apparel");
+/** Story beat: on Seller Central these flip-flops were tied to Maayka Apparel by mistake. ListAI spots it on import. */
+export const MISBRANDED = "p18";
 
 /* ── Product details (attributes) ─────────────── */
 

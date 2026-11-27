@@ -13,7 +13,7 @@ import { Thumb } from "./parts";
  * Product angles come only from the seller: AI never invents product views, because Amazon requires
  * images to show the actual product. Three ways in: files or a folder from their computer, a cloud
  * drive, or a new shoot with Do My Shoot (Dresma's mobile camera app) when they have the product to hand.
- * Whatever arrives, AI checks it against Amazon's image rules and retouches it for free.
+ * Whatever arrives, ListAI checks it against Amazon's image rules and retouches it for free.
  *
  * One listing: photos go straight to it. Many listings: a folder is matched by SKU or ASIN in the file name.
  */
@@ -70,7 +70,7 @@ export function AddPhotos({ ids, onClose }: { ids: string[]; onClose: () => void
           <CircleCheck aria-hidden="true" />
           <div>
             <p className="pm-body">
-              AI checked {done.files > 1 ? "them" : "it"} against Amazon&apos;s image rules (white background on the main image, product filling the frame, 1000px or more) and retouched {done.files > 1 ? "them" : "it"} for free.
+              ListAI checked {done.files > 1 ? "them" : "it"} against Amazon&apos;s image rules (white background on the main image, product filling the frame, 1000px or more) and retouched {done.files > 1 ? "them" : "it"} for free.
             </p>
             {one && (
               <p className="pm-caption pmb-gap-8">
@@ -132,7 +132,7 @@ export function AddPhotos({ ids, onClose }: { ids: string[]; onClose: () => void
             Choose from your photos
           </Button>
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => e.target.files?.length && arrive(e.target.files.length)} />
-          <p className="pm-caption">JPG or PNG, 1000px or more. Back, side and detail views work best. AI checks them against Amazon&apos;s image rules and retouches them for free.</p>
+          <p className="pm-caption">JPG or PNG, 1000px or more. Back, side and detail views work best. ListAI checks them against Amazon&apos;s image rules and retouches them for free.</p>
           <p className="pm-caption pmb-photos__sim">
             Prototype:{" "}
             <button className="pmb-link" onClick={() => arrive()}>

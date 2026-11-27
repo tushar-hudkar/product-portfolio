@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, ChevronDown, ChevronRight, CircleCheck, Clock, Gem, Info, Lock, Pencil, RefreshCw, Search, Sparkles, TrendingDown, TrendingUp, Upload, X } from "lucide-react";
-import { Button, ScoreRing, cx, scoreBand } from "../marketplace/components/ui";
+import { ArrowRight, ChevronDown, ChevronRight, CircleCheck, Clock, Gem, Info, Lock, RefreshCw, Search, TrendingDown, TrendingUp, Upload, X } from "lucide-react";
+import { Button, cx, scoreBand } from "../marketplace/components/ui";
 import { Checkbox, Segmented, Select, Tooltip } from "../marketplace/components/controls";
 import { Drawer, Modal } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
-import { allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, proTouchWhat, scoreOf, titlesFor, type Assets, type FixId } from "./data";
+import { allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, kitOf, listingBrands, proTouchWhat, scoreOf, titlesFor, type Assets, type FixId } from "./data";
 import { useFlow } from "./store";
-import { CategoryTag, FixIcon, HowScoring, IssueChips, Lift, ScoreBreakdown, ScoreCell, StatusBadge, Thumb } from "./parts";
+import { CategoryTag, ListAIIcon, ListingScore, FixIcon, HowScoring, IssueChips, Lift, ListAI, ScoreBreakdown, ScoreCell, StatusBadge, Thumb } from "./parts";
 import { FixDrawer, type FixRequest } from "./fix-drawer";
 import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
-import { CategoryField } from "./category";
 import { DesktopNote, useIsMobile } from "./mobile";
 
 type View = "all" | "work" | "progress" | "drafts";
@@ -22,7 +21,7 @@ const bandName: Record<Band, string> = { low: "Low", mid: "Medium", high: "High"
 /** What each list view holds, shown under the tabs so the rules aren't a guess. */
 const viewHint: Record<Exclude<View, "all">, string> = {
   work: "Listings on Amazon scoring 70 or below that no one is working on yet, plus any Amazon rejected.",
-  progress: "Being improved by AI, waiting for your review, with Pro touch, approved or publishing.",
+  progress: "Being improved by ListAI, waiting for your review, with Pro touch, approved or publishing.",
   drafts: "Not on Amazon yet: drafts from Seller Central and listings made from your photos. They join the catalogue score once published.",
 };
 
@@ -67,13 +66,14 @@ export function Catalogue() {
   const [band, setBand] = useState<Band | null>(null);
   const [issue, setIssue] = useState<"any" | FixId>("any");
   const [cat, setCat] = useState("All categories");
+  const [brandSel, setBrandSel] = useState("All brands");
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [peek, setPeek] = useState<string | null>(null);
   const [fix, setFix] = useState<FixRequest | null>(null);
   /** The listing whose quick view opened the fix panel, so Back returns to it. */
   const [fixFrom, setFixFrom] = useState<string | null>(null);
-  const [pkg, setPkg] = useState<{ id: string; focus?: FixId } | null>(null);
+  const [pkg, setPkg] = useState<{ id: string; focus?: FixId | "pro" } | null>(null);
   const [bulkPro, setBulkPro] = useState<{ f: FixId; ids: string[] } | null>(null);
   const [photos, setPhotos] = useState<string[] | null>(null);
   const tableRef = useRef<HTMLElement>(null);
@@ -81,6 +81,12 @@ export function Catalogue() {
   const ready = Object.keys(items).length > 0;
   /** Someone (AI, designers or Amazon) is working on these. A rejected listing waits on the seller, so it's in Needs work instead. */
   const inProgress = ["generating", "review", "designer", "approved", "publishing"];
+
+  // Brands only show when there's more than one: a single-brand seller never sees the label or the filter.
+  const brandNames = listingBrands.map((k) => k.name).filter((n) => products.some((p) => items[p.id] && kitOf(flow.brandOf(p.id)).name === n));
+  const multiBrand = brandNames.length > 1;
+  // A filter for a brand that has since emptied (every listing moved away) quietly falls back to all.
+  const brandOn = multiBrand && brandNames.includes(brandSel) ? brandSel : "All brands";
 
   const rows = products.filter((p) => {
     const it = items[p.id];
@@ -92,6 +98,7 @@ export function Catalogue() {
     if (band && (scoreBand(s) !== band || it.draft)) return false;
     if (issue !== "any" && !(issue === "angle" ? flow.needsPhotos(p.id) : [...flow.openIssues(p.id), ...flow.proIssues(p.id)].includes(issue))) return false;
     if (cat !== "All categories" && `${it.category.main} › ${it.category.sub}` !== cat) return false;
+    if (brandOn !== "All brands" && kitOf(flow.brandOf(p.id)).name !== brandOn) return false;
     if (q && !`${p.name} ${p.asin} ${it.sku ?? ""}`.toLowerCase().includes(q.toLowerCase())) return false;
     return true;
   }).sort((a, b) => Number(items[b.id].status === "error") - Number(items[a.id].status === "error"));
@@ -105,6 +112,7 @@ export function Catalogue() {
     setIssue(opts.issue ?? "any");
     setBand(opts.band ?? null);
     setCat("All categories");
+    setBrandSel("All brands");
     setQ("");
     requestAnimationFrame(() => scrollToTable());
   };
@@ -126,7 +134,7 @@ export function Catalogue() {
   const allSel = rows.length > 0 && rows.every((r) => selected.includes(r.id));
   const someSel = rows.some((r) => selected.includes(r.id));
   const selectable = selected.filter((id) => flow.fixable(id));
-  const filtered = view !== "all" || band || issue !== "any" || cat !== "All categories" || q;
+  const filtered = view !== "all" || band || issue !== "any" || cat !== "All categories" || brandOn !== "All brands" || q;
 
   if (!ready) return null;
 
@@ -153,6 +161,7 @@ export function Catalogue() {
             ]}
           />
           <span className="pmb-grow" />
+          {multiBrand && <Select size="sm" label="Brand" hideLabel value={brandOn} options={["All brands", ...brandNames]} onChange={setBrandSel} />}
           <Select size="sm" label="Category" hideLabel value={cat} options={["All categories", ...allCategories]} onChange={setCat} />
           <Select
             size="sm"
@@ -198,7 +207,9 @@ export function Catalogue() {
                 onChange={(v) => setSelected(v ? [...new Set([...selected, ...rows.map((r) => r.id)])] : selected.filter((id) => !rows.some((r) => r.id === id)))}
               />
             </span>
-            <span role="columnheader">Product · AI category</span>
+            <span role="columnheader">
+              Product · <ListAI /> category
+            </span>
             <span role="columnheader">Score</span>
             <span role="columnheader">Can improve</span>
             <span role="columnheader">Status</span>
@@ -210,6 +221,7 @@ export function Catalogue() {
             const it = items[p.id];
             const live = flow.liveScore(p.id);
             const pending = flow.pendingScore(p.id);
+            const hint = flow.brandHint(p.id);
             return (
               <div key={p.id} role="row" className={cx("pmb-row", selected.includes(p.id) && "is-selected")} onClick={() => setPeek(p.id)}>
                 <span role="cell">
@@ -228,6 +240,12 @@ export function Catalogue() {
                       {it.isNew && <span className="pmb-pill is-new">New</span>}
                     </span>
                     <span className="pmb-row__meta">
+                      {multiBrand && (
+                        <span className={cx("pmb-row__brand", hint && "is-unsure")} title={hint ? `Looks like it belongs to ${kitOf(hint).name}. Open to check.` : "Associated brand"}>
+                          {kitOf(flow.brandOf(p.id)).name}
+                          {hint && <span className="pmb-cat-tag__q">Check brand</span>}
+                        </span>
+                      )}
                       <CategoryTag c={it.category} confirmed={it.categoryConfirmed} />
                       {it.changedOnAmazon && (
                         <span className="pmb-changed" title={it.changedOnAmazon}>
@@ -295,7 +313,7 @@ export function Catalogue() {
               setSelected([]);
             }}
           >
-            Improve {selectable.length} with AI
+            Improve {selectable.length} with ListAI
           </Button>
         </div>
       )}
@@ -498,10 +516,10 @@ function TargetRing({ value, target, size = 72, stroke = 8, reveal = false }: { 
   );
 }
 
-/** Open/closed state of AI recommendations for this visit (resets on reload). */
+/** Open/closed state of ListAI recommendations for this visit (resets on reload). */
 let recsOpen = false;
 
-/* ── AI recommendations ──────────────────────────────────
+/* ── ListAI recommendations ──────────────────────────────────
    One issue, fixed on every listing that has it. Numbered so the ranking is obvious;
    each shows the lift in plain terms (points, listings that move up a band, catalogue score). */
 
@@ -626,7 +644,7 @@ function Recommendations({
         {proList || photoNote ? (
           <>
             <p className="pm-title-sm pm-inline-icon">
-              <CircleCheck className="pmb-ok" aria-hidden="true" /> Free AI has done everything it can. What&apos;s left needs our team.
+              <CircleCheck className="pmb-ok" aria-hidden="true" /> ListAI has done everything it can for free. What&apos;s left needs our team.
             </p>
             {photoNote}
             {proList}
@@ -651,12 +669,12 @@ function Recommendations({
         <button className="pmb-recs__toggle" aria-expanded={open} aria-controls="recs-body" onClick={() => setOpen((o) => !o)}>
           <span className="pmb-recs__titles">
             <span className="pm-overline pm-inline-icon pmb-ai-text">
-              <Sparkles aria-hidden="true" /> AI recommendations
+              <ListAIIcon /> <ListAI /> recommendations
             </span>
             <span className="pm-title-md">Fix one gap across every listing that has it</span>
             {!open && (
               <span className="pm-caption">
-                <strong>{recs.length}</strong> recommendation{recs.length > 1 ? "s" : ""} · free AI can take your catalogue to <strong>{reach}</strong>
+                <strong>{recs.length}</strong> recommendation{recs.length > 1 ? "s" : ""} · free ListAI fixes can take your catalogue to <strong>{reach}</strong>
               </span>
             )}
           </span>
@@ -679,7 +697,7 @@ function Recommendations({
           <DesktopNote
             compact
             title="Improve listings on your computer"
-            text="Running AI fixes needs a bigger screen to check what changes. Here you can see what's holding listings back, review changes and publish."
+            text="Running ListAI fixes needs a bigger screen to check what changes. Here you can see what's holding listings back, review changes and publish."
           />
         )}
         {everything.length > 1 && !mobile && (
@@ -695,9 +713,6 @@ function Recommendations({
       <ol className="pmb-recs__list">
         {shown.map((r, i) => (
           <li key={r.f} className={cx("pmb-rec pmb-hoverzone", i === 0 && "is-top")}>
-            <span className="pmb-rec__rank" aria-hidden="true">
-              {i + 1}
-            </span>
             <span className="pmb-rec__icon">
               <FixIcon id={r.f} />
             </span>
@@ -759,7 +774,7 @@ function QuickView({
   id: string | null;
   onClose: () => void;
   onFix: (r: FixRequest) => void;
-  onPro: (focus?: FixId) => void;
+  onPro: (focus?: FixId | "pro") => void;
   onPhotos: () => void;
 }) {
   const flow = useFlow();
@@ -775,6 +790,8 @@ function QuickView({
   const canFix = flow.fixable(id);
   const pro = flow.withPro(id);
   const orderable = canOrderPro(flow, id);
+  // Something only our team makes is still open: a video, Premium A+ (as an upgrade or instead of Basic)
+  const canSendPro = orderable && !mobile && (flow.proIssues(id).length > 0 || assets.aplus === "none");
 
   return (
     <Drawer
@@ -785,22 +802,39 @@ function QuickView({
       description={`${flow.idLabel(id)} · ${titlesFor(p, it.index).before}`}
       footer={
         <>
-          <Button icon={<Pencil />} onClick={() => flow.openEditor(id)}>
-            Open product page
-          </Button>
-          <span className="pmb-grow" />
-          {canFix && !mobile && (
-            <Button variant="ai" onClick={() => onFix({ ids: [id], fix: "all", title: `Improve ${p.name}` })}>
-              Fix all with AI
+          {/* Two link-style actions: open the page, order the Pro parts. Fixing the free parts is the button under the ListAI group */}
+          <div className="pmb-footlinks">
+            {/* A proper button with a forward arrow: it takes you to the next place, the product page */}
+            <Button iconAfter={<ArrowRight />} onClick={() => flow.openEditor(id)}>
+              Open product page
             </Button>
-          )}
+            {canSendPro && (
+              <button className="pmb-footlink is-pro" onClick={() => onPro("pro")}>
+                <Gem aria-hidden="true" /> Send for Pro
+              </button>
+            )}
+          </div>
         </>
       }
     >
+      {/* What the listing is, first: category, brand and status as chips under the title (same style as the product page header).
+          Category opens the picker, Brand opens Details; any check card drops to a full-width line under the chips. */}
+      {/* Status first, on its own line */}
+      <div className="pmb-peek__status">
+        {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} />}
+      </div>
+      {/* Category and brand are decided on the product page, next to the content they change
+          (a brand switch rewrites the whole look and copy). The brand already shows in the listing row. */}
+
+      {it.changedOnAmazon && (
+        <p className="pmb-note">
+          <RefreshCw aria-hidden="true" /> {it.changedOnAmazon}
+        </p>
+      )}
+
+      {/* Then how good it is. A single listing gets a straight bar; the ring is kept for the catalogue score (an average) */}
       <div className="pmb-peek__score">
-        <ScoreRing value={pending} size={80} caption={`/ ${CAP}`} />
-        <div>
-          <p className={cx("pm-title-sm", `pmb-band-${scoreBand(pending)}`)}>{pending <= 30 ? "Low" : pending <= 70 ? "Medium" : "High"} listing score</p>
+        <ListingScore value={pending} reach={!pro && missing.length > 0 ? reach.free : undefined}>
           {pending !== live && <p className="pm-caption">Live on Amazon: {live} · improvements waiting to publish</p>}
           {pro ? (
             <p className="pm-caption pm-inline-icon">
@@ -808,32 +842,21 @@ function QuickView({
             </p>
           ) : missing.length > 0 ? (
             <p className="pm-caption">
-              Free AI can reach <Lift from={pending} to={reach.free} />
+              ListAI can reach <Lift from={pending} to={reach.free} /> for free
               {reach.photos > reach.free && ` · with your photos ${reach.photos}`}
               {reach.pro > reach.photos && ` · Pro touch ${reach.pro}`}
             </p>
           ) : reach.pro > pending ? (
             <p className="pm-caption">
-              Free AI has done all it can.
+              ListAI has done all it can for free.
               {reach.photos > pending && ` With your photos ${reach.photos}.`}
               {reach.pro > reach.photos && ` Pro touch can reach ${reach.pro}.`}
             </p>
           ) : (
             <p className="pm-caption">Nothing left to improve right now.</p>
           )}
-          {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} />}
-        </div>
+        </ListingScore>
       </div>
-
-      <div className="pmb-peek__cat">
-        <CategoryField id={id} framed locked={["generating", "publishing"].includes(it.status) || flow.withPro(id)} />
-      </div>
-
-      {it.changedOnAmazon && (
-        <p className="pmb-note">
-          <RefreshCw aria-hidden="true" /> {it.changedOnAmazon}
-        </p>
-      )}
 
       <div className="pmb-peek__h">
         <p className="pm-overline">Score by part</p>
@@ -848,7 +871,10 @@ function QuickView({
         waiting={it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : undefined}
         onPhotos={orderable ? onPhotos : undefined}
         compact
-        fixLabel="Fix with AI"
+        fixLabel="Fix with ListAI"
+        groupActions={{
+          ai: canFix && !mobile ? { onClick: () => onFix({ ids: [id], fix: "all", title: `Improve ${p.name}` }) } : undefined,
+        }}
       />
       {!canFix && ["review", "approved"].includes(it.status) && (
         <p className="pm-caption pmb-peek__note">
@@ -874,7 +900,7 @@ const proCredits = (a: Assets, f: FixId) => creditsFor(a, f, "designer", f === "
 
 /**
  * One item (a product video, or Premium A+) for many listings, each with our team's standard brief.
- * Detailed packages stay per listing. Every listing locks until delivery; AI changes still waiting
+ * Detailed packages stay per listing. Every listing locks until delivery; ListAI changes still waiting
  * for review are approved first, so they can go live with the next publish while the team works.
  */
 function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => void }) {
@@ -902,7 +928,7 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
       <Modal open onClose={onClose} size="sm" title="Pro touch" footer={<Button onClick={onClose}>Close</Button>}>
         <DesktopNote
           title="Send listings for Pro touch on your computer"
-          text={`Checking ${ids.length} listings and the credits for each needs a bigger screen. Free AI fixes and approvals work here on your phone.`}
+          text={`Checking ${ids.length} listings and the credits for each needs a bigger screen. Free ListAI fixes and approvals work here on your phone.`}
         />
       </Modal>
     );
@@ -929,7 +955,7 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
               Add {Math.ceil(total - credits)} credits
             </Button>
           ) : (
-            <Button variant="primary" icon={<Gem />} onClick={send}>
+            <Button variant="primary" className="is-pro-cta" icon={<Gem />} onClick={send}>
               Send {ids.length} for Pro touch · {total} credits
             </Button>
           )}
@@ -955,7 +981,7 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
           <p className="pm-caption pm-inline-icon">
             <CircleCheck aria-hidden="true" />
             <span>
-              {waiting.length} of these {waiting.length > 1 ? "have" : "has"} AI changes waiting for review. Sending approves them, so they go live with your next publish while our team works.{" "}
+              {waiting.length} of these {waiting.length > 1 ? "have" : "has"} ListAI changes waiting for review. Sending approves them, so they go live with your next publish while our team works.{" "}
               <button
                 className="pmb-link"
                 onClick={() => {

@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, CircleAlert, CircleCheck, Download, FileSpreadsheet, ImageUp, Sparkles, Upload } from "lucide-react";
+import { Check, CircleAlert, CircleCheck, Download, FileSpreadsheet, ImageUp, Upload } from "lucide-react";
 import { Button, ScoreRing, cx } from "../marketplace/components/ui";
 import { Checkbox, Spinner } from "../marketplace/components/controls";
 import { Modal } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
 import { imagesFor, itemFor } from "./catalog";
-import { adviceFor, brandKits, categoryFor, csvProduct, csvRows, issuesOf, poolLabel, scoreOf, sellerCentralPool, uploadedAssets, uploadedProduct, type PoolKind } from "./data";
+import { adviceFor, brandForName, categoryFor, kitOf, csvProduct, csvRows, issuesOf, poolLabel, scoreOf, sellerCentralPool, uploadedAssets, uploadedProduct, type PoolKind } from "./data";
 import { DesktopNote, useIsMobile } from "./mobile";
 import { useFlow } from "./store";
-import { CategoryTag, FixIcon, Thumb } from "./parts";
+import { CategoryTag, FixIcon, ListAIIcon, Thumb } from "./parts";
 
 /** Steps that tick by while the AI works; calls onDone after the last one. */
 function useSteps(active: boolean, count: number, ms = 700) {
@@ -137,14 +137,14 @@ export function ImportMoreModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-/* ── 2. Upload product photos: AI writes the listing ──── */
+/* ── 2. Upload product photos: ListAI writes the listing ──── */
 
 export function UploadPhotosModal({ onClose }: { onClose: () => void }) {
   const flow = useFlow();
   const notify = useToast();
   const exists = !!flow.state.items[uploadedProduct.id];
   const [phase, setPhase] = useState<"drop" | "files" | "ai">(exists ? "ai" : "drop");
-  const kit = brandKits.find((k) => k.id === flow.state.brand)!;
+  const kit = kitOf(brandForName(uploadedProduct.name));
   const cat = categoryFor(uploadedProduct.name, 3);
   const steps = ["Recognising the product and sorting your photos into angles and lifestyle", `Detecting category: ${cat.main} › ${cat.sub} (${cat.confidence}%)`, `Writing title, bullets and details in ${kit.name}'s voice`, "Scoring and finding what's still missing"];
   const step = useSteps(phase === "ai" && !exists, steps.length, 850);
@@ -168,13 +168,13 @@ export function UploadPhotosModal({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       size="lg"
       title="Create a listing from photos"
-      description="Add a few photos of one product. AI recognises it, picks the category and writes the listing in your brand."
+      description="Add a few photos of one product. ListAI recognises it, picks the category and writes the listing in your brand."
       footer={
         phase === "files" ? (
           <>
             <Button onClick={onClose}>Cancel</Button>
-            <Button variant="primary" icon={<Sparkles />} onClick={() => setPhase("ai")}>
-              Create listing with AI
+            <Button variant="primary" icon={<ListAIIcon />} onClick={() => setPhase("ai")}>
+              Create listing with ListAI
             </Button>
           </>
         ) : phase === "ai" && done ? (
@@ -293,7 +293,7 @@ export function BulkUploadModal({ onClose }: { onClose: () => void }) {
           <button className="pmb-drop" onClick={() => setPhase("check")}>
             <FileSpreadsheet aria-hidden="true" />
             <span className="pm-title-sm">Drop a CSV or Excel file with an images folder, or click to use a sample</span>
-            <span className="pm-caption">Required: SKU, product name, price, main image. Everything else AI can fill.</span>
+            <span className="pm-caption">Required: SKU, product name, price, main image. Everything else ListAI can fill.</span>
           </button>
           <button className="pmb-link" onClick={() => notify({ message: "Template download isn't part of this prototype." })}>
             <Download aria-hidden="true" /> Download template
@@ -321,7 +321,7 @@ export function BulkUploadModal({ onClose }: { onClose: () => void }) {
               </li>
             ))}
           </ul>
-          <p className="pm-caption">Rows that need attention are skipped. Fix them in the file and upload again. Imported products arrive as drafts with AI-detected categories and scores.</p>
+          <p className="pm-caption">Rows that need attention are skipped. Fix them in the file and upload again. Imported products arrive as drafts, with categories and scores from ListAI.</p>
         </div>
       )}
     </Modal>

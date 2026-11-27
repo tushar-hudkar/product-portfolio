@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Camera, Clock, Gem, Lock, Smartphone, Sparkles, Star, Plus, Upload } from "lucide-react";
-import { Button, ScoreRing, cx, scoreBand } from "../marketplace/components/ui";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
+import { Button, cx, scoreBand } from "../marketplace/components/ui";
 import { Segmented, Spinner } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
 import { Popover } from "../marketplace/components/overlay";
 import { FixDrawer, listOf } from "./fix-drawer";
 import { RejectionPanel, ResubmittedNote } from "./rejection";
 import { bulletsWithIssues, issuesFor, titleWithIssues } from "./rejections";
-import { aplusCredits, brandKits, proTouchWhat, bulletsFor, thinBullets, CAP, creditsFor, descriptionsFor, fixes, galleryOf, gainOf, keywordsFor, titlesFor, type FixId, type Img, type Tier } from "./data";
+import { aplusCredits, kitOf, proTouchWhat, bulletsFor, thinBullets, creditsFor, descriptionsFor, fixes, galleryOf, gainOf, keywordsFor, titlesFor, type FixId, type Img, type Tier } from "./data";
 import { applyFix as applyAsset, scoreOf } from "./data";
 import { useFlow } from "./store";
-import { APlusPreview, BrandField, HowScoring, ImageTile, Lift, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
+import { APlusPreview, BrandField, HowScoring, ListAIIcon, ListingScore, ImageTile, Lift, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
 import { highlight } from "./review";
 import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
@@ -24,7 +24,7 @@ import { DesktopNote, useIsMobile } from "./mobile";
 
 const backLabel = { catalogue: "Amazon Listing", review: "Review" } as const;
 /** Who made a thumbnail, shown as a small icon on hover. */
-const slotOrigin = { ai: "made by AI", photo: "your photo", pro: "made by Pro touch", amazon: "from Amazon" } as const;
+const slotOrigin = { ai: "made by ListAI", photo: "your photo", pro: "made by Pro touch", amazon: "from Amazon" } as const;
 
 /** Slots follow the score rules: 3 angles, 2 lifestyle views, an infographic and a video. */
 const slots: { key: string; label: string; fix: FixId; pts: string }[] = [
@@ -93,7 +93,7 @@ function EditorPage({ id }: { id: string }) {
   const byKey = Object.fromEntries(gallery.map((g) => [g.key, g]));
   const current = byKey[active] ?? gallery[0];
   const take = it.regen?.title ?? 0;
-  const t = titlesFor(p, it.index, take);
+  const t = titlesFor(p, it.index, take, kitOf(flow.brandOf(id)).name);
   const d = descriptionsFor(p, take);
   const copyDone = a.text === 2;
   // The seller's own words win over generated ones; Amazon's issues are marked on whatever is there.
@@ -115,12 +115,11 @@ function EditorPage({ id }: { id: string }) {
   const kws = keywordsFor(p);
   const live = flow.liveScore(id);
   const pending = flow.pendingScore(id);
-  const band = scoreBand(pending);
   const locked = ["generating", "publishing"].includes(it.status);
   /** Pro touch in progress: view only until delivery (approved changes can still be published). */
   const pro = flow.withPro(id);
   const frozen = locked || pro;
-  const kit = brandKits.find((k) => k.id === flow.brandOf(id)) ?? brandKits[0];
+  const kit = kitOf(flow.brandOf(id));
   const withExperts = it.designer;
 
   const run = (f: FixId, tier: Tier = it.tier, then?: () => void) => {
@@ -198,7 +197,7 @@ function EditorPage({ id }: { id: string }) {
                       <ImageTile img={img} />
                       {originOf(img, it.expert) !== "amazon" && (
                         <span className="pmb-slot__origin pmb-reveal" title={slotOrigin[originOf(img, it.expert)]} aria-hidden="true">
-                          {originOf(img, it.expert) === "ai" ? <Sparkles /> : originOf(img, it.expert) === "pro" ? <Gem /> : <Camera />}
+                          {originOf(img, it.expert) === "ai" ? <ListAIIcon /> : originOf(img, it.expert) === "pro" ? <Gem /> : <Camera />}
                         </span>
                       )}
                     </button>
@@ -259,7 +258,7 @@ function EditorPage({ id }: { id: string }) {
               <>
                 <p className="pm-caption">{a.aplus === "premium" ? "Premium A+ · up to 7 modules · 25 points" : "Basic A+ · up to 5 modules · 20 points"}</p>
                 <div className="pmb-aplusprev pmb-hoverzone">
-                  <APlusPreview name={p.name} variant={it.index + it.variant + (it.regen?.aplus ?? 0)} />
+                  <APlusPreview name={p.name} brand={kit.name} variant={it.index + it.variant + (it.regen?.aplus ?? 0)} />
                   <APlusActions id={id} frozen={frozen || rejected || mobile} />
                 </div>
                 {a.aplus === "basic" && !frozen && !rejected && !mobile && (
@@ -282,7 +281,7 @@ function EditorPage({ id }: { id: string }) {
                     onClick={() => (tier === "basic" ? run("aplus", "basic") : setPkg("aplus"))}
                   >
                     <span className="pm-title-sm">{tier === "basic" ? "Basic A+" : "Premium A+"}</span>
-                    <span className="pm-caption">{tier === "basic" ? "Up to 5 modules · made by AI" : "Up to 7 modules · made by our team"}</span>
+                    <span className="pm-caption">{tier === "basic" ? "Up to 5 modules · made by ListAI" : "Up to 7 modules · made by our team"}</span>
                     <span className="pmb-aplusbox__meta">
                       <span className="pmb-ai-text">+{tier === "basic" ? 20 : 25}</span> · {tier === "basic" ? "Free" : `Pro touch · ${aplusCredits.premium.designer} cr`}
                     </span>
@@ -318,7 +317,7 @@ function EditorPage({ id }: { id: string }) {
                 <DesktopNote
                   compact
                   title="Improve and edit on your computer"
-                  text="Creating with AI and editing images, copy, keywords or the category needs a bigger screen. Here you can check scores, review, approve, shoot photos and publish."
+                  text="Creating with ListAI and editing images, copy, keywords or the category needs a bigger screen. Here you can check scores, review, approve, shoot photos and publish."
                 />
               )}
               <CategoryField id={id} locked={frozen || rejected || mobile} />
@@ -375,9 +374,7 @@ function EditorPage({ id }: { id: string }) {
       <aside className="pmb-ed__rail" aria-label="Listing score">
         <div className="pmb-ed__railin">
           <div className="pmb-rail__score">
-            <ScoreRing value={pending} size={64} caption={`/ ${CAP}`} />
-            <div>
-              <p className={cx("pm-title-sm", `pmb-band-${band}`)}>{band === "low" ? "Low" : band === "mid" ? "Medium" : "High"} listing score</p>
+            <ListingScore value={pending} reach={canFixAll ? reach.free : undefined}>
               {pending !== live ? (
                 <p className="pm-caption">
                   On Amazon now: <Lift from={live} to={pending} />
@@ -390,13 +387,13 @@ function EditorPage({ id }: { id: string }) {
                   +{flash}
                 </span>
               )}
-            </div>
+            </ListingScore>
           </div>
 
           {canFixAll && (
             <div className="pmb-rail__fixall">
               <Button variant="ai" onClick={() => setFixAll(true)}>
-                {it.fixed.length ? "Fix the rest with AI" : "Fix all with AI"}
+                {it.fixed.length ? "Fix the rest with ListAI" : "Fix all with ListAI"}
               </Button>
               <p className="pm-caption">
                 {it.fixed.length ? (
@@ -420,7 +417,7 @@ function EditorPage({ id }: { id: string }) {
           {locked && <p className="pm-caption">This listing is being worked on in a batch, so edits are paused.</p>}
           {mobile && !frozen && !rejected && openAll.length > 0 && (
             <p className="pm-caption">
-              Free AI can reach <strong>{reach.free}</strong>. Improve it on your computer.
+              ListAI can reach <strong>{reach.free}</strong> for free. Improve it on your computer.
             </p>
           )}
           {pro && it.pro && (
@@ -464,7 +461,7 @@ function EditorPage({ id }: { id: string }) {
               onPro={frozen || rejected || mobile ? undefined : (f) => setPkg(f)}
               waiting={it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : undefined}
               onPhotos={frozen || rejected ? undefined : () => setPhotos(true)}
-              fixLabel="Fix with AI"
+              fixLabel="Fix with ListAI"
             />}
           </div>
 
@@ -476,7 +473,7 @@ function EditorPage({ id }: { id: string }) {
               <p className="pm-caption">{proTouchWhat}</p>
               {reach.pro > reach.free && (
                 <p className="pm-caption">
-                  Adds what AI can&apos;t: a product video and Premium A+. Can reach <strong>{reach.pro}</strong>.
+                  Adds what ListAI can&apos;t: a product video and Premium A+. Can reach <strong>{reach.pro}</strong>.
                 </p>
               )}
               <Button icon={<Gem />} disabled={!canPro} onClick={() => setPkg(true)}>
