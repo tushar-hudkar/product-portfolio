@@ -7,9 +7,10 @@ import { Segmented, Spinner } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
 import { Popover } from "../marketplace/components/overlay";
 import { FixDrawer, listOf } from "./fix-drawer";
+import { ExtrasOrder, ExtrasStatus } from "./extras";
 import { RejectionPanel, ResubmittedNote } from "./rejection";
 import { bulletsWithIssues, issuesFor, titleWithIssues } from "./rejections";
-import { aplusCredits, kitOf, proTouchWhat, bulletsFor, thinBullets, creditsFor, descriptionsFor, fixes, galleryOf, gainOf, keywordsFor, titlesFor, type FixId, type Img, type Tier } from "./data";
+import { aplusCredits, kitOf, partLabel, revisionWaits, proTouchWhat, bulletsFor, thinBullets, creditsFor, descriptionsFor, fixes, galleryOf, gainOf, keywordsFor, titlesFor, type FixId, type Img, type Tier } from "./data";
 import { applyFix as applyAsset, scoreOf } from "./data";
 import { useFlow } from "./store";
 import { APlusPreview, BrandField, HowScoring, ListAIIcon, ListingScore, ImageTile, Lift, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
@@ -77,6 +78,7 @@ function EditorPage({ id }: { id: string }) {
   const [active, setActive] = useState("main");
   /** Pro touch order: open (true), or opened from one item (the video slot, Premium A+). */
   const [pkg, setPkg] = useState<boolean | FixId>(false);
+  const [extras, setExtras] = useState(false);
   const [fixAll, setFixAll] = useState(false);
   const [photos, setPhotos] = useState(false);
   // Phone: a companion view. Review, approve, one-tap AI fixes and photos work here; editing is on desktop.
@@ -163,6 +165,18 @@ function EditorPage({ id }: { id: string }) {
           </span>
         </p>
       )}
+      {/* A revision pauses only the part being changed; the banner says which, and that the rest stays editable */}
+      {!pro && (it.revising?.length ?? 0) > 0 && (
+        <p className="pmb-prolock is-rev" role="status">
+          <Clock aria-hidden="true" />
+          <span>
+            <strong>
+              Revision in progress: {listOf(it.revising!.map((r) => partLabel(r.f)))} · back by {it.revising![0].due}.
+            </strong>{" "}
+            Our team is changing only {it.revising!.length > 1 ? "these" : "this"}; you can keep editing the rest of the listing.
+          </span>
+        </p>
+      )}
 
       <div className="pmb-editor__grid">
         {/* Gallery + A+ */}
@@ -197,7 +211,7 @@ function EditorPage({ id }: { id: string }) {
                       <ImageTile img={img} />
                       {originOf(img, it.expert) !== "amazon" && (
                         <span className="pmb-slot__origin pmb-reveal" title={slotOrigin[originOf(img, it.expert)]} aria-hidden="true">
-                          {originOf(img, it.expert) === "ai" ? <ListAIIcon /> : originOf(img, it.expert) === "pro" ? <Gem /> : <Camera />}
+                          {it.revising?.some((r) => r.f === s.fix) ? <Clock /> : originOf(img, it.expert) === "ai" ? <ListAIIcon /> : originOf(img, it.expert) === "pro" ? <Gem /> : <Camera />}
                         </span>
                       )}
                     </button>
@@ -459,7 +473,7 @@ function EditorPage({ id }: { id: string }) {
               withPro={withExperts}
               onFix={frozen || rejected || mobile ? undefined : (f) => run(f)}
               onPro={frozen || rejected || mobile ? undefined : (f) => setPkg(f)}
-              waiting={it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : undefined}
+              waiting={{ ...(it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : {}), ...revisionWaits(it.revising) }}
               onPhotos={frozen || rejected ? undefined : () => setPhotos(true)}
               fixLabel="Fix with ListAI"
             />}
@@ -476,14 +490,23 @@ function EditorPage({ id }: { id: string }) {
                   Adds what ListAI can&apos;t: a product video and Premium A+. Can reach <strong>{reach.pro}</strong>.
                 </p>
               )}
-              <Button icon={<Gem />} disabled={!canPro} onClick={() => setPkg(true)}>
-                Send for Pro touch
-              </Button>
+              {canPro ? (
+                <Button icon={<Gem />} onClick={() => setPkg(true)}>
+                  Send for Pro touch
+                </Button>
+              ) : (
+                // Nothing left for Pro touch to score: extras add more assets (credits, no score change)
+                <Button className="is-pro-out" icon={<Gem />} disabled={!!it.extras?.order} onClick={() => setExtras(true)}>
+                  Order extras
+                </Button>
+              )}
+              <ExtrasStatus id={id} />
             </div>
           )}
         </div>
       </aside>
 
+      {extras && <ExtrasOrder id={id} onClose={() => setExtras(false)} />}
       {fixAll && (
         <FixDrawer
           request={{ ids: [id], fix: "all", title: `Improve ${p.name}` }}

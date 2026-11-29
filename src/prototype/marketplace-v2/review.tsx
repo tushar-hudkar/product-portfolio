@@ -5,7 +5,7 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, Keyboard, Pencil, R
 import { Button, cx } from "../marketplace/components/ui";
 import { Segmented, Spinner } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
-import { CAP, coversKeyword, descriptionsFor, fixes, galleryOf, keywordsFor, kitOf, partScore, parts, titlesFor } from "./data";
+import { CAP, coversKeyword, descriptionsFor, fixes, galleryOf, keywordsFor, kitOf, partLabel, partScore, parts, titlesFor } from "./data";
 import { riskyOpen, titleWithIssues } from "./rejections";
 import { ClaimCheck } from "./rejection";
 import { useFlow } from "./store";
@@ -24,7 +24,7 @@ export function Review({ onPublish }: { onPublish: () => void }) {
   const lists: Record<Tab, string[]> = {
     review: all.filter((i) => i.status === "review").map((i) => i.id),
     approved: all.filter((i) => i.status === "approved").map((i) => i.id),
-    designer: all.filter((i) => i.designer.length && i.status !== "live").map((i) => i.id),
+    designer: all.filter((i) => (i.designer.length && i.status !== "live") || (i.revising?.length ?? 0) > 0).map((i) => i.id),
   };
   const queue = lists[tab];
   const current = queue.includes(flow.state.reviewId ?? "") ? flow.state.reviewId! : queue[0] ?? null;
@@ -265,6 +265,11 @@ function Detail({
           <Clock aria-hidden="true" /> {it.designer.map((f) => fixes[f].action).join(", ")} with Pro touch. Our team delivers within 48 hours for your review.
         </p>
       )}
+      {(it.revising ?? []).map((r) => (
+        <p key={r.f} className="pmb-note">
+          <Clock aria-hidden="true" /> Revision requested · {partLabel(r.f)} (round {r.round} of 2): “{r.note}”. Back by {r.due} for your review.
+        </p>
+      ))}
 
       <ClaimCheck id={id} />
 

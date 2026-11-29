@@ -2217,3 +2217,85 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-root .pmb-bd__group.is-done .pmb-bd__list { border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); padding: var(--pm-space-2) 0; }
 /* No separator: the score follows the status (or the "Changed on Amazon" note) 24px below */
 .pmb-peek__status + .pmb-peek__score, .pmb-peek__status + .pmb-note + .pmb-peek__score { margin-top: var(--pm-space-6); }
+/* Locked for Pro touch: the lock and the "With Pro touch until …" line take the Pro touch pink */
+.pmb-root .pmb-prolock > svg { color: var(--pmb-pro); }
+.pmb-root .pmb-prolock strong { color: var(--pmb-pro-text); }
+
+/* Listing score: smaller number; bar segments meet in a straight join; reach text on two lines */
+.pmb-lscore__num strong { font-size: 22px; }
+.pmb-lscore__fill.is-joined { border-radius: 99px 0 0 99px; }
+.pmb-lscore__reach { border-radius: 0 99px 99px 0; }
+.pmb-lscore__lines { display: grid; gap: 4px; }
+/* (the generic ".pmb-lscore__bar > span" rounding outranked the reach rule; this one is more specific) */
+.pmb-lscore__bar > .pmb-lscore__reach { border-radius: 0 99px 99px 0; }
+.pmb-lscore__bar > .pmb-lscore__fill.is-joined { border-radius: 99px 0 0 99px; }
+
+/* Listing rows: the checkbox cell laid out as a line of text (baseline + descender space), so the box sat ~3px high. Centre it. */
+.pmb-row > [role="cell"]:first-child, .pmb-row > [role="columnheader"]:first-child { display: flex; align-items: center; }
+
+/* Quick view top line: status left, brand · category right (same look as the listing row) */
+.pmb-root .pmb-peek__status { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--pm-space-2) var(--pm-space-4); }
+.pmb-peek__meta { display: inline-flex; align-items: center; gap: var(--pm-space-2); min-width: 0; font-size: var(--pm-text-xs); }
+.pmb-peek__meta .pmb-cat-tag { font-size: var(--pm-text-sm); }
+.pmb-peek__meta .pmb-row__brand { font-size: var(--pm-text-sm); }
+/* With a ListAI doubt it's a button to the product page, where category and brand are changed */
+.pmb-root .pmb-peek__meta.is-warn { margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: var(--pm-radius-sm); background: none; font: inherit; cursor: pointer; }
+.pmb-root .pmb-peek__meta.is-warn:hover { background: var(--pm-warning-soft); }
+.pmb-root .pmb-peek__meta.is-warn:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+.pmb-root .pmb-peek__meta.is-warn { margin: -4px -8px -4px 0; }
+.pmb-root .pmb-peek__status { column-gap: var(--pm-space-2); }
+.pmb-root .pmb-peek__meta.is-warn { margin: -4px -6px -4px 0; padding: 4px 6px; }
+
+/* Row meta: the category matches the brand beside it (12px, 500, body colour); amber stays when unsure */
+.pmb-row__meta .pmb-cat-tag { font-size: var(--pm-text-xs); font-weight: var(--pm-weight-medium); color: var(--pm-text); }
+.pmb-row__meta .pmb-cat-tag.is-unsure { color: var(--pm-warning-fg); }
+/* Side panel: the category matches the status pill's text (12px, 500, same grey); amber stays when unsure */
+.pmb-root .pmb-peek__meta .pmb-cat-tag { font-size: var(--pm-text-xs); font-weight: var(--pm-weight-medium); color: var(--pm-text-secondary); line-height: 18px; }
+.pmb-root .pmb-peek__meta .pmb-cat-tag.is-unsure { color: var(--pm-warning-fg); }
+/* Row meta: one step lighter than the product name, so the name leads; still medium weight so it doesn't look faint */
+.pmb-root .pmb-row__meta .pmb-row__brand, .pmb-root .pmb-row__meta .pmb-cat-tag { color: var(--pm-neutral-600); }
+.pmb-root .pmb-row__meta .pmb-row__brand.is-unsure, .pmb-root .pmb-row__meta .pmb-cat-tag.is-unsure { color: var(--pm-warning-fg); }
+
+/* Side panel category: always a link to the product page, with a tooltip under it (aligned right, inside the panel) */
+.pmb-root .pmb-peek__meta.is-link { margin: -4px -6px -4px 0; padding: 4px 6px; border: 0; border-radius: var(--pm-radius-sm); background: none; font: inherit; cursor: pointer; }
+.pmb-root .pmb-peek__meta.is-link:hover { background: var(--pm-surface-subtle); }
+.pmb-root .pmb-peek__meta.is-link.is-warn:hover { background: var(--pm-warning-soft); }
+.pmb-root .pmb-peek__meta.is-link:hover .pmb-cat-tag:not(.is-unsure) { color: var(--pm-text); }
+.pmb-root .pmb-peek__meta.is-link:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+.pmb-peek__status .pm-tip__bubble { left: auto; right: 0; transform: translate(0, 4px); max-width: 260px; white-space: normal; }
+.pmb-peek__status .pm-tip:hover .pm-tip__bubble, .pmb-peek__status .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+/* Pro touch package: description spans the header (no 64ch cap), one sentence per line */
+.pmb-pkg2__head > div { flex: 1; min-width: 0; }
+.pmb-root .pmb-pkg2__what, .pmb-pkg2__what { max-width: none; display: grid; gap: 2px; }
+/* Separator between the score and Score by part: 24px each side */
+.pmb-peek__score + .pmb-peek__sep { margin: var(--pm-space-6) 0; }
+.pmb-peek__sep + .pmb-peek__h { margin-top: 0; }
+
+/* ── Pro touch revisions ── */
+/* Menu items that are shown but not available, with a line saying why */
+.pmb-root .pmb-actmenu__list button.is-disabled { cursor: default; color: var(--pm-text-secondary); }
+.pmb-root .pmb-actmenu__list button.is-disabled:hover { background: none; }
+.pmb-root .pmb-actmenu__list button.has-note { flex-wrap: wrap; row-gap: 2px; }
+.pmb-actmenu__note { flex-basis: 100%; padding-left: 24px; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-regular); color: var(--pm-text-secondary); white-space: normal; line-height: 1.4; }
+/* The request form, in the same pop-up */
+.pmb-revpanel { display: grid; gap: var(--pm-space-2); width: 300px; max-width: 100%; }
+.pmb-revpanel .pm-caption { margin: 0; }
+.pmb-revpanel__note { min-height: 72px; resize: vertical; font: inherit; font-size: var(--pm-text-sm); padding: var(--pm-space-2) var(--pm-space-3); }
+.pmb-revpanel .pm-btn { justify-self: end; }
+/* Product page banner while a part is being revised: the Pro touch pink on the clock and the bold line */
+.pmb-prolock.is-rev > svg { color: var(--pmb-pro); }
+
+/* ── Extras (more assets from our team; no score change) ── */
+.pmb-extras { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pm-space-2); }
+.pmb-extras__row { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-4); padding: var(--pm-space-3) var(--pm-space-4); border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle); }
+.pmb-extras__text { display: grid; gap: 4px; min-width: 0; }
+.pmb-extras__row .pm-select, .pmb-extras__row select { width: 72px; }
+.pmb-extras__notelabel { display: block; margin: var(--pm-space-6) 0 var(--pm-space-2); font-weight: var(--pm-weight-medium); color: var(--pm-text); }
+.pmb-extras__fine { margin-top: var(--pm-space-3); }
+.pmb-extras__foot { display: flex; align-items: center; gap: var(--pm-space-3); width: 100%; }
+.pmb-extras__foot .pm-inline-icon svg { width: 16px; height: 16px; }
+.pmb-extras__status { display: grid; gap: var(--pm-space-2); margin-top: var(--pm-space-3); }
+.pmb-extras__status .pmb-link svg { width: 14px; height: 14px; }
+/* Pink outline button for Pro touch actions that aren't the main action */
+.pmb-root .pm-btn.is-pro-out { color: var(--pmb-pro-text); border-color: var(--pmb-pro); }
+.pmb-root .pm-btn.is-pro-out:hover:not(:disabled) { background: var(--pmb-pro-soft); }

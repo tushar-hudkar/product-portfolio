@@ -206,7 +206,8 @@ export function ListingScore({
         aria-label={`${value} out of ${CAP}${up ? `, ListAI can reach ${reach} for free` : ""}`}
       >
         <span
-          className={cx("pmb-lscore__fill", `is-${band}`)}
+          // Square right end when the purple "free reach" continues from it, so the two meet in a straight join
+          className={cx("pmb-lscore__fill", `is-${band}`, up && "is-joined")}
           style={{ width: pct(value) }}
         />
         {up && (
@@ -441,20 +442,25 @@ export function APlusPreview({
 export function CategoryTag({
   c,
   confirmed,
+  plain,
 }: {
   c: Category;
   confirmed?: boolean;
+  /** No native title tooltip (when a custom tooltip wraps it). */
+  plain?: boolean;
 }) {
   const unsure = c.confidence < 80 && !confirmed;
   return (
     <span
       className={cx("pmb-cat-tag", unsure && "is-unsure")}
       title={
-        confirmed
-          ? "Confirmed by you"
-          : unsure
-            ? "Please confirm the category"
-            : "Detected by ListAI"
+        plain
+          ? undefined
+          : confirmed
+            ? "Confirmed by you"
+            : unsure
+              ? "Please confirm the category"
+              : "Detected by ListAI"
       }
     >
       {/* The user's own category mark; the ListAI mark is kept for ListAI only */}
@@ -527,7 +533,7 @@ export function ScoreBreakdown({
       ),
     },
     { id: "pro", label: "Pro touch · made by our team" },
-    { id: "photos", label: "Your photos" },
+    { id: "photos", label: "Other product angles" },
     { id: "done", label: "Meets the benchmark" },
   ];
   const row = (p: (typeof parts)[number]) => {
@@ -588,7 +594,7 @@ export function ScoreBreakdown({
               <span className="pmb-bd__advtext" title={adv.label}>
                 {adv.label}
               </span>
-              {/* Gains take their group's colour: purple ListAI, pink Pro touch, neutral for your photos */}
+              {/* Gains take their group's colour: purple ListAI, pink Pro touch, neutral for other product angles */}
               <span className={pro ? "pmb-pro-text" : photo ? "pmb-gain-plain" : "pmb-ai-text"}>+{adv.gain}</span>
             </span>
           ) : (

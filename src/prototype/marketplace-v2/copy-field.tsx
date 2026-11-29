@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { MessageSquare, Pencil, RefreshCw, RotateCcw } from "lucide-react";
+import { Pencil, RefreshCw, RotateCcw } from "lucide-react";
 import { Button, cx } from "../marketplace/components/ui";
 import { EditPanel, ItemMenu, type MenuItem } from "./item-menu";
 import { useToast } from "../marketplace/components/toast";
@@ -9,6 +9,7 @@ import { bannedTitleWords, issuesFor } from "./rejections";
 import { claimWords, editBullets, editCopy } from "./data";
 import { useFlow } from "./store";
 import { ListAIIcon } from "./parts";
+import { revisionItem } from "./revisions";
 
 type Field = "title" | "description";
 export type CopyOrigin = "amazon" | "ai" | "pro" | "you";
@@ -134,7 +135,7 @@ export function CopyField({
         ]
       : []),
     ...(origin === "pro"
-      ? [{ label: "Request a change", icon: <MessageSquare aria-hidden="true" />, onSelect: () => notify({ message: "Change requested. Our copywriter replies within 24 hours (simulated)." }) }]
+      ? [revisionItem(flow, notify, id, "title", label)]
       : []),
     ...(origin !== "amazon" && flow.pendingAssets(id).text === 2 ? [{ label: "Restore original", icon: <RotateCcw aria-hidden="true" />, onSelect: restore }] : []),
   ];
@@ -144,7 +145,7 @@ export function CopyField({
       <div className="pmb-field__head">
         <span className="pm-title-sm">{label}</span>
         <span className="pmb-field__right">
-          {!editing && <ItemMenu className="pmb-fieldtools pmb-reveal" label={label} info={`${originText[origin]}${editNote ? ` · edited: ${editNote}` : ""}`} items={locked ? [] : items} />}
+          {!editing && <ItemMenu className="pmb-fieldtools pmb-reveal" label={label} info={`${originText[origin]}${editNote ? ` · edited: ${editNote}` : ""}`} items={locked ? [] : flow.revisionOf(id, "title").open ? items.filter((m) => m.label === "Revision in progress") : items} />}
           <span className="pm-caption">{editing && max ? `${draft.length}/${max}` : meta}</span>
         </span>
       </div>
@@ -300,7 +301,7 @@ export function BulletsField({
         ]
       : []),
     ...(origin === "pro"
-      ? [{ label: "Request a change", icon: <MessageSquare aria-hidden="true" />, onSelect: () => notify({ message: "Change requested. Our copywriter replies within 24 hours (simulated)." }) }]
+      ? [revisionItem(flow, notify, id, "title", "Bullet points")]
       : []),
     ...(origin !== "amazon" && flow.pendingAssets(id).text === 2 ? [{ label: "Restore original", icon: <RotateCcw aria-hidden="true" />, onSelect: restore }] : []),
   ];
@@ -310,7 +311,7 @@ export function BulletsField({
       <div className="pmb-field__head">
         <span className="pm-title-sm">Bullet points</span>
         <span className="pmb-field__right">
-          {!editing && <ItemMenu className="pmb-fieldtools pmb-reveal" label="Bullet points" info={`${originText[origin]}${editNote ? ` · edited: ${editNote}` : ""}`} items={locked ? [] : items} />}
+          {!editing && <ItemMenu className="pmb-fieldtools pmb-reveal" label="Bullet points" info={`${originText[origin]}${editNote ? ` · edited: ${editNote}` : ""}`} items={locked ? [] : flow.revisionOf(id, "title").open ? items.filter((m) => m.label === "Revision in progress") : items} />}
           <span className="pm-caption">{editing ? "Up to 5 · 255 characters each" : null}</span>
         </span>
       </div>

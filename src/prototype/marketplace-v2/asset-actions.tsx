@@ -1,10 +1,11 @@
 "use client";
 
-import { MessageSquare, Pencil, RefreshCw, Replace, Trash2 } from "lucide-react";
+import { Pencil, RefreshCw, Replace, Trash2 } from "lucide-react";
 import { useToast } from "../marketplace/components/toast";
 import { scoreOf, type Assets, type FixId, type Img } from "./data";
 import { useFlow } from "./store";
 import { EditPanel, ItemMenu, type MenuItem } from "./item-menu";
+import { revisionItem } from "./revisions";
 
 const kindFix: Record<Img["kind"], FixId> = { main: "angle", angle: "angle", lifestyle: "lifestyle", infographic: "infographic", video: "video" };
 const kindName: Record<Img["kind"], string> = { main: "Main image", angle: "Angle", lifestyle: "Lifestyle image", infographic: "Infographic", video: "Product video" };
@@ -77,7 +78,7 @@ export function AssetActions({ id, img, frozen }: { id: string; img: Img; frozen
   };
 
   const items: MenuItem[] = [];
-  if (origin === "pro") items.push({ label: "Request a change", icon: <MessageSquare aria-hidden="true" />, onSelect: () => notify({ message: "Change requested. Our team replies within 24 hours (simulated)." }) });
+  if (origin === "pro") items.push(revisionItem(flow, notify, id, f, name));
   else if (img.kind !== "video")
     items.push({
       label: origin === "ai" ? "Edit with ListAI" : "Edit",
@@ -110,7 +111,8 @@ export function AssetActions({ id, img, frozen }: { id: string; img: Img; frozen
 
   return (
     <>
-      <ItemMenu className="pmb-stagetools pmb-reveal" label={name} info={`${name} · ${originText[origin]}${edit ? ` · edited: ${edit.toLowerCase()}` : ""}`} items={frozen ? [] : items} />
+      {/* While our team revises it, this item only shows the revision (no edit or delete); the rest of the listing stays editable */}
+      <ItemMenu className="pmb-stagetools pmb-reveal" label={name} info={`${name} · ${originText[origin]}${edit ? ` · edited: ${edit.toLowerCase()}` : ""}`} items={frozen ? [] : flow.revisionOf(id, f).open ? [revisionItem(flow, notify, id, f, name)] : items} />
       {f === "angle" && (
         <input
           id={`replace-${img.key}`}
@@ -138,6 +140,7 @@ export function APlusActions({ id, frozen }: { id: string; frozen: boolean }) {
   const pts = lossOf(a, "aplus");
   if (frozen) return <ItemMenu className="pmb-stagetools pmb-reveal" label="A+ content" info="A+ content" items={[]} />;
   const items: MenuItem[] = [
+    ...(it.expert.includes("aplus") ? [revisionItem(flow, notify, id, "aplus", "A+ content")] : []),
     ...(madeByAi
       ? [
           {
@@ -165,5 +168,5 @@ export function APlusActions({ id, frozen }: { id: string; frozen: boolean }) {
     },
   ];
   const info = it.expert.includes("aplus") ? "A+ content · Made by our team with Pro touch" : madeByAi ? "A+ content · Made by ListAI" : "A+ content · From your Amazon listing";
-  return <ItemMenu className="pmb-stagetools pmb-reveal" label="A+ content" info={info} items={items} />;
+  return <ItemMenu className="pmb-stagetools pmb-reveal" label="A+ content" info={info} items={flow.revisionOf(id, "aplus").open ? [revisionItem(flow, notify, id, "aplus", "A+ content")] : items} />;
 }

@@ -157,7 +157,8 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   const n = (s: string) => all.filter((i) => i.status === s).length;
   const review = n("review");
   const approved = n("approved");
-  const designer = all.filter((i) => i.designer.length > 0).length;
+  // Orders, revisions and extras our team is working on (all delivered with "Simulate delivery")
+  const designer = all.filter((i) => i.designer.length > 0 || (i.revising?.length ?? 0) > 0 || !!i.extras?.order).length;
   const errors = all.filter((i) => i.status === "error");
   const steps: React.ReactNode[] = [];
 

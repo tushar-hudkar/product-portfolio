@@ -193,7 +193,12 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
             <p className="pm-title-md">
               Pro touch <span className="pm-pro">Pro</span>
             </p>
-            <p className="pm-caption pmb-pkg2__what">{proTouchWhat}</p>
+            {/* Full width, one sentence per line, so it never ends on an orphan word */}
+            <p className="pm-caption pmb-pkg2__what">
+              {proTouchWhat.split(/(?<=\.) /).map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </p>
             <p className="pm-caption pm-inline-icon">
               <Clock aria-hidden="true" /> Ready to review by <strong>{due}</strong>
             </p>

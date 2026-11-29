@@ -14,6 +14,9 @@ export type MenuItem = {
   onSelect?: () => void;
   /** Opens a second step in the same pop-up instead (e.g. "Edit with ListAI" suggestions). */
   panel?: (close: () => void) => ReactNode;
+  /** Shown but not available (e.g. both revision rounds used), with a line saying why. */
+  disabled?: boolean;
+  note?: string;
 };
 
 /**
@@ -44,7 +47,10 @@ export function ItemMenu({ label, info, items, className }: { label: string; inf
                   <li key={m.label} role="none">
                     <button
                       role="menuitem"
+                      aria-disabled={m.disabled || undefined}
+                      className={cx(m.disabled && "is-disabled", m.note && "has-note")}
                       onClick={() => {
+                        if (m.disabled) return;
                         if (m.panel) return setView(i);
                         close();
                         m.onSelect?.();
@@ -52,6 +58,7 @@ export function ItemMenu({ label, info, items, className }: { label: string; inf
                     >
                       {m.icon} {m.label}
                       {m.meta && <span className="pmb-actmenu__meta">{m.meta}</span>}
+                      {m.note && <span className="pmb-actmenu__note">{m.note}</span>}
                     </button>
                   </li>
                 ))}

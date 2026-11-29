@@ -38,6 +38,25 @@ export const parts: { id: FixId; label: string; max: number; rule: string }[] = 
   { id: "aplus", label: "A+ content", max: 25, rule: "Basic A+ 20, Premium A+ 25" },
 ];
 export const fixOrder: FixId[] = parts.map((p) => p.id);
+/**
+ * Extras: more assets from our team once a listing's parts are at the benchmark. They don't change the score
+ * (it's capped at the benchmark); they're for ads, A/B tests and seasons. Credits per item, like Pro touch.
+ */
+export type ExtraKind = "lifestyle" | "video" | "infographic";
+export const extraKinds: { id: ExtraKind; label: string; unit: [string, string]; credits: number; max: number; hint: string }[] = [
+  { id: "lifestyle", label: "More lifestyle images", unit: ["lifestyle image", "lifestyle images"], credits: 5, max: 6, hint: "New settings and models, in your brand's look" },
+  { id: "video", label: "Another product video", unit: ["video cut", "video cuts"], credits: 20, max: 2, hint: "A different cut, e.g. 15 seconds for ads" },
+  { id: "infographic", label: "Infographic variant", unit: ["infographic variant", "infographic variants"], credits: 15, max: 2, hint: "Same facts in a new layout, to A/B test" },
+];
+/** "2 lifestyle images and 1 video cut" */
+export const extrasText = (items: Partial<Record<ExtraKind, number>>) => {
+  const bits = extraKinds.filter((k) => (items[k.id] ?? 0) > 0).map((k) => `${items[k.id]} ${items[k.id] === 1 ? k.unit[0] : k.unit[1]}`);
+  return bits.length < 2 ? bits.join("") : `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}`;
+};
+export const partLabel = (f: FixId) => parts.find((p) => p.id === f)?.label ?? f;
+/** "Revision in progress · back by …" per part, for the score rows' waiting line. */
+export const revisionWaits = (revising?: { f: FixId; due: string }[]) =>
+  revising?.length ? (Object.fromEntries(revising.map((r) => [r.f, `Revision in progress · back by ${r.due}`])) as Partial<Record<FixId, string>>) : {};
 export const partMax = Object.fromEntries(parts.map((p) => [p.id, p.max])) as Record<FixId, number>;
 
 /** Raw points for one part, before quality. */

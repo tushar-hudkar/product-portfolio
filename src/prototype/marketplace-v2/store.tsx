@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useStore as useShellStore } from "../marketplace/store";
 import type { Product } from "../marketplace/data/listing";
 import { issuesFor, type Resolution, type Resolutions } from "./rejections";
-import { applyFix, assetsFor, brandForName, categoryFor, creditsFor, fixOrder, gainOf, genLoss, MISBRANDED, scoreOf, type Assets, type Category, type FixId, type Quality, type Tier } from "./data";
+import { applyFix, assetsFor, brandForName, type ExtraKind, categoryFor, creditsFor, fixOrder, gainOf, genLoss, MISBRANDED, scoreOf, type Assets, type Category, type FixId, type Quality, type Tier } from "./data";
 
 /** One page (the catalogue) plus two focused full-screen views. No pipeline tabs. */
 export type Stage = "catalogue" | "review" | "editor";
@@ -37,6 +37,16 @@ export type Item = {
   edits?: Record<string, string>;
   /** The open Pro touch order: credits used, when it was placed and when it's due. */
   pro?: { credits: number; at: number; due: string };
+  /** When our team last delivered Pro touch work: revisions are open for 7 days from here. */
+  proDeliveredAt?: number;
+  /** Revision rounds used per Pro-made part (2 free per part, within the 7 days). */
+  revRounds?: Partial<Record<FixId, number>>;
+  /** Revisions our team is working on. Only that part pauses; the rest of the listing stays editable. */
+  revising?: { f: FixId; note: string; due: string; round: number }[];
+  /** A Pro touch delivery (or revision) the seller hasn't reviewed yet: extras wait until it's reviewed. */
+  proUnreviewed?: boolean;
+  /** Extras from our team: don't change the score, don't lock the listing. One open order at a time. */
+  extras?: { order?: { items: Partial<Record<ExtraKind, number>>; credits: number; due: string; note: string }; delivered: { items: Partial<Record<ExtraKind, number>>; at: string }[] };
   /** Fixes that are live on Amazon. */
   live: FixId[];
   /** Fixes made by our experts: always meet the benchmark. */
@@ -321,6 +331,29 @@ function useFlowValue() {
         after: scoreOf(after),
       };
     };
+    /**
+     * Can the seller ask for a change to this Pro-made part? 2 free rounds per part, within 7 days of delivery.
+     * Returns the round it would be, what's left, when the window closes, and why not when it can't.
+     */
+    const revisionOf = (id: string, f: FixId) => {
+      const it = state.items[id];
+      const max = 2;
+      const used = it?.revRounds?.[f] ?? 0;
+      const open = it?.revising?.find((r) => r.f === f);
+      const ends = it?.proDeliveredAt ? new Date(it.proDeliveredAt + 7 * 86_400_000) : null;
+      const endsLabel = ends?.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) ?? "";
+      const inWindow = !!ends && Date.now() < ends.getTime();
+      const reason = open ? "in-progress" : !inWindow ? "closed" : used >= max ? "used" : null;
+      return { round: used + 1, used, max, left: max - used, endsLabel, open, can: !reason, reason };
+    };
+    /** Extras wait until the last Pro touch delivery is reviewed (our team builds on the version you approve). */
+    const extrasGate = (id: string) => {
+      const it = state.items[id];
+      if (!it) return "none" as const;
+      if (it.extras?.order) return "open" as const;
+      if (it.proUnreviewed && it.status === "review") return "review" as const;
+      return "ok" as const;
+    };
     /** A listing's brand: the one it's tied to, else the brand that fits the product. */
     const brandOf = (id: string) => state.items[id]?.brand ?? brandForName(byId[id]?.name ?? "");
     /** ListAI thinks the listing belongs to another brand (e.g. footwear tied to Maayka Apparel). Null once the seller has chosen. */
@@ -352,6 +385,8 @@ function useFlowValue() {
       idLabel,
       brandOf,
       brandHint,
+      revisionOf,
+      extrasGate,
       score: catalogueScore(state),
       projected: catalogueScore(state, true),
       countedIds: Object.values(state.items).filter(counted).map((i) => i.id),
@@ -407,11 +442,41 @@ function useFlowValue() {
         }),
       /** Simulate our designers delivering (normally within 48 hours). */
       deliverDesigners: () =>
-        patchItems((it) =>
-          it.designer.length && it.status !== "publishing"
-            ? { ...it, ...withFixes(it, it.designer), expert: [...new Set([...it.expert, ...it.designer])], designer: [], pro: undefined, status: "review" }
-            : null,
-        ),
+        patchItems((it) => {
+          if (it.status === "publishing") return null;
+          const order = it.designer.length > 0;
+          const revs = it.revising?.length ?? 0;
+          const extra = it.extras?.order;
+          if (!order && !revs && !extra) return null;
+          // Extras alone: files delivered next to the listing; nothing on it changes, so no review needed
+          const extras = extra ? { order: undefined, delivered: [...(it.extras?.delivered ?? []), { items: extra.items, at: new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) }] } : it.extras;
+          if (!order && !revs) return { ...it, extras };
+          // A new delivery opens a fresh 7-day window and fresh rounds for what was just delivered
+          const fresh = order ? Object.fromEntries(it.designer.map((f) => [f, 0])) : {};
+          return {
+            ...it,
+            ...(order ? withFixes(it, it.designer) : {}),
+            expert: order ? [...new Set([...it.expert, ...it.designer])] : it.expert,
+            designer: [],
+            pro: undefined,
+            revising: [],
+            // A revised part comes back as a new take, so it shows as changed in review
+            regen: revs ? { ...it.regen, ...Object.fromEntries((it.revising ?? []).map((r) => [r.f, (it.regen?.[r.f] ?? 0) + 1])) } : it.regen,
+            revRounds: { ...it.revRounds, ...fresh },
+            proDeliveredAt: order ? Date.now() : it.proDeliveredAt,
+            proUnreviewed: true,
+            extras,
+            status: "review",
+          };
+        }),
+      /** Ask our team to change one Pro-made part: free, 2 rounds per part within 7 days of delivery. */
+      requestRevision: (id: string, f: FixId, note: string) =>
+        patchItems((it) => {
+          if (it.id !== id) return null;
+          const round = (it.revRounds?.[f] ?? 0) + 1;
+          const due = new Date(Date.now() + 86_400_000).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+          return { ...it, revRounds: { ...it.revRounds, [f]: round }, revising: [...(it.revising ?? []).filter((r) => r.f !== f), { f, note, due, round }] };
+        }),
       /**
        * Pro touch for one or more listings. Each listing locks until delivery: our team works from this exact version.
        * ListAI changes still waiting for review are approved first, so they can go live with the next publish while the team works.
@@ -434,7 +499,18 @@ function useFlowValue() {
       },
       dismissRun: () => set({ run: "idle" }),
 
-      approve: (ids: string[]) => patchItems((it) => (ids.includes(it.id) && it.status === "review" ? { ...it, status: "approved" } : null)),
+      approve: (ids: string[]) => patchItems((it) => (ids.includes(it.id) && it.status === "review" ? { ...it, status: "approved", proUnreviewed: false } : null)),
+      /** Extras: credits now, delivered within 48 hours. The listing stays editable; the score doesn't move. */
+      orderExtras: (id: string, items: Partial<Record<ExtraKind, number>>, credits: number, note: string) => {
+        spend(credits);
+        const due = new Date(Date.now() + 2 * 86_400_000).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+        patchItems((it) => (it.id === id ? { ...it, extras: { delivered: it.extras?.delivered ?? [], order: { items, credits, due, note } } } : null));
+      },
+      /** Cancel extras before our team starts: full refund. */
+      cancelExtras: (id: string, credits: number) => {
+        addCredits(credits);
+        patchItems((x) => (x.id === id ? { ...x, extras: { delivered: x.extras?.delivered ?? [] } } : null));
+      },
       unapprove: (id: string) => patchItems((it) => (it.id === id && it.status === "approved" ? { ...it, status: "review" } : null)),
       regenerate: (id: string) => patchItems((it) => (it.id === id ? { ...it, variant: it.variant + 1 } : null)),
 

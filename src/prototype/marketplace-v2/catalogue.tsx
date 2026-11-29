@@ -6,10 +6,11 @@ import { Button, cx, scoreBand } from "../marketplace/components/ui";
 import { Checkbox, Segmented, Select, Tooltip } from "../marketplace/components/controls";
 import { Drawer, Modal } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
-import { allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, kitOf, listingBrands, proTouchWhat, scoreOf, titlesFor, type Assets, type FixId } from "./data";
+import { allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, kitOf, listingBrands, proTouchWhat, revisionWaits, scoreOf, titlesFor, type Assets, type FixId } from "./data";
 import { useFlow } from "./store";
 import { CategoryTag, ListAIIcon, ListingScore, FixIcon, HowScoring, IssueChips, Lift, ListAI, ScoreBreakdown, ScoreCell, StatusBadge, Thumb } from "./parts";
 import { FixDrawer, type FixRequest } from "./fix-drawer";
+import { ExtrasOrder } from "./extras";
 import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
 import { DesktopNote, useIsMobile } from "./mobile";
@@ -74,6 +75,7 @@ export function Catalogue() {
   /** The listing whose quick view opened the fix panel, so Back returns to it. */
   const [fixFrom, setFixFrom] = useState<string | null>(null);
   const [pkg, setPkg] = useState<{ id: string; focus?: FixId | "pro" } | null>(null);
+  const [extrasFor, setExtrasFor] = useState<string | null>(null);
   const [bulkPro, setBulkPro] = useState<{ f: FixId; ids: string[] } | null>(null);
   const [photos, setPhotos] = useState<string[] | null>(null);
   const tableRef = useRef<HTMLElement>(null);
@@ -327,8 +329,10 @@ export function Catalogue() {
           setFix(r);
         }}
         onPro={(focus) => peek && setPkg({ id: peek, focus })}
+        onExtras={() => peek && setExtrasFor(peek)}
         onPhotos={() => peek && setPhotos([peek])}
       />
+      {extrasFor && <ExtrasOrder id={extrasFor} onClose={() => setExtrasFor(null)} />}
       {fix && (
         <FixDrawer
           request={fix}
@@ -769,12 +773,15 @@ function QuickView({
   onClose,
   onFix,
   onPro,
+  onExtras,
   onPhotos,
 }: {
   id: string | null;
   onClose: () => void;
   onFix: (r: FixRequest) => void;
   onPro: (focus?: FixId | "pro") => void;
+  /** Nothing left for Pro touch to score: more assets from our team, for credits (no score change). */
+  onExtras: () => void;
   onPhotos: () => void;
 }) {
   const flow = useFlow();
@@ -808,10 +815,18 @@ function QuickView({
             <Button iconAfter={<ArrowRight />} onClick={() => flow.openEditor(id)}>
               Open product page
             </Button>
-            {canSendPro && (
+            {canSendPro ? (
               <button className="pmb-footlink is-pro" onClick={() => onPro("pro")}>
                 <Gem aria-hidden="true" /> Send for Pro
               </button>
+            ) : (
+              // Everything our team makes is already there: offer extras (more assets, no score change)
+              orderable &&
+              !mobile && (
+                <button className="pmb-footlink is-pro" onClick={onExtras}>
+                  <Gem aria-hidden="true" /> Order extras
+                </button>
+              )
             )}
           </div>
         </>
@@ -820,8 +835,23 @@ function QuickView({
       {/* What the listing is, first: category, brand and status as chips under the title (same style as the product page header).
           Category opens the picker, Brand opens Details; any check card drops to a full-width line under the chips. */}
       {/* Status first, on its own line */}
+      {/* Status on the left; the category on the right, as in its row.
+          A ListAI doubt shows here too, in amber with "Check", and opens the product page where it's resolved. */}
       <div className="pmb-peek__status">
         {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} />}
+        {(() => {
+          // Category only (the brand stays in the listing row). Unsure: amber with "Check", opens the product page.
+          const unsure = it.category.confidence < 80 && !it.categoryConfirmed;
+          // Always a way to the product page (where category is changed); a tooltip says so
+          const tip = unsure ? "ListAI isn't sure about this category. Open product page to check it" : "Open product page";
+          return (
+            <Tooltip side="bottom" content={tip}>
+              <button className={cx("pmb-peek__meta is-link", unsure && "is-warn")} onClick={() => flow.openEditor(id)} aria-label={`${it.category.main} › ${it.category.sub}. ${tip}`}>
+                <CategoryTag c={it.category} confirmed={it.categoryConfirmed} plain />
+              </button>
+            </Tooltip>
+          );
+        })()}
       </div>
       {/* Category and brand are decided on the product page, next to the content they change
           (a brand switch rewrites the whole look and copy). The brand already shows in the listing row. */}
@@ -841,22 +871,32 @@ function QuickView({
               <Clock aria-hidden="true" /> With Pro touch · ready by {it.pro?.due}. View only until then.
             </p>
           ) : missing.length > 0 ? (
-            <p className="pm-caption">
-              ListAI can reach <Lift from={pending} to={reach.free} /> for free
-              {reach.photos > reach.free && ` · with your photos ${reach.photos}`}
-              {reach.pro > reach.photos && ` · Pro touch ${reach.pro}`}
-            </p>
+            // Two lines: what ListAI does for free, then what the other routes add
+            <div className="pmb-lscore__lines">
+              <p className="pm-caption">
+                ListAI can reach <Lift from={pending} to={reach.free} /> for free
+              </p>
+              {(reach.photos > reach.free || reach.pro > reach.photos) && (
+                <p className="pm-caption">
+                  {[reach.photos > reach.free && `With other product angles ${reach.photos}`, reach.pro > reach.photos && `Pro touch ${reach.pro}`].filter(Boolean).join(" · ")}
+                </p>
+              )}
+            </div>
           ) : reach.pro > pending ? (
-            <p className="pm-caption">
-              ListAI has done all it can for free.
-              {reach.photos > pending && ` With your photos ${reach.photos}.`}
-              {reach.pro > reach.photos && ` Pro touch can reach ${reach.pro}.`}
-            </p>
+            <div className="pmb-lscore__lines">
+              <p className="pm-caption">ListAI has done all it can for free.</p>
+              <p className="pm-caption">
+                {[reach.photos > pending && `With other product angles ${reach.photos}`, reach.pro > reach.photos && `Pro touch can reach ${reach.pro}`].filter(Boolean).join(" · ")}
+              </p>
+            </div>
           ) : (
             <p className="pm-caption">Nothing left to improve right now.</p>
           )}
         </ListingScore>
       </div>
+
+      {/* Separator: the listing's score (above) vs its parts (below) */}
+      <hr className="pmb-peek__sep" />
 
       <div className="pmb-peek__h">
         <p className="pm-overline">Score by part</p>
@@ -868,7 +908,7 @@ function QuickView({
         withPro={it.designer}
         onFix={canFix && !mobile ? (f) => onFix({ ids: [id], fix: f, title: `${fixes[f].action} · ${p.name}` }) : undefined}
         onPro={orderable && !mobile ? (f) => onPro(f) : undefined}
-        waiting={it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : undefined}
+        waiting={{ ...(it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : {}), ...revisionWaits(it.revising) }}
         onPhotos={orderable ? onPhotos : undefined}
         compact
         fixLabel="Fix with ListAI"
