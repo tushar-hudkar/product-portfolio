@@ -2299,3 +2299,42 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 /* Pink outline button for Pro touch actions that aren't the main action */
 .pmb-root .pm-btn.is-pro-out { color: var(--pmb-pro-text); border-color: var(--pmb-pro); }
 .pmb-root .pm-btn.is-pro-out:hover:not(:disabled) { background: var(--pmb-pro-soft); }
+
+/* Fix drawer: auto-approve as a boxed row, like the listing chips */
+.pmb-autoapp__label { display: inline-flex; align-items: center; gap: 4px; }
+.pmb-autoapp { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-3); padding: 13px 12px 13px 16px; border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle); }
+/* A tooltip inside an overline heading reads as normal sentence text, not capitals */
+.pm-overline .pm-tip__bubble { text-transform: none; letter-spacing: normal; }
+/* Auto-approve: a line above sets the rule apart from what ListAI will create; the info icon is sized to the 12px label */
+.pmb-fixd > .pmb-autoapp__sec { border-top: 1px solid var(--pm-border); padding-top: var(--pm-space-6); }
+.pmb-autoapp__label .pmb-info { width: 20px; height: 20px; margin: -4px 0; }
+.pmb-autoapp__label .pmb-info svg { width: 14px; height: 14px; }
+
+/* Product page: Approve pinned to the bottom of the score panel (desktop). The panel fills the height
+   below the header so the footer sits at its bottom edge even when the parts list is short. */
+@media (min-width: 1024px) {
+  .pmb-ed__railin { display: flex; flex-direction: column; height: calc(100dvh - var(--pm-header-h) - var(--pmb-ed-head, 73px)); max-height: none; }
+  .pmb-ed__railin > * { flex: none; }
+  .pmb-rail__foot {
+    position: sticky; bottom: calc(-1 * var(--pm-space-6)); z-index: 2; margin: auto calc(-1 * var(--pm-space-6)) calc(-1 * var(--pm-space-6));
+    padding: var(--pm-space-4) var(--pm-space-6); background: var(--pm-surface); border-top: 1px solid var(--pm-border);
+  }
+}
+.pmb-rail__foot .pm-btn { width: 100%; justify-content: center; }
+/* Tablet and phone: the panel scrolls away with the page, so Approve stays fixed at the bottom of the screen */
+@media (max-width: 1023px) {
+  .pmb-rail__foot {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: var(--pm-space-3) var(--pm-space-4) calc(var(--pm-space-3) + env(safe-area-inset-bottom));
+    background: var(--pm-surface); border-top: 1px solid var(--pm-border); box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  }
+}
+/* Header: the Pro touch button sits after the status, same height as the brand chip */
+.pmb-ed__cta .pm-tip { display: inline-flex; }
+
+/* Product page: status moved from the header to the top of the score panel (as .pmb-peek__status in the quick view) */
+.pmb-rail__status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pm-space-2); }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pmb-rail__status { grid-column: 1; }
+  .pmb-rail__parts { grid-row: 1 / span 4; }
+}

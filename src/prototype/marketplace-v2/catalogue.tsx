@@ -8,7 +8,7 @@ import { Drawer, Modal } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
 import { allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, kitOf, listingBrands, proTouchWhat, revisionWaits, scoreOf, titlesFor, type Assets, type FixId } from "./data";
 import { useFlow } from "./store";
-import { CategoryTag, ListAIIcon, ListingScore, FixIcon, HowScoring, IssueChips, Lift, ListAI, ScoreBreakdown, ScoreCell, StatusBadge, Thumb } from "./parts";
+import { CategoryTag, ListAIIcon, ListingScore, FixIcon, HowScoring, IssueChips, ListAI, ReachLines, ScoreBreakdown, ScoreCell, StatusBadge, Thumb } from "./parts";
 import { FixDrawer, type FixRequest } from "./fix-drawer";
 import { ExtrasOrder } from "./extras";
 import { CustomPackage } from "./custom-package";
@@ -349,15 +349,6 @@ export function Catalogue() {
                     setPeek(fixFrom);
                     setFixFrom(null);
                   },
-                }
-              : undefined
-          }
-          onPro={
-            fix.ids.length === 1
-              ? () => {
-                  setFix(null);
-                  setFixFrom(null);
-                  setPkg({ id: fix.ids[0] });
                 }
               : undefined
           }
@@ -870,27 +861,8 @@ function QuickView({
             <p className="pm-caption pm-inline-icon">
               <Clock aria-hidden="true" /> With Pro touch · ready by {it.pro?.due}. View only until then.
             </p>
-          ) : missing.length > 0 ? (
-            // Two lines: what ListAI does for free, then what the other routes add
-            <div className="pmb-lscore__lines">
-              <p className="pm-caption">
-                ListAI can reach <Lift from={pending} to={reach.free} /> for free
-              </p>
-              {(reach.photos > reach.free || reach.pro > reach.photos) && (
-                <p className="pm-caption">
-                  {[reach.photos > reach.free && `With other product angles ${reach.photos}`, reach.pro > reach.photos && `Pro touch ${reach.pro}`].filter(Boolean).join(" · ")}
-                </p>
-              )}
-            </div>
-          ) : reach.pro > pending ? (
-            <div className="pmb-lscore__lines">
-              <p className="pm-caption">ListAI has done all it can for free.</p>
-              <p className="pm-caption">
-                {[reach.photos > pending && `With other product angles ${reach.photos}`, reach.pro > reach.photos && `Pro touch can reach ${reach.pro}`].filter(Boolean).join(" · ")}
-              </p>
-            </div>
           ) : (
-            <p className="pm-caption">Nothing left to improve right now.</p>
+            <ReachLines value={pending} reach={reach} canFree={missing.length > 0} />
           )}
         </ListingScore>
       </div>

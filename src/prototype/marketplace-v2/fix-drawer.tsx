@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, CircleCheck, Coins, Gem, Palette, Zap } from "lucide-react";
+import { ArrowLeft, CircleCheck, Coins, Info, Zap } from "lucide-react";
 import { Button, cx } from "../marketplace/components/ui";
-import { Checkbox, Switch } from "../marketplace/components/controls";
+import { Checkbox, Switch, Tooltip } from "../marketplace/components/controls";
 import { Drawer } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
-import { fixOrder, kitOf, fixes, gainOf, parts, titlesFor, unitsOf, type FixId, type Tier } from "./data";
+import { fixOrder, fixes, gainOf, parts, unitsOf, type FixId, type Tier } from "./data";
 import { fixConfig, useFlow, type FixConfig } from "./store";
-import { BrandField, FixIcon, Lift, ListAI, Thumb } from "./parts";
+import { FixIcon, Lift, ListAI, Thumb } from "./parts";
 
 export type FixRequest = { ids: string[]; fix: FixId | "all"; title: string };
 
 /**
- * Everything needed to start an AI run, in one side sheet: what, in which brand, and what it will achieve.
+ * Everything needed to start an AI run, in one side sheet: what it will create and what it will achieve.
  * AI only, and free: human work is Pro touch, ordered separately, so "Fix with ListAI" always means AI.
  * Opened from a listing's quick view, it's a second step of that panel: Back returns to the listing.
  */
@@ -22,7 +22,6 @@ export function FixDrawer({
   onClose,
   onBack,
   onDone,
-  onPro,
 }: {
   request: FixRequest;
   onClose: () => void;
@@ -30,8 +29,6 @@ export function FixDrawer({
   onBack?: { label: string; go: () => void };
   /** After starting the run; defaults to onClose. */
   onDone?: () => void;
-  /** One listing: open its Pro touch order instead. */
-  onPro?: () => void;
 }) {
   const flow = useFlow();
   const notify = useToast();
@@ -46,11 +43,8 @@ export function FixDrawer({
   const before = Math.round(ids.reduce((a, id) => a + flow.liveScore(id), 0) / ids.length);
   const after = Math.round(per.reduce((a, p) => a + p.after, 0) / ids.length);
   const reachHigh = per.filter((p) => p.after > 70).length;
-  const proLeft = ids.filter((id) => flow.proIssues(id).length > 0).length;
   const nothing = per.every((p) => !p.ai.length && !p.designer.length);
   const visible = fixOrder.filter((f) => ids.some((id) => flow.openIssues(id).includes(f)));
-  const kit = kitOf(flow.brandOf(ids[0]));
-  const sample = flow.product(ids[0]);
   // One listing already partly improved: reassure that finished work is kept and not charged again.
   const one = ids.length === 1 ? flow.state.items[ids[0]] : null;
   const stillOpen = one ? flow.openIssues(ids[0]) : [];
@@ -180,44 +174,22 @@ export function FixDrawer({
               );
             })}
           </ul>
-          <p className="pm-caption">Points assume results meet the benchmark. ListAI output occasionally lands a couple of points short; you&apos;ll see why in review and can regenerate for free.</p>
-          {proLeft > 0 && (
-            <p className="pmb-fixd__pro pm-caption">
-              <Gem aria-hidden="true" />
-              <span>
-                A product video and Premium A+ are made by our team with Pro touch, not ListAI
-                {ids.length > 1 ? `. ${proLeft} of these listings could use them.` : "."}{" "}
-                {onPro && ids.length === 1 && (
-                  <button className="pmb-link" onClick={onPro}>
-                    Send for Pro touch
-                  </button>
-                )}
-              </span>
-            </p>
-          )}
         </section>
 
-        {/* Brand */}
-        <section>
-          <p className="pm-overline pm-inline-icon">
-            <Palette aria-hidden="true" /> Written and designed in each listing&apos;s brand
+        {/* Rules: same boxed-row look as the listing chips above; the detail sits behind the info icon */}
+        <section className="pmb-autoapp__sec">
+          <p className="pm-overline pmb-autoapp__label">
+            Auto-approve
+            <Tooltip content="When it's on, listings that reach 71 or more are approved for you. Anything below 71 still waits for your review.">
+              <button className="pmb-info" aria-label="How auto-approve works">
+                <Info aria-hidden="true" />
+              </button>
+            </Tooltip>
           </p>
-          <BrandField ids={ids} variant="inline" />
-          {sample && (
-            <div className="pmb-voice" style={{ borderColor: kit.colors[1] }}>
-              <p className="pm-caption">Sample title in {kit.name}&apos;s voice · {kit.tone.toLowerCase()}</p>
-              <p className="pm-body">{titlesFor(sample, flow.state.items[ids[0]].index, 0, kit.name).after}</p>
-            </div>
-          )}
-        </section>
-
-        {/* Rules */}
-        <section className="pmb-rule">
-          <span>
-            <span className="pm-title-sm">Auto-approve results that reach High (71+)</span>
-            <span className="pm-caption">Off by default. Only listings below 71 would need your review.</span>
-          </span>
-          <Switch label="Auto-approve high scores" checked={autoApprove} onChange={flow.setAutoApprove} />
+          <div className="pmb-autoapp">
+            <span className="pm-title-sm">Results that reach High (71+)</span>
+            <Switch label="Auto-approve results that reach High (71+)" checked={autoApprove} onChange={flow.setAutoApprove} />
+          </div>
         </section>
 
       </div>

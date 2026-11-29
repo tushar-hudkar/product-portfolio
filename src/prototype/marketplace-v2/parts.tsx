@@ -347,6 +347,37 @@ export function FeatureCard({
   );
 }
 
+/**
+ * Under a listing's score bar: how far each route can take it, in two lines.
+ * First what ListAI does for free, then what other product angles and Pro touch add.
+ * Shared by the quick view and the product page so both say the same thing.
+ */
+export function ReachLines({ value, reach, canFree }: { value: number; reach: { free: number; photos: number; pro: number }; canFree: boolean }) {
+  if (canFree)
+    return (
+      <div className="pmb-lscore__lines">
+        <p className="pm-caption">
+          ListAI can reach <Lift from={value} to={reach.free} /> for free
+        </p>
+        {(reach.photos > reach.free || reach.pro > reach.photos) && (
+          <p className="pm-caption">
+            {[reach.photos > reach.free && `With other product angles ${reach.photos}`, reach.pro > reach.photos && `Pro touch ${reach.pro}`].filter(Boolean).join(" · ")}
+          </p>
+        )}
+      </div>
+    );
+  if (reach.pro > value)
+    return (
+      <div className="pmb-lscore__lines">
+        <p className="pm-caption">ListAI has done all it can for free.</p>
+        <p className="pm-caption">
+          {[reach.photos > value && `With other product angles ${reach.photos}`, reach.pro > reach.photos && `Pro touch can reach ${reach.pro}`].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+    );
+  return <p className="pm-caption">Nothing left to improve right now.</p>;
+}
+
 /** Before → after score pill. */
 export function Lift({ from, to }: { from: number; to: number }) {
   return (

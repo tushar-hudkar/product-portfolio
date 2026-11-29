@@ -396,7 +396,8 @@
   height: 20px;
   flex: none;
   border-radius: var(--pm-radius-full);
-  background: var(--pm-border-strong);
+  /* Off track at neutral-500: 4.8:1 on white, 4.5:1 on the grey surface, so the control meets AA's 3:1 non-text minimum; the white thumb stays 4.8:1 on it */
+  background: var(--pm-neutral-500);
   transition: background-color var(--pm-duration) var(--pm-ease);
 }
 .pm-switch.is-on {

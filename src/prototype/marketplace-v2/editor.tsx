@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
 import { Button, cx, scoreBand } from "../marketplace/components/ui";
-import { Segmented, Spinner } from "../marketplace/components/controls";
+import { Segmented, Spinner, Tooltip } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
 import { Popover } from "../marketplace/components/overlay";
 import { FixDrawer, listOf } from "./fix-drawer";
 import { ExtrasOrder, ExtrasStatus } from "./extras";
 import { RejectionPanel, ResubmittedNote } from "./rejection";
 import { bulletsWithIssues, issuesFor, titleWithIssues } from "./rejections";
-import { aplusCredits, kitOf, partLabel, revisionWaits, proTouchWhat, bulletsFor, thinBullets, creditsFor, descriptionsFor, fixes, galleryOf, gainOf, keywordsFor, titlesFor, type FixId, type Img, type Tier } from "./data";
+import { aplusCredits, kitOf, partLabel, revisionWaits, bulletsFor, thinBullets, creditsFor, descriptionsFor, fixes, galleryOf, gainOf, keywordsFor, titlesFor, type FixId, type Img, type Tier } from "./data";
 import { applyFix as applyAsset, scoreOf } from "./data";
 import { useFlow } from "./store";
-import { APlusPreview, BrandField, HowScoring, ListAIIcon, ListingScore, ImageTile, Lift, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
+import { APlusPreview, BrandField, HowScoring, ListAIIcon, ListingScore, ImageTile, Lift, ReachLines, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
 import { highlight } from "./review";
 import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
@@ -87,6 +87,7 @@ function EditorPage({ id }: { id: string }) {
   const [flash, setFlash] = useState(0);
   /** The listing that was rejected when the seller opened it here, so the "accepted" note shows only right after fixing. */
   const [openedRejected, setOpenedRejected] = useState<string | null>(() => (flow.state.items[id]?.status === "error" ? id : null));
+  const next = useNextUp(id);
 
   if (!p || !it) return null;
   const was = flow.liveAssets(id);
@@ -149,9 +150,37 @@ function EditorPage({ id }: { id: string }) {
   withExperts.forEach((f) => (withTeam = applyAsset(withTeam, f, it.tier)));
   const proAfter = scoreOf(withTeam);
 
+  // Approve lives at the bottom of the score panel, next to the score it accepts.
+  const approveNext = () => {
+    flow.approve([id]);
+    if (next) {
+      notify({ message: `${p.name} approved. It goes live with your next publish.` });
+      flow.openEditor(next);
+    } else {
+      notify({ message: `${p.name} approved. Nothing else needs you right now: publish from Amazon Listing.` });
+      flow.closeEditor();
+    }
+  };
+
+  // Pro touch from the header: always in view, with what it adds on hover or focus. Desktop only, like ordering.
+  const proCta =
+    mobile || frozen || rejected ? null : canPro ? (
+      <Tooltip side="bottom" content={`Our team makes what ListAI can't: a product video and Premium A+${reach.pro > pending ? `. Can reach ${reach.pro}` : ""}. Delivered at the benchmark within 48 hours; you review it first.`}>
+        <Button className="is-pro-out" icon={<Gem />} onClick={() => setPkg(true)}>
+          Send for Pro touch
+        </Button>
+      </Tooltip>
+    ) : (
+      <Tooltip side="bottom" content={it.extras?.order ? `Extras on the way, ready by ${it.extras.order.due}. You can order more once they arrive.` : "Every part is at the benchmark. Extras are more assets from our team for ads, A/B tests and seasons; the score doesn't change."}>
+        <Button className="is-pro-out" icon={<Gem />} disabled={!!it.extras?.order} onClick={() => setExtras(true)}>
+          Order extras
+        </Button>
+      </Tooltip>
+    );
+
   return (
     <div className="pmb-ed">
-      <EditorHeader id={id} />
+      <EditorHeader id={id} cta={proCta} />
 
       <div className="pmb-ed__main">
       {rejected && <RejectionPanel id={id} />}
@@ -387,15 +416,21 @@ function EditorPage({ id }: { id: string }) {
       {/* Score rail: docked on the right like the app's left navigation, always in view while editing */}
       <aside className="pmb-ed__rail" aria-label="Listing score">
         <div className="pmb-ed__railin">
+          {/* Status first, above the score, as in the quick view: "Needs review" sits in the same panel as Approve */}
+          <div className="pmb-rail__status">
+            {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} />}
+            {pro && it.status !== "designer" && <StatusBadge status="designer" />}
+          </div>
           <div className="pmb-rail__score">
             <ListingScore value={pending} reach={canFixAll ? reach.free : undefined}>
-              {pending !== live ? (
+              {/* "Live on Amazon" is left to the header's status pill; only a difference from Amazon is worth a line */}
+              {pending !== live && (
                 <p className="pm-caption">
                   On Amazon now: <Lift from={live} to={pending} />
                 </p>
-              ) : (
-                <p className="pm-caption">{it.draft ? "Not on Amazon yet" : "Live on Amazon"}</p>
               )}
+              {/* Same two lines as the quick view: what ListAI does for free, then other angles and Pro touch */}
+              {!frozen && !rejected && <ReachLines value={pending} reach={reach} canFree={openAll.length > 0} />}
               {flash > 0 && (
                 <span className="pmb-flash" aria-live="polite">
                   +{flash}
@@ -404,34 +439,10 @@ function EditorPage({ id }: { id: string }) {
             </ListingScore>
           </div>
 
-          {canFixAll && (
-            <div className="pmb-rail__fixall">
-              <Button variant="ai" onClick={() => setFixAll(true)}>
-                {it.fixed.length ? "Fix the rest with ListAI" : "Fix all with ListAI"}
-              </Button>
-              <p className="pm-caption">
-                {it.fixed.length ? (
-                  <>
-                    Free · can reach <strong>{reach.free}</strong> · only what&apos;s missing is created, nothing is redone
-                  </>
-                ) : (
-                  <>
-                    Free · can reach <strong>{reach.free}</strong> · you review every result
-                  </>
-                )}
-              </p>
-              {reach.photos > reach.free && (
-                <p className="pm-caption">
-                  Product angles come from your own photos. With them, it can reach <strong>{reach.photos}</strong>.
-                </p>
-              )}
-              {it.status === "approved" && <p className="pm-caption">This listing goes back to review so you can check the new changes.</p>}
-            </div>
-          )}
           {locked && <p className="pm-caption">This listing is being worked on in a batch, so edits are paused.</p>}
           {mobile && !frozen && !rejected && openAll.length > 0 && (
             <p className="pm-caption">
-              ListAI can reach <strong>{reach.free}</strong> for free. Improve it on your computer.
+              Fixing with ListAI works on your computer.
             </p>
           )}
           {pro && it.pro && (
@@ -476,31 +487,20 @@ function EditorPage({ id }: { id: string }) {
               waiting={{ ...(it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : {}), ...revisionWaits(it.revising) }}
               onPhotos={frozen || rejected ? undefined : () => setPhotos(true)}
               fixLabel="Fix with ListAI"
+              // "Fix all" sits under the ListAI parts it covers, as in the quick view (shown with 2+ parts)
+              groupActions={{ ai: canFixAll ? { onClick: () => setFixAll(true) } : undefined }}
             />}
           </div>
 
-          {!pro && !mobile && (
-            <div className="pmb-rail__expert">
-              <p className="pm-title-sm">
-                Pro touch <span className="pm-pro">Pro</span>
-              </p>
-              <p className="pm-caption">{proTouchWhat}</p>
-              {reach.pro > reach.free && (
-                <p className="pm-caption">
-                  Adds what ListAI can&apos;t: a product video and Premium A+. Can reach <strong>{reach.pro}</strong>.
-                </p>
-              )}
-              {canPro ? (
-                <Button icon={<Gem />} onClick={() => setPkg(true)}>
-                  Send for Pro touch
-                </Button>
-              ) : (
-                // Nothing left for Pro touch to score: extras add more assets (credits, no score change)
-                <Button className="is-pro-out" icon={<Gem />} disabled={!!it.extras?.order} onClick={() => setExtras(true)}>
-                  Order extras
-                </Button>
-              )}
-              <ExtrasStatus id={id} />
+          {/* Pro touch and extras are ordered from the header; an open extras order or delivered files still show here */}
+          <ExtrasStatus id={id} />
+
+          {/* After ListAI's results arrive: accept them here, pinned to the bottom of the panel */}
+          {it.status === "review" && (
+            <div className="pmb-rail__foot">
+              <Button variant="primary" icon={<Check />} onClick={approveNext}>
+                {next ? "Approve & next" : "Approve"}
+              </Button>
             </div>
           )}
         </div>
@@ -511,10 +511,6 @@ function EditorPage({ id }: { id: string }) {
         <FixDrawer
           request={{ ids: [id], fix: "all", title: `Improve ${p.name}` }}
           onClose={() => setFixAll(false)}
-          onPro={() => {
-            setFixAll(false);
-            setPkg(true);
-          }}
         />
       )}
       {photos && <AddPhotos ids={[id]} onClose={() => setPhotos(false)} />}
@@ -524,17 +520,14 @@ function EditorPage({ id }: { id: string }) {
 }
 
 /**
- * Page header: where you are, which listing, switch listings without going back, and the one next step.
- * Publishing stays a single batch on Amazon Listing; here the seller approves and moves on.
+ * Page header: where you are, which listing, switch listings without going back, and Pro touch.
+ * Approving sits at the bottom of the score panel; publishing stays a single batch on Amazon Listing.
  */
-function EditorHeader({ id }: { id: string }) {
+function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
   const flow = useFlow();
-  const notify = useToast();
   const p = flow.product(id);
-  const it = flow.state.items[id];
   const ids = flow.products.map((x) => x.id);
   const at = ids.indexOf(id);
-  const next = useNextUp(id);
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const headRef = useRef<HTMLElement>(null);
@@ -557,26 +550,6 @@ function EditorHeader({ id }: { id: string }) {
     setOpen(false);
     flow.openEditor(to);
   };
-
-  const approveNext = () => {
-    flow.approve([id]);
-    if (next) {
-      notify({ message: `${p.name} approved. It goes live with your next publish.` });
-      go(next);
-    } else {
-      notify({ message: `${p.name} approved. Nothing else needs you right now: publish from Amazon Listing.` });
-      flow.closeEditor();
-    }
-  };
-
-  const nextButton = next ? (
-    <Button iconAfter={<ArrowRight />} onClick={() => go(next)}>
-      <span>Next: </span>
-      <span className="pmb-ed__nextname">{flow.product(next).name}</span>
-    </Button>
-  ) : (
-    <Button onClick={flow.closeEditor}>Back to {back}</Button>
-  );
 
   return (
     <header ref={headRef} className="pmb-ed__head">
@@ -635,19 +608,10 @@ function EditorHeader({ id }: { id: string }) {
 
       <div className="pmb-ed__meta">
         <BrandField ids={[id]} variant="chip" />
-        {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} />}
-        {flow.withPro(id) && it.status !== "designer" && <StatusBadge status="designer" />}
       </div>
 
-      <div className="pmb-ed__cta">
-        {it.status === "review" ? (
-          <Button variant="primary" icon={<Check />} onClick={approveNext}>
-            {next ? "Approve & next" : "Approve"}
-          </Button>
-        ) : it.status === "error" || it.status === "generating" || it.status === "publishing" ? null : (
-          nextButton
-        )}
-      </div>
+      {/* The header's action is Pro touch; Approve sits at the bottom of the score panel */}
+      <div className="pmb-ed__cta">{cta}</div>
     </header>
   );
 }
