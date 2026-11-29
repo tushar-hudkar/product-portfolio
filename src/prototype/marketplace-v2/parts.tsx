@@ -261,6 +261,7 @@ export function ImageTile({
         "pmb-tile",
         img.generated && "is-new",
         img.contain && "is-contain",
+        img.kind === "infographic" && "is-info",
         img.made && "is-made",
         className,
       )}
@@ -393,20 +394,18 @@ export function Lift({ from, to }: { from: number; to: number }) {
 }
 
 /** A+ content drawn in HTML from the product's own imagery (so it always matches the listing). */
-export function APlusPreview({
-  name,
-  brand = "Maayka",
-  variant = 0,
-}: {
-  name: string;
-  brand?: string;
-  variant?: number;
-}) {
+/** The images in the A+ preview, in reading order: the banner photo, then the three modules. Also feeds the large viewer. */
+export function aplusImages(name: string): { img: Img; t: string; d: string }[] {
   const c = itemFor(name);
   const set = imagesFor(c);
   const life = set.lifestyle;
-  void variant; // kept so regenerated A+ can vary later
-  const cols: { img: Img; t: string; d: string }[] = [
+  return [
+    {
+      // The banner always uses a full, uncropped photo.
+      img: { key: "a0", kind: "lifestyle", src: (life.find((l) => !l.crop && !l.made) ?? life[0]).src },
+      t: "Banner",
+      d: "",
+    },
     {
       img: { key: "a1", kind: "angle", ...set.detail, contain: true },
       t: "The details",
@@ -437,16 +436,44 @@ export function APlusPreview({
       d: c.kind === "bag" ? c.fit : `${c.fit} · ${c.sizes}`,
     },
   ];
+}
+
+export function APlusPreview({
+  name,
+  brand = "Maayka",
+  variant = 0,
+  onOpen,
+}: {
+  name: string;
+  brand?: string;
+  variant?: number;
+  /** Opens the large viewer at this image (0 = banner, 1–3 = modules). Without it the images aren't clickable. */
+  onOpen?: (index: number) => void;
+}) {
+  const c = itemFor(name);
+  void variant; // kept so regenerated A+ can vary later
+  const [banner, ...cols] = aplusImages(name);
+  // Clickable and keyboard-reachable (Enter / Space) when the viewer is available
+  const all = [banner, ...cols];
+  const open = (i: number) =>
+    onOpen
+      ? {
+          onClick: () => onOpen(i),
+          onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(i); }
+          },
+          role: "button",
+          tabIndex: 0,
+          "aria-label": `View ${all[i].t} larger`,
+          className: "pmb-aplusmod__open",
+        }
+      : {};
   return (
     <div className="pmb-aplusmod" aria-label="A+ content preview">
       <div className="pmb-aplusmod__hero">
-        <span className="pmb-aplusmod__banner">
-          {/* The banner always uses a full, uncropped photo. */}
+        <span {...open(0)} className={cx("pmb-aplusmod__banner", onOpen && "pmb-aplusmod__open")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={(life.find((l) => !l.crop && !l.made) ?? life[0]).src}
-            alt=""
-          />
+          <img src={banner.img.src} alt="" />
         </span>
         <div>
           <p className="pmb-aplusmod__brand">{brand.toLowerCase()}</p>
@@ -457,9 +484,11 @@ export function APlusPreview({
         </div>
       </div>
       <div className="pmb-aplusmod__cols">
-        {cols.map((c) => (
+        {cols.map((c, i) => (
           <div key={c.t}>
-            <ImageTile img={c.img} className="pmb-aplusmod__img" />
+            <div {...open(i + 1)}>
+              <ImageTile img={c.img} className="pmb-aplusmod__img" />
+            </div>
             <p className="pmb-aplusmod__t">{c.t}</p>
             <p className="pmb-aplusmod__d">{c.d}</p>
           </div>

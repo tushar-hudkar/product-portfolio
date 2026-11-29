@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Check, ChevronDown, ChevronRight, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ChevronRight, Maximize2, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
 import { Button, cx, scoreBand } from "../marketplace/components/ui";
-import { Segmented, Spinner, Tooltip } from "../marketplace/components/controls";
+import { Spinner, Switch, Tooltip } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
 import { Popover } from "../marketplace/components/overlay";
 import { FixDrawer, listOf } from "./fix-drawer";
 import { ExtrasOrder, ExtrasStatus } from "./extras";
+import { ImageViewer, type ViewerItem } from "./viewer";
 import { RejectionPanel, ResubmittedNote } from "./rejection";
 import { bulletsWithIssues, issuesFor, titleWithIssues } from "./rejections";
 import { aplusCredits, kitOf, partLabel, revisionWaits, bulletsFor, thinBullets, creditsFor, descriptionsFor, fixes, galleryOf, gainOf, keywordsFor, titlesFor, type FixId, type Img, type Tier } from "./data";
 import { applyFix as applyAsset, scoreOf } from "./data";
 import { useFlow } from "./store";
-import { APlusPreview, BrandField, HowScoring, ListAIIcon, ListingScore, ImageTile, Lift, ReachLines, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
+import { APlusPreview, aplusImages, BrandField, HowScoring, ListAIIcon, ListingScore, ImageTile, Lift, ReachLines, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
 import { highlight } from "./review";
 import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
@@ -65,6 +66,8 @@ function EditorPage({ id }: { id: string }) {
   const [extras, setExtras] = useState(false);
   const [fixAll, setFixAll] = useState(false);
   const [photos, setPhotos] = useState(false);
+  /** Large image viewer: which set is open (the gallery or A+) and at which image, or null. */
+  const [viewer, setViewer] = useState<{ set: "gallery" | "aplus"; at: number } | null>(null);
   // Phone: a companion view. Review, approve, one-tap AI fixes and photos work here; editing is on desktop.
   const mobile = useIsMobile();
   const [partsOpen, setPartsOpen] = useState(false);
@@ -78,6 +81,14 @@ function EditorPage({ id }: { id: string }) {
   const gallery: Img[] = galleryOf(a, was, it.index, it.variant, p.name, it.regen);
   const byKey = Object.fromEntries(gallery.map((g) => [g.key, g]));
   const current = byKey[active] ?? gallery[0];
+  // Large viewer: every image in the gallery, in slot order, with its slot name
+  // (repeated names are numbered: "Angle 1", "Angle 2"), so "2 of 3" is never ambiguous
+  const viewerItems: ViewerItem[] = slots
+    .filter((s) => byKey[s.key])
+    .map((s, _, xs) => {
+      const same = xs.filter((x) => x.label === s.label);
+      return { img: byKey[s.key], label: same.length > 1 ? `${s.label} ${same.indexOf(s) + 1}` : s.label };
+    });
   const take = it.regen?.title ?? 0;
   const t = titlesFor(p, it.index, take, kitOf(flow.brandOf(id)).name);
   const d = descriptionsFor(p, take);
@@ -186,16 +197,21 @@ function EditorPage({ id }: { id: string }) {
 
       <div className="pmb-editor__grid">
         {/* Gallery + A+ */}
-        <section className="pm-card pmb-block">
-          <div className="pmb-block__head">
-            <div>
-              <h2 className="pm-title-md">Images &amp; video</h2>
-              <p className="pm-caption">Empty slots show the points they add.</p>
-            </div>
-          </div>
-          {/* Actions for the image in view appear on hover or keyboard focus (always on touch screens). */}
+        {/* No heading: the images explain themselves; the empty slots carry their points */}
+        <section className="pmb-block pmb-block--open" aria-label="Images and video">
+          {/* Actions for the image in view appear on hover or keyboard focus (always on touch screens).
+              Clicking the image, or "View larger", opens the large viewer: available in every state, it changes nothing. */}
           <div className="pmb-stage pmb-hoverzone">
-            {current && <ImageTile key={`${current.key}-${it.variant}-${it.regen?.[current.kind === "main" ? "angle" : current.kind] ?? 0}-${it.edits?.[current.key] ?? ""}`} img={current} className="pmb-stage__img" />}
+            {current && (
+              <div className="pmb-stage__open" onClick={() => setViewer({ set: "gallery", at: viewerItems.findIndex((v) => v.img.key === current.key) })}>
+                <ImageTile key={`${current.key}-${it.variant}-${it.regen?.[current.kind === "main" ? "angle" : current.kind] ?? 0}-${it.edits?.[current.key] ?? ""}`} img={current} className="pmb-stage__img" />
+              </div>
+            )}
+            {current && (
+              <button type="button" className="pmb-stage__zoom pmb-reveal" onClick={() => setViewer({ set: "gallery", at: viewerItems.findIndex((v) => v.img.key === current.key) })}>
+                <Maximize2 aria-hidden="true" /> View larger
+              </button>
+            )}
             {current && <AssetActions id={id} img={current} frozen={frozen || rejected || mobile} />}
           </div>
           <ul className="pmb-slots">
@@ -278,8 +294,12 @@ function EditorPage({ id }: { id: string }) {
               <>
                 <p className="pm-caption">{a.aplus === "premium" ? "Premium A+ · up to 7 modules · 25 points" : "Basic A+ · up to 5 modules · 20 points"}</p>
                 <div className="pmb-aplusprev pmb-hoverzone">
-                  <APlusPreview name={p.name} brand={kit.name} variant={it.index + it.variant + (it.regen?.aplus ?? 0)} />
+                  {/* Each A+ image opens the large viewer too (banner + modules), as does "View larger" */}
+                  <APlusPreview name={p.name} brand={kit.name} variant={it.index + it.variant + (it.regen?.aplus ?? 0)} onOpen={(i) => setViewer({ set: "aplus", at: i })} />
                   <APlusActions id={id} frozen={frozen || rejected || mobile} />
+                  <button type="button" className="pmb-stage__zoom pmb-reveal" onClick={() => setViewer({ set: "aplus", at: 0 })}>
+                    <Maximize2 aria-hidden="true" /> View larger
+                  </button>
                 </div>
                 {a.aplus === "basic" && !frozen && !rejected && !mobile && (
                   <Button size="sm" icon={<Gem />} onClick={() => setPkg("aplus")}>
@@ -300,7 +320,10 @@ function EditorPage({ id }: { id: string }) {
                     disabled={frozen || rejected || !!busy || mobile}
                     onClick={() => (tier === "basic" ? run("aplus", "basic") : setPkg("aplus"))}
                   >
-                    <span className="pm-title-sm">{tier === "basic" ? "Basic A+" : "Premium A+"}</span>
+                    <span className="pm-title-sm pmb-aplusbox__name">
+                      {tier === "premium" && <Gem aria-hidden="true" className="pmb-aplusbox__gem" />}
+                      {tier === "basic" ? "Basic A+" : "Premium A+"}
+                    </span>
                     <span className="pm-caption">{tier === "basic" ? "Up to 5 modules · made by ListAI" : "Up to 7 modules · made by our team"}</span>
                     <span className="pmb-aplusbox__meta">
                       <span className="pmb-ai-text">+{tier === "basic" ? 20 : 25}</span> · {tier === "basic" ? "Free" : `Pro touch · ${aplusCredits.premium.designer} cr`}
@@ -318,18 +341,9 @@ function EditorPage({ id }: { id: string }) {
         </section>
 
         {/* Content + preview */}
-        <section className="pm-card pmb-block">
-          <div className="pmb-block__head">
-            <Segmented
-              label="Panel"
-              value={tab}
-              onChange={setTab}
-              options={[
-                { value: "content", label: "Content" },
-                { value: "preview", label: "Amazon preview" },
-              ]}
-            />
-          </div>
+        <section className="pmb-block pmb-block--open">
+          {/* The content leads; the Amazon preview is a quiet switch at the top right, not tabs */}
+          <PreviewSwitch on={tab === "preview"} onChange={(on) => setTab(on ? "preview" : "content")} />
 
           {tab === "content" ? (
             <div className="pmb-content">
@@ -385,7 +399,9 @@ function EditorPage({ id }: { id: string }) {
               )}
             </div>
           ) : (
-            <AmazonPreview title={title} img={gallery[0]} count={gallery.length} search={kws.slice(0, 1).join("")} />
+            <div>
+              <AmazonPreview title={title} img={gallery[0]} count={gallery.length} search={kws.slice(0, 1).join("")} />
+            </div>
           )}
         </section>
 
@@ -488,6 +504,17 @@ function EditorPage({ id }: { id: string }) {
       </aside>
 
       {extras && <ExtrasOrder id={id} onClose={() => setExtras(false)} />}
+      {viewer && viewer.at >= 0 && (
+        <ImageViewer
+          items={viewer.set === "aplus" ? aplusImages(p.name).map((x) => ({ img: x.img, label: x.t })) : viewerItems}
+          start={viewer.at}
+          onClose={(at) => {
+            setViewer(null);
+            // The main image follows what you were last looking at in the gallery
+            if (viewer.set === "gallery" && viewerItems[at]) setActive(viewerItems[at].img.key);
+          }}
+        />
+      )}
       {fixAll && (
         <FixDrawer
           request={{ ids: [id], fix: "all", title: `Improve ${p.name}` }}
@@ -581,6 +608,19 @@ function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
         <div className="pmb-ed__cta">{cta}</div>
       </div>
     </header>
+  );
+}
+
+/** "Amazon preview" with a small switch: off shows the content to edit, on shows how the listing looks on Amazon.
+ *  Clicking the words toggles it too. */
+function PreviewSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <div className="pmb-prevswitch">
+      <span className="pmb-prevswitch__label" onClick={() => onChange(!on)} aria-hidden="true">
+        Amazon preview
+      </span>
+      <Switch label="Amazon preview" checked={on} onChange={onChange} />
+    </div>
   );
 }
 

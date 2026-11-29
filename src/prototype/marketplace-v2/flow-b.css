@@ -1469,8 +1469,13 @@
 .pmb-ed__title:hover { background: var(--pm-surface-hover); }
 .pmb-ed__title h1 { margin: 0; min-width: 0; }
 .pmb-ed__title svg { flex: none; width: 16px; height: 16px; color: var(--pm-text-secondary); }
-.pmb-root .pm-popover.pmb-ed__menu { width: 380px; max-height: 420px; overflow-y: auto; padding: var(--pm-space-2); display: grid; gap: var(--pm-space-1); }
-.pmb-ed__menu > .pm-overline { padding: var(--pm-space-2) var(--pm-space-2) 0; }
+.pmb-root .pm-popover.pmb-ed__menu { width: 380px; max-height: 420px; overflow-y: auto; scroll-padding-top: 44px; padding: var(--pm-space-2); display: grid; gap: var(--pm-space-1); }
+/* "24 listings" stays pinned at the top while the list scrolls (covers the popover's own padding, edge to edge) */
+.pmb-ed__menu > .pm-overline {
+  position: sticky; top: calc(-1 * var(--pm-space-2)); z-index: 1;
+  margin: calc(-1 * var(--pm-space-2)) calc(-1 * var(--pm-space-2)) 0;
+  padding: var(--pm-space-4) var(--pm-space-4) var(--pm-space-2); background: var(--pm-surface);
+}
 .pmb-ed__menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .pmb-ed__opt { width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: var(--pm-space-3); padding: var(--pm-space-2); border-radius: var(--pm-radius-md); background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .pmb-ed__opt:hover { background: var(--pm-surface-hover); }
@@ -2370,3 +2375,103 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 }
 .pmb-root .pmb-catfield:not(.is-framed):not(.is-row) .pmb-catfield__row > .pm-anchor > .pmb-link { min-height: 32px; padding: 0 var(--pm-space-2); }
 .pmb-root .pmb-catfield:not(.is-framed):not(.is-row) .pmb-catpick { left: auto; right: 0; top: calc(100% + 4px); }
+
+/* Pro touch modal: on short windows the body scrolls, but the footer (score, credits, Send for Pro touch)
+   stays pinned to the bottom of the modal so the action is always in view */
+.pmb-pkg2__foot { position: sticky; bottom: 0; z-index: 2; background: var(--pm-surface); }
+
+/* Product page gallery (2026-11-30): the product photo files are now square (baked-in frame trimmed, padded with
+   their own backdrop, nothing cropped), so they fill the box edge to edge. Square corners.
+   Infographics keep "contain" so their text is never cropped. */
+.pmb-stage .pmb-tile.is-contain:not(.is-info) > img,
+.pmb-slot .pmb-tile.is-contain:not(.is-info) > img { object-fit: cover; }
+/* Main image square; thumbnails keep their rounded corners (user's call, 2026-11-30) */
+.pmb-root .pmb-stage__img, .pmb-root .pmb-stage { border-radius: 0; }
+
+/* ── Product page, open layout (2026-11-30) ──
+   Images and content sit straight on one white page: no card borders, no shadows, no section heading.
+   The columns are split by space (48px), not lines; A+ is set apart by space too. Choice tiles keep their
+   borders because they're buttons. */
+.pmb-ed__main { background: var(--pm-surface); }
+.pmb-root .pmb-ed__main .pmb-block--open { padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; gap: var(--pm-space-4); }
+.pmb-root .pmb-ed__main .pmb-editor__grid { column-gap: var(--pm-space-8); row-gap: var(--pm-space-10); }
+.pmb-root .pmb-ed__main .pmb-aplusbox { border-top: 0; padding-top: 0; margin-top: var(--pm-space-4); }
+
+/* "Amazon preview" switch: small and left-aligned above the content (12px regular label, a 28×16 switch) */
+.pmb-prevswitch { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-height: 24px; }
+.pmb-prevswitch__label { font-size: var(--pm-text-xs); color: var(--pm-text-secondary); cursor: pointer; user-select: none; }
+.pmb-prevswitch:hover .pmb-prevswitch__label { color: var(--pm-text); }
+.pmb-prevswitch .pm-switch { width: 28px; height: 16px; }
+.pmb-prevswitch .pm-switch__thumb { top: 2px; left: 2px; width: 12px; height: 12px; }
+.pmb-prevswitch .pm-switch.is-on .pm-switch__thumb { transform: translateX(12px); }
+.pmb-prevswitch .pm-switch:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+
+/* A+ preview opens the large viewer: zoom cursor on each image, "View larger" bottom-right on hover/focus */
+.pmb-aplusmod__open { cursor: zoom-in; }
+.pmb-aplusprev > .pmb-stage__zoom { right: 12px; bottom: 12px; }
+
+/* Premium A+ tile: the Pro touch diamond in pink before the name */
+.pmb-aplusbox__name { display: inline-flex; align-items: center; gap: 6px; }
+.pmb-aplusbox__gem { flex: none; width: 14px; height: 14px; color: #c8196a; }
+
+/* Main image opens the large viewer: zoom cursor on the image, "View larger" bottom-right on hover/focus */
+.pmb-stage__open { cursor: zoom-in; }
+.pmb-stage__zoom {
+  position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--pm-surface); box-shadow: var(--pm-shadow-md);
+  font: inherit; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-semibold); color: var(--pm-text); cursor: pointer;
+}
+.pmb-stage__zoom svg { width: 14px; height: 14px; }
+.pmb-stage__zoom:hover { background: var(--pm-surface-hover); }
+.pmb-stage__zoom:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+
+/* Large image viewer: wide popup (up to 1200px), no title row, the image as big as the window allows */
+.pmb-root .pm-modal.pmb-lb, .pm-modal.pmb-lb { position: relative; max-width: min(1200px, 100%); }
+.pmb-lb .pm-modal__body { padding: var(--pm-space-6); }
+.pmb-lb__close { position: absolute; top: 12px; right: 12px; z-index: 3; width: 40px; height: 40px; border-radius: 999px; background: var(--pm-surface); box-shadow: var(--pm-shadow-md); }
+.pmb-lb__close svg { width: 18px; height: 18px; }
+.pmb-lb__wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pm-space-4); }
+.pmb-lb__stage { position: relative; display: grid; place-items: center; }
+.pmb-lb__frame {
+  display: block; width: min(100%, calc(100dvh - 180px)); min-width: 200px; aspect-ratio: 1; padding: 0; border: 0;
+  overflow: hidden; background: #fff; cursor: zoom-in;
+}
+.pmb-lb__frame.is-zoomed { cursor: zoom-out; }
+.pmb-lb__frame:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+.pmb-lb__zoomer { display: block; width: 100%; height: 100%; transition: transform 200ms var(--pm-ease); }
+.pmb-lb__frame.is-zoomed .pmb-lb__zoomer { transform: scale(2.2); }
+.pmb-root .pmb-lb__img, .pmb-lb__img { width: 100%; height: 100%; border: 0; border-radius: 0; }
+.pmb-lb__img > img { object-fit: contain; }
+.pmb-lb__nav { position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 999px; background: var(--pm-surface); box-shadow: var(--pm-shadow-md); }
+.pmb-lb__nav.is-prev { left: 0; }
+.pmb-lb__nav.is-next { right: 0; }
+.pmb-lb__bar { display: flex; align-items: center; gap: var(--pm-space-4); }
+.pmb-lb__strip { flex: 1; display: flex; gap: var(--pm-space-2); overflow-x: auto; padding: 2px; min-width: 0; }
+.pmb-lb__thumb { flex: none; width: 56px; padding: 0; border: 2px solid transparent; border-radius: var(--pm-radius-md); background: none; cursor: pointer; }
+.pmb-lb__thumb .pmb-tile { border-radius: 6px; }
+.pmb-lb__thumb.is-current { border-color: var(--pm-text); }
+.pmb-lb__thumb:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+.pmb-lb__count { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pmb-lb__zoombtn { flex: none; font-size: var(--pm-text-sm); }
+@media (prefers-reduced-motion: reduce) { .pmb-lb__zoomer { transition: none; } }
+@media (max-width: 767px) {
+  .pmb-lb .pm-modal__body { padding: var(--pm-space-4); }
+  .pmb-lb__frame { width: 100%; min-width: 0; }
+  .pmb-lb__nav { width: 36px; height: 36px; }
+}
+
+/* Review before you publish: Before / After tiles open the large viewer */
+.pmb-gallery__open { display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: var(--pm-radius-md); cursor: zoom-in; }
+.pmb-gallery__open:hover .pmb-tile { border-color: var(--pm-border-strong); }
+.pmb-gallery__open:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+.pmb-aplusmod__open:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+
+/* Viewer title (review page: "Before", "After · 2 new", "A+ content"): top-left, level with the close button */
+.pmb-lb__title { position: absolute; top: 16px; left: var(--pm-space-6); z-index: 3; margin: 0; line-height: 32px; }
+.pmb-lb:has(.pmb-lb__title) .pm-modal__body { padding-top: 64px; }
+.pmb-lb:has(.pmb-lb__title) .pmb-lb__frame { width: min(100%, calc(100dvh - 220px)); }
+@media (max-width: 767px) {
+  .pmb-lb__title { top: 16px; left: var(--pm-space-4); }
+  .pmb-lb:has(.pmb-lb__title) .pm-modal__body { padding-top: 60px; }
+  .pmb-lb:has(.pmb-lb__title) .pmb-lb__frame { width: 100%; }
+}

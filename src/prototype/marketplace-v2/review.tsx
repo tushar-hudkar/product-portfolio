@@ -9,7 +9,8 @@ import { CAP, coversKeyword, descriptionsFor, fixes, galleryOf, keywordsFor, kit
 import { riskyOpen, titleWithIssues } from "./rejections";
 import { ClaimCheck } from "./rejection";
 import { useFlow } from "./store";
-import { APlusPreview, FixIcon, ImageTile, Lift, StatusBadge, Thumb } from "./parts";
+import { APlusPreview, aplusImages, FixIcon, ImageTile, Lift, StatusBadge, Thumb } from "./parts";
+import { galleryItems, ImageViewer, type ViewerItem } from "./viewer";
 
 type Tab = "review" | "approved" | "designer";
 
@@ -60,6 +61,8 @@ export function Review({ onPublish }: { onPublish: () => void }) {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target;
       if ((t instanceof Element && t.closest("input, textarea, select, [role=dialog]")) || e.metaKey || e.ctrlKey || e.altKey) return;
+      // Any open dialog (e.g. the large image viewer) owns the keys, wherever focus is
+      if (document.querySelector("[role=dialog][aria-modal=true]")) return;
       const k = e.key.toLowerCase();
       if (k === "a") approve();
       else if (k === "r") regenerate();
@@ -217,6 +220,7 @@ function Detail({
   onRegenerate: () => void;
 }) {
   const flow = useFlow();
+  const [viewer, setViewer] = useState<{ items: ViewerItem[]; at: number; title: string; accent?: boolean } | null>(null);
   const p = flow.product(id);
   const it = flow.state.items[id];
   const raw = titlesFor(p, it.index, 0, kitOf(flow.brandOf(id)).name);
@@ -228,6 +232,10 @@ function Detail({
   const before = galleryOf(was, was, it.index, it.lv, p.name);
   const after = galleryOf(now, was, it.index, it.variant, p.name, it.regen);
   const added = after.filter((g) => g.generated).length;
+  // The viewer's title says which set it is (same words as the column headings), so the image names stay short
+  const afterTitle = `After${added ? ` · ${added} new` : ""}`;
+  const beforeItems = galleryItems(before);
+  const afterItems = galleryItems(after);
   const kws = keywordsFor(p);
   const changed = parts.filter((x) => partScore(was, x.id) !== partScore(now, x.id) || now.loss[x.id]);
   const short = [...new Set(it.fixed)].filter((f) => now.loss[f]);
@@ -276,17 +284,22 @@ function Detail({
       <div className={cx("pmb-compare", busy && "is-busy")}>
         <div className="pmb-compare__col">
           <p className="pm-overline">Before</p>
+          {/* Every image opens the large viewer, so quality can be judged before publishing */}
           <div className="pmb-gallery">
-            {before.map((img) => (
-              <ImageTile key={img.key} img={img} />
+            {beforeItems.map((x, i) => (
+              <button key={x.img.key} type="button" className="pmb-gallery__open" aria-label={`View Before · ${x.label} larger`} onClick={() => setViewer({ items: beforeItems, at: i, title: "Before" })}>
+                <ImageTile img={x.img} />
+              </button>
             ))}
           </div>
         </div>
         <div className="pmb-compare__col">
-          <p className="pm-overline pmb-ai-text">After{added ? ` · ${added} new` : ""}</p>
+          <p className="pm-overline pmb-ai-text">{afterTitle}</p>
           <div className="pmb-gallery">
-            {after.map((img) => (
-              <ImageTile key={`${img.key}-${it.variant}`} img={img} />
+            {afterItems.map((x, i) => (
+              <button key={`${x.img.key}-${it.variant}`} type="button" className="pmb-gallery__open" aria-label={`View After · ${x.label} larger`} onClick={() => setViewer({ items: afterItems, at: i, title: afterTitle, accent: true })}>
+                <ImageTile img={x.img} />
+              </button>
             ))}
           </div>
         </div>
@@ -352,9 +365,16 @@ function Detail({
       {it.fixed.includes("aplus") && (
         <div className="pmb-aplus">
           <p className="pm-overline">A+ content</p>
-          <APlusPreview name={p.name} brand={kitOf(flow.brandOf(it.id)).name} variant={it.index + it.variant} />
+          <APlusPreview
+            name={p.name}
+            brand={kitOf(flow.brandOf(it.id)).name}
+            variant={it.index + it.variant}
+            onOpen={(i) => setViewer({ items: aplusImages(p.name).map((x) => ({ img: x.img, label: x.t })), at: i, title: "A+ content" })}
+          />
         </div>
       )}
+
+      {viewer && <ImageViewer items={viewer.items} start={viewer.at} title={viewer.title} accent={viewer.accent} onClose={() => setViewer(null)} />}
 
       {tab !== "designer" && (
         <footer className="pmb-detail__actions">
