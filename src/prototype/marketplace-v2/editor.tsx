@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ChevronRight, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
 import { Button, cx, scoreBand } from "../marketplace/components/ui";
 import { Segmented, Spinner, Tooltip } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
@@ -52,22 +52,6 @@ export function Editor() {
   return id ? <EditorPage key={id} id={id} /> : null;
 }
 
-/**
- * The listing that most needs the seller after this one, in catalogue order:
- * waiting for review, rejected, or on Amazon scoring 70 or below with fixes left.
- */
-function useNextUp(id: string) {
-  const flow = useFlow();
-  const ids = flow.products.map((p) => p.id);
-  const at = ids.indexOf(id);
-  const order = [...ids.slice(at + 1), ...ids.slice(0, Math.max(0, at))];
-  const needs = (x: string) => {
-    const st = flow.state.items[x].status;
-    return st === "review" || st === "error" || (["new", "live"].includes(st) && flow.openIssues(x).length > 0 && flow.pendingScore(x) <= 70);
-  };
-  return order.find(needs) ?? null;
-}
-
 function EditorPage({ id }: { id: string }) {
   const flow = useFlow();
   const notify = useToast();
@@ -87,7 +71,6 @@ function EditorPage({ id }: { id: string }) {
   const [flash, setFlash] = useState(0);
   /** The listing that was rejected when the seller opened it here, so the "accepted" note shows only right after fixing. */
   const [openedRejected, setOpenedRejected] = useState<string | null>(() => (flow.state.items[id]?.status === "error" ? id : null));
-  const next = useNextUp(id);
 
   if (!p || !it) return null;
   const was = flow.liveAssets(id);
@@ -150,16 +133,10 @@ function EditorPage({ id }: { id: string }) {
   withExperts.forEach((f) => (withTeam = applyAsset(withTeam, f, it.tier)));
   const proAfter = scoreOf(withTeam);
 
-  // Approve lives at the bottom of the score panel, next to the score it accepts.
-  const approveNext = () => {
+  // Approve keeps the seller on this listing (no jump to the next one); it goes live with the next publish
+  const approve = () => {
     flow.approve([id]);
-    if (next) {
-      notify({ message: `${p.name} approved. It goes live with your next publish.` });
-      flow.openEditor(next);
-    } else {
-      notify({ message: `${p.name} approved. Nothing else needs you right now: publish from Amazon Listing.` });
-      flow.closeEditor();
-    }
+    notify({ message: `${p.name} approved. It goes live with your next publish.` });
   };
 
   // Pro touch from the header: always in view, with what it adds on hover or focus. Desktop only, like ordering.
@@ -375,9 +352,11 @@ function EditorPage({ id }: { id: string }) {
               <CopyField id={id} field="description" label="Product description" text={description} origin={copyOrigin("description")} keywords={kws} locked={frozen || rejected || !!busy || mobile}>
                 <p className={cx("pmb-field__value", busy === "title" && "is-busy")}>{description}</p>
                 {!copyDone && !frozen && !rejected && !mobile && (
-                  <Button size="sm" variant="ai" icon={busy === "title" ? <Spinner size={14} /> : undefined} disabled={!!busy} onClick={() => run("title")}>
+                  // A text link, not a filled button: the panel's "Fix all" stays the one strong ListAI action
+                  <button type="button" className="pmb-link pmb-ai-link" disabled={!!busy} onClick={() => run("title")}>
+                    {busy === "title" && <Spinner size={14} />}
                     {busy === "title" ? `Writing in ${kit.name}'s voice…` : `Rewrite title & description · +${gainOf(a, "title")}`}
-                  </Button>
+                  </button>
                 )}
               </CopyField>
 
@@ -416,8 +395,10 @@ function EditorPage({ id }: { id: string }) {
       {/* Score rail: docked on the right like the app's left navigation, always in view while editing */}
       <aside className="pmb-ed__rail" aria-label="Listing score">
         <div className="pmb-ed__railin">
-          {/* Status first, above the score, as in the quick view: "Needs review" sits in the same panel as Approve */}
+          {/* ASIN and status first, above the score, as in the quick view: "Needs review" sits in the same panel as Approve */}
           <div className="pmb-rail__status">
+            {/* ASIN (SKU for a draft) first, then status: moved here from the header */}
+            <span className="pm-caption pmb-rail__asin">{flow.idLabel(id)}</span>
             {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} />}
             {pro && it.status !== "designer" && <StatusBadge status="designer" />}
           </div>
@@ -498,8 +479,8 @@ function EditorPage({ id }: { id: string }) {
           {/* After ListAI's results arrive: accept them here, pinned to the bottom of the panel */}
           {it.status === "review" && (
             <div className="pmb-rail__foot">
-              <Button variant="primary" icon={<Check />} onClick={approveNext}>
-                {next ? "Approve & next" : "Approve"}
+              <Button variant="primary" icon={<Check />} onClick={approve}>
+                Approve
               </Button>
             </div>
           )}
@@ -520,14 +501,14 @@ function EditorPage({ id }: { id: string }) {
 }
 
 /**
- * Page header: where you are, which listing, switch listings without going back, and Pro touch.
+ * Page header, one line: Amazon Listing › listing name (opens the other listings), brand and Pro touch.
+ * The ASIN and status sit at the top of the score panel.
  * Approving sits at the bottom of the score panel; publishing stays a single batch on Amazon Listing.
  */
 function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
   const flow = useFlow();
   const p = flow.product(id);
   const ids = flow.products.map((x) => x.id);
-  const at = ids.indexOf(id);
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const headRef = useRef<HTMLElement>(null);
@@ -557,14 +538,12 @@ function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
         <ArrowLeft aria-hidden="true" />
       </button>
 
-      <div className="pmb-ed__id">
-        <nav className="pmb-crumbs pm-caption" aria-label="Breadcrumb">
-          <button className="pmb-crumbs__link" onClick={flow.closeEditor}>
-            {back}
-          </button>
-          <ChevronRight aria-hidden="true" />
-          <span>{flow.idLabel(id)}</span>
-        </nav>
+      {/* One line: Amazon Listing › Product name ▾ (the name opens the other listings) */}
+      <nav className="pmb-ed__id pmb-crumbs" aria-label="Breadcrumb">
+        <button className="pmb-crumbs__link" onClick={flow.closeEditor}>
+          {back}
+        </button>
+        <ChevronRight aria-hidden="true" />
         <div className="pm-anchor pmb-ed__switch">
           <button className="pmb-ed__title" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             <h1 className="pm-title-md pmb-ellipsis">{p.name}</h1>
@@ -592,26 +571,15 @@ function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
             </ul>
           </Popover>
         </div>
-      </div>
+      </nav>
 
-      <div className="pmb-ed__pager">
-        <button className="pm-icon-btn" aria-label="Previous listing" disabled={at <= 0} onClick={() => go(ids[at - 1])}>
-          <ChevronLeft aria-hidden="true" />
-        </button>
-        <span className="pm-caption">
-          {at + 1} of {ids.length}
-        </span>
-        <button className="pm-icon-btn" aria-label="Next listing" disabled={at >= ids.length - 1} onClick={() => go(ids[at + 1])}>
-          <ChevronRight aria-hidden="true" />
-        </button>
+      {/* Brand and Pro touch move as one group (to a second row on narrow screens); Approve sits at the bottom of the score panel */}
+      <div className="pmb-ed__end">
+        <div className="pmb-ed__meta">
+          <BrandField ids={[id]} variant="chip" />
+        </div>
+        <div className="pmb-ed__cta">{cta}</div>
       </div>
-
-      <div className="pmb-ed__meta">
-        <BrandField ids={[id]} variant="chip" />
-      </div>
-
-      {/* The header's action is Pro touch; Approve sits at the bottom of the score panel */}
-      <div className="pmb-ed__cta">{cta}</div>
     </header>
   );
 }

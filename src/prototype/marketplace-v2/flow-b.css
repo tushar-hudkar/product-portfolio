@@ -1455,7 +1455,7 @@
 /* ── Product page (2026-11-25): sticky header, page area, docked score rail ── */
 .pmb-ed { display: grid; grid-template-columns: minmax(0, 1fr) 376px; grid-template-areas: "head head" "main rail"; min-height: 100%; }
 .pmb-ed__head {
-  grid-area: head; position: sticky; top: 0; z-index: 6; box-sizing: border-box; min-height: 72px;
+  grid-area: head; position: sticky; top: 0; z-index: 6; box-sizing: border-box; min-height: 60px;
   display: flex; align-items: center; gap: var(--pm-space-4); padding: var(--pm-space-3) var(--pm-space-8);
   background: var(--pm-surface); border-bottom: 1px solid var(--pm-border);
 }
@@ -1478,10 +1478,8 @@
 .pmb-ed__optname { display: grid; min-width: 0; font-size: var(--pm-text-md); color: var(--pm-text); }
 .pmb-ed__optname .pm-caption { font-size: var(--pm-text-xs); line-height: 1rem; }
 .pmb-ed__optscore { font-size: var(--pm-text-md); font-weight: var(--pm-weight-semibold); font-variant-numeric: tabular-nums; }
-.pmb-ed__pager { flex: none; display: flex; align-items: center; gap: 2px; }
-.pmb-ed__pager .pm-caption { min-width: 56px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.pmb-ed__pager .pm-icon-btn:disabled { opacity: 0.4; cursor: default; }
-.pmb-ed__meta { flex: none; display: flex; align-items: center; gap: var(--pm-space-3); padding-left: var(--pm-space-4); border-left: 1px solid var(--pm-border); }
+.pmb-ed__meta { flex: none; display: flex; align-items: center; gap: var(--pm-space-3); }
+.pmb-ed__end { flex: none; display: flex; align-items: center; gap: var(--pm-space-4); min-width: 0; }
 .pmb-ed__cta { flex: none; }
 .pmb-ed__cta:empty { display: none; }
 .pmb-ed__nextname { display: inline-block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
@@ -1520,10 +1518,7 @@
 
 @media (max-width: 1023px) {
   .pmb-ed { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "rail" "main"; }
-  .pmb-ed__head { flex-wrap: wrap; padding: var(--pm-space-3) var(--pm-space-6); row-gap: var(--pm-space-2); }
-  .pmb-ed__id { flex-basis: calc(100% - 52px); }
-  .pmb-ed__pager { margin-left: 44px; }
-  .pmb-ed__meta { margin-left: auto; }
+  .pmb-ed__head { padding: var(--pm-space-3) var(--pm-space-6); }
   .pmb-ed__rail { border-left: 0; border-bottom: 1px solid var(--pm-border); }
   .pmb-ed__railin { position: static; max-height: none; padding: var(--pm-space-5) var(--pm-space-6); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--pm-space-8); }
   .pmb-rail__score, .pmb-rail__fixall { grid-column: 1; }
@@ -1532,8 +1527,9 @@
   .pmb-ed__main { padding: var(--pm-space-6) var(--pm-space-6) 96px; }
 }
 @media (max-width: 767px) {
-  .pmb-ed__head { position: static; padding: var(--pm-space-3) var(--pm-space-4); gap: var(--pm-space-2) var(--pm-space-3); }
-  .pmb-ed__pager { margin-left: 0; }
+  .pmb-ed__head { position: static; flex-wrap: wrap; padding: var(--pm-space-3) var(--pm-space-4); gap: var(--pm-space-2) var(--pm-space-3); }
+  .pmb-ed__id { flex-basis: calc(100% - 52px); }
+  .pmb-ed__end { margin-left: 48px; }
   .pmb-ed__meta { padding-left: 0; border-left: 0; margin-left: 0; flex-wrap: wrap; }
   .pmb-ed__cta { flex-basis: 100%; }
   .pmb-ed__cta .pm-btn { width: 100%; }
@@ -2338,3 +2334,39 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
   .pmb-rail__status { grid-column: 1; }
   .pmb-rail__parts { grid-row: 1 / span 4; }
 }
+
+/* ListAI text link in the product page fields (e.g. "Rewrite title & description · +5"):
+   purple like the panel's per-part "Fix with ListAI" links, a step larger to sit under 14px field text */
+.pmb-root .pmb-link.pmb-ai-link { justify-self: start; align-self: flex-start; font-size: var(--pm-text-sm); color: var(--pm-ai-strong); }
+.pmb-root .pmb-link.pmb-ai-link:hover:not(:disabled) { color: var(--pm-ai); }
+.pmb-root .pmb-link.pmb-ai-link:disabled { cursor: default; text-decoration: none; }
+
+/* Product page header, one line (2026-11-29): Amazon Listing › Product name ▾. The ASIN moved to the score panel,
+   the "4 of 24" pager is gone; the name keeps the switcher. The parent crumb matches the name's size, regular grey. */
+.pmb-ed__id.pmb-crumbs { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.pmb-ed__id > .pmb-crumbs__link { flex: none; white-space: nowrap; font-size: var(--pm-text-lg); line-height: var(--pm-leading-tight); color: var(--pm-text-secondary); }
+.pmb-ed__id > svg { flex: none; width: 16px; height: 16px; color: var(--pm-text-secondary); }
+.pmb-ed__id .pmb-ed__switch { flex: 0 1 auto; min-width: 0; }
+.pmb-ed__id .pmb-ed__title { margin-left: 0; padding: 4px 6px; }
+.pmb-rail__status { column-gap: var(--pm-space-3); }
+/* Tablet: when brand + Pro touch would squeeze the name below ~360px, they drop to a second row on the right */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pmb-ed__head { flex-wrap: wrap; row-gap: var(--pm-space-2); }
+  .pmb-ed__id.pmb-crumbs { min-width: min(100%, 360px); }
+  .pmb-ed__end { margin-left: auto; }
+}
+@media (max-width: 767px) {
+  .pmb-ed__id.pmb-crumbs { flex-basis: calc(100% - 52px); }
+  .pmb-ed__id > .pmb-crumbs__link { font-size: var(--pm-text-sm); }
+  .pmb-ed__id .pmb-ed__title h1 { font-size: var(--pm-text-md); }
+}
+
+/* Product page Category (2026-11-29): the category sits in the same grey box as the title and description
+   fields, with "Change" on the right; the picker opens under it, aligned to the right edge */
+.pmb-root .pmb-catfield:not(.is-framed):not(.is-row) .pmb-catfield__row {
+  justify-content: space-between; min-height: 48px; box-sizing: border-box;
+  padding: var(--pm-space-2) var(--pm-space-1) var(--pm-space-2) var(--pm-space-3);
+  border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle);
+}
+.pmb-root .pmb-catfield:not(.is-framed):not(.is-row) .pmb-catfield__row > .pm-anchor > .pmb-link { min-height: 32px; padding: 0 var(--pm-space-2); }
+.pmb-root .pmb-catfield:not(.is-framed):not(.is-row) .pmb-catpick { left: auto; right: 0; top: calc(100% + 4px); }
