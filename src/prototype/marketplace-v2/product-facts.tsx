@@ -13,22 +13,19 @@ import { ListAIIcon } from "./parts";
 import type { Issue, Resolutions } from "./rejections";
 import { SEARCH_TERM_BYTES, type DetailRow, type Variations } from "./facts";
 
-/** SKU and barcode: how the product is identified (package size and fees are in Insights). */
+/** SKU and barcode: view-only, so one small line at the top of the content (package size and fees are in Insights). */
 export function Identifiers({ sku, ean }: { sku: string; ean: string }) {
   return (
-    <div className="pmb-sfact">
-      <p className="pm-title-sm">Identifiers</p>
-      <dl className="pmb-kv">
-        <div>
-          <dt>SKU</dt>
-          <dd>{sku}</dd>
-        </div>
-        <div>
-          <dt>EAN</dt>
-          <dd>{ean}</dd>
-        </div>
-      </dl>
-    </div>
+    <dl className="pmb-ids" aria-label="Identifiers">
+      <div>
+        <dt>SKU</dt>
+        <dd>{sku}</dd>
+      </div>
+      <div>
+        <dt>EAN</dt>
+        <dd>{ean}</dd>
+      </div>
+    </dl>
   );
 }
 

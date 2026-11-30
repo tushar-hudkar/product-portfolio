@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, BarChart3, Check, ChevronDown, ChevronRight, Maximize2, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
+import { ArrowLeft, BarChart3, Check, CircleCheck, ChevronDown, ChevronRight, Maximize2, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
 import { Button, cx, scoreBand } from "../marketplace/components/ui";
 import { Spinner, Switch, Tooltip } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
@@ -159,10 +159,11 @@ function EditorPage({ id }: { id: string }) {
     it.source === "upload" ? `Created from your photos · ${p.date}` : it.source === "csv" ? `Added by bulk upload · ${p.date}` : it.draft ? `Draft from Seller Central · ${p.date}` : `Synced from Amazon.in · ${p.date}`;
   const unpublished = pending !== live || it.status === "review" || it.status === "approved";
 
-  // Approve keeps the seller on this listing (no jump to the next one); it goes live with the next publish
+  // Approve keeps the seller on this listing (no jump to the next one). Where Approve was, the panel then explains
+  // that approved listings are published together from Amazon Listing; the toast only confirms.
   const approve = () => {
     flow.approve([id]);
-    notify({ message: `${p.name} approved. It goes live with your next publish.` });
+    notify({ message: `${p.name} approved.` });
   };
 
   // Pro touch from the header: always in view, with what it adds on hover or focus. Desktop only, like ordering.
@@ -354,14 +355,14 @@ function EditorPage({ id }: { id: string }) {
             )}
           </div>
 
-          {/* How the product is identified; price, stock and package size are in Insights */}
-          <Identifiers sku={ids.sku} ean={ids.ean} />
         </section>
 
         {/* Content + preview */}
         <section className="pmb-block pmb-block--open">
           {/* The content leads; the Amazon preview is a quiet switch at the top right, not tabs */}
           <PreviewSwitch on={tab === "preview"} onChange={(on) => setTab(on ? "preview" : "content")} />
+          {/* How the product is identified: view-only, so one small line under the switch, in both views */}
+          <Identifiers sku={ids.sku} ean={ids.ean} />
 
           {tab === "content" ? (
             <div className="pmb-content">
@@ -509,6 +510,21 @@ function EditorPage({ id }: { id: string }) {
               <Button variant="primary" icon={<Check />} onClick={approve}>
                 Approve
               </Button>
+            </div>
+          )}
+          {/* Approved: publishing is one batch on purpose (one check before Amazon, one round of updates), done from
+              Amazon Listing. No publish button here: the panel only tells the seller where and why */}
+          {it.status === "approved" && (
+            <div className="pmb-rail__foot pmb-approved" role="status">
+              <p className="pmb-approved__title">
+                <CircleCheck aria-hidden="true" /> Approved · publish from Amazon Listing
+              </p>
+              <p className="pm-caption pmb-approved__text">
+                <span className="pmb-approved__long">
+                  All approved listings are published together from Amazon Listing: you check every change in one place, and Amazon updates them all at one time.
+                </span>
+                <span className="pmb-approved__short">All approved listings go to Amazon together, in one publish.</span>
+              </p>
             </div>
           )}
         </div>

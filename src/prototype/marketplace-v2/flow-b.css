@@ -2480,9 +2480,6 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
    Price & stock and identifiers under the images; variations under Category; product details and hidden search
    terms after the bullets; how it's selling and sync at the end of the score panel. Same type and spacing as the
    fields around them: 8px heading → content, 4px between lines of a row, 24px between groups. Read-only. */
-.pmb-sfact { display: grid; gap: var(--pm-space-2); margin-top: var(--pm-space-2); }
-.pmb-sfact > .pm-caption { margin: 0; }
-.pmb-sfact__line { margin: 0; font-size: var(--pm-text-sm); color: var(--pm-text); }
 .pmb-offer__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--pm-space-2); margin: 0; }
 .pmb-offer__now { font-size: var(--pm-text-xl); font-weight: var(--pm-weight-semibold); color: var(--pm-text); font-variant-numeric: tabular-nums; }
 .pmb-offer__mrp { font-size: var(--pm-text-sm); color: var(--pm-text-secondary); }
@@ -2707,3 +2704,37 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-root .pmb-instrip__vs { display: inline; }
 .pmb-root .pmb-instrip__vs .pmb-ins__delta { vertical-align: -1px; margin-right: 2px; }
 .pmb-root .pm-nowrap { white-space: nowrap; }
+
+/* ── Identifiers: one small view-only line under the Amazon preview switch (was a block under A+) ── */
+.pmb-ids { display: flex; flex-wrap: wrap; gap: 4px var(--pm-space-5); margin: 0; font-size: var(--pm-text-xs); }
+.pmb-ids > div { display: flex; gap: 6px; }
+.pmb-ids dt { color: var(--pm-text-secondary); }
+.pmb-ids dd { margin: 0; color: var(--pm-text); font-variant-numeric: tabular-nums; }
+
+/* Insights chip in the product header: the same information blue as the strip on Amazon Listing */
+.pmb-root .pmb-brandchip.pmb-insbtn { background: #e9f0fd; border-color: #d3e0fa; }
+.pmb-root .pmb-brandchip.pmb-insbtn:hover { background: #d3e0fa; }
+.pmb-root .pmb-brandchip.pmb-insbtn svg { color: var(--pm-info-fg); }
+
+/* After Approve: the same footer slot explains that publishing is one batch, from Amazon Listing (2026-12-01) */
+.pmb-approved { display: grid; gap: var(--pm-space-2); }
+.pmb-approved__title { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-medium); color: var(--pm-success-fg); }
+.pmb-approved__title svg { width: 16px; height: 16px; flex: none; }
+.pmb-root .pmb-approved__text { margin: 0; }
+.pmb-approved__short { display: none; }
+@media (max-width: 767px) {
+  /* Phone: the fixed bar stays short, so the one-line version */
+  .pmb-approved__long { display: none; }
+  .pmb-approved__short { display: inline; }
+}
+/* Tablet and phone: the approved bar is taller than Approve, so the page keeps room under its last line */
+@media (max-width: 1023px) {
+  .pmb-root .pmb-ed:has(.pmb-approved) .pmb-ed__main { padding-bottom: 120px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pmb-root .pmb-ed:has(.pmb-approved) .pmb-ed__main { padding-bottom: 128px; }
+}
+/* The header Pro touch tip sits at the window's right edge: align it to the button's right side, as other edge tips do,
+   so the hidden bubble never pushes the page wider than the window (it caused a sideways scrollbar) */
+.pmb-ed__cta .pm-tip--bottom .pm-tip__bubble { left: auto; right: 0; transform: translate(0, 4px); }
+.pmb-ed__cta .pm-tip:hover .pm-tip__bubble, .pmb-ed__cta .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
