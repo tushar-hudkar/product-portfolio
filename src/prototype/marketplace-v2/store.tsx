@@ -164,8 +164,12 @@ export function assetsOf(s: State, id: string, pending: boolean): Assets {
   if (!it || !a) return a;
   const q = (f: FixId): Quality => (it.expert.includes(f) ? "designer" : "ai");
   const r = (f: FixId) => it.regen?.[f] ?? 0;
-  for (const f of ordered(it.live)) a = applyFix(a, f, it.tier, genLoss(it.index, it.lv + r(f), f, q(f)));
-  if (pending) for (const f of ordered(it.fixed)) a = applyFix(a, f, it.tier, genLoss(it.index, it.variant + r(f), f, q(f)));
+  // Each run of the same fix is a new attempt: the 2nd lifestyle run is a fresh generation, not a replay of the 1st.
+  // Without this, a run that landed below the benchmark replayed the same flaw forever ("Improve quality" did nothing).
+  const tries: Partial<Record<FixId, number>> = {};
+  const attempt = (f: FixId) => (tries[f] = (tries[f] ?? -1) + 1);
+  for (const f of ordered(it.live)) a = applyFix(a, f, it.tier, genLoss(it.index, it.lv + r(f) + attempt(f), f, q(f)));
+  if (pending) for (const f of ordered(it.fixed)) a = applyFix(a, f, it.tier, genLoss(it.index, it.variant + r(f) + attempt(f), f, q(f)));
   const d = pending ? it.drop : it.liveDrop;
   return d ? dropAssets(a, d, s.start[id]) : a;
 }

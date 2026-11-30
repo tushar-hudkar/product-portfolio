@@ -6,7 +6,7 @@ import { Button, cx } from "../marketplace/components/ui";
 import { Checkbox, Switch, Tooltip } from "../marketplace/components/controls";
 import { Drawer } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
-import { fixOrder, fixes, gainOf, parts, unitsOf, type FixId, type Tier } from "./data";
+import { actionFor, fixOrder, fixes, gainOf, parts, unitsOf, type FixId, type Tier } from "./data";
 import { fixConfig, useFlow, type FixConfig } from "./store";
 import { FixIcon, Lift, ListAI, Thumb } from "./parts";
 
@@ -154,15 +154,16 @@ export function FixDrawer({
               const lo = Math.min(...pts);
               const hi = Math.max(...pts);
               const items = ids_.reduce((a, id) => a + (f === "aplus" ? 1 : unitsOf(flow.pendingAssets(id), f)), 0);
+              const label = actionFor(f, ids_.map((id) => flow.pendingAssets(id)));
 
               return (
                 <li key={f} className={cx("pmb-fix", !pf.on && "is-off")}>
-                  <Checkbox label={fixes[f].action} hideLabel checked={pf.on} onChange={(v) => setFix(f, { on: v })} />
+                  <Checkbox label={label} hideLabel checked={pf.on} onChange={(v) => setFix(f, { on: v })} />
                   <span className="pmb-fix__icon">
                     <FixIcon id={f} />
                   </span>
                   <span className="pmb-fix__text">
-                    <span className="pm-title-sm">{fixes[f].action}</span>
+                    <span className="pm-title-sm">{label}</span>
                     <span className="pm-caption">
                       {n} listing{n > 1 ? "s" : ""}
                       {f !== "aplus" && f !== "title" && f !== "video" && items !== n ? ` · ${items} ${fixes[f].short}` : ""} ·{" "}

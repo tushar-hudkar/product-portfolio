@@ -2806,3 +2806,54 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
    well above 3:1 change). */
 .pmb-root .pmb-search:focus-within { border-color: var(--pm-neutral-950, #111); box-shadow: none; }
 .pmb-root .pmb-search input:focus, .pmb-root .pmb-search input:focus-visible { outline: none; box-shadow: none; }
+
+/* ── Recommendations in three groups, by who does the work (2026-12-01) ──
+   ListAI · free (purple), Your photos (neutral), Pro touch (pink): the same three groups as the product page's score
+   panel. The section title is neutral, so purple stays ListAI's and pink Pro touch's. */
+.pmb-recs__group { display: grid; gap: var(--pm-space-3); }
+.pmb-recs__group + .pmb-recs__group, .pmb-recs__group + .pmb-recs__pro { margin-top: var(--pm-space-2); padding-top: var(--pm-space-6); border-top: 1px solid var(--pm-border); }
+.pmb-recs__group > .pm-overline { margin: 0; color: var(--pm-text-secondary); }
+.pmb-recs__group > .pm-overline svg, .pmb-recs__head .pm-overline svg { width: 14px; height: 14px; }
+.pmb-recs__head .pm-overline { margin: 0; }
+.pmb-root .pmb-recs__group .pmb-recs__photos { margin-top: 0; }
+.pmb-recs__group + .pmb-recs__pro { margin-top: var(--pm-space-2); }
+.pmb-recs > .pm-title-sm + .pmb-recs__group { margin-top: var(--pm-space-4); padding-top: 0; border-top: 0; }
+/* Open: the first group (ListAI) starts 24px under the section title, the gap between groups */
+.pmb-root .pmb-recs.is-open .pmb-recs__body { margin-top: var(--pm-space-2); }
+
+/* Recommendations: the two groups outside ListAI sit on their own tint instead of dividing lines (2026-12-01).
+   Your photos: neutral grey (the seller's own work, no brand colour). Pro touch: its soft pink. ListAI stays on the
+   card's white, first and largest, as the free default. Rows inside stay white cards, so they read as items. */
+.pmb-recs__group--photos, .pmb-recs__pro { padding: var(--pm-space-5); border-radius: var(--pm-radius-lg); }
+.pmb-recs__group--photos { background: var(--pm-surface-subtle, #f7f7f7); }
+.pmb-root .pmb-recs__pro { background: var(--pmb-pro-soft); }
+.pmb-root .pmb-recs__group + .pmb-recs__group--photos,
+.pmb-root .pmb-recs__group + .pmb-recs__pro,
+.pmb-root .pmb-recs__body > .pmb-recs__pro,
+.pmb-root .pmb-recs > .pmb-recs__pro { border-top: 0; margin-top: var(--pm-space-2); padding-top: var(--pm-space-5); }
+.pmb-root .pmb-recs__group--photos .pmb-recs__photos, .pmb-root .pmb-recs__pro .pmb-rec { background: var(--pm-surface); }
+.pmb-root .pmb-recs > .pm-title-sm + .pmb-recs__group--photos { margin-top: var(--pm-space-4); padding-top: var(--pm-space-5); }
+@media (max-width: 767px) {
+  .pmb-recs__group--photos, .pmb-recs__pro { padding: var(--pm-space-4); }
+}
+/* Angles are the seller's photos, not a ListAI fix: the icon tile is neutral, not purple */
+.pmb-root .pmb-recs__photos .pmb-rec__icon { background: var(--pm-surface-subtle, #f7f7f7); color: var(--pm-text); }
+/* ListAI group head: name, then what the free fixes are worth, on one line */
+.pmb-recs__aihead { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--pm-space-3); }
+.pmb-recs__reach { font-size: var(--pm-text-sm); color: var(--pm-text-secondary); }
+.pmb-recs__reach strong { color: var(--pm-text); font-weight: var(--pm-weight-semibold); }
+.pmb-recs__reach::before { content: "·"; margin-right: var(--pm-space-3); color: var(--pm-text-secondary); }
+.pmb-recs__head > div:first-child .pm-caption { margin: 0; }
+/* "N reach a higher band" + its info tip, aligned on the impact line; the tip's target stays 24px for touch */
+.pmb-rec__band { display: block; }
+.pmb-rec__band .pm-tip { display: inline-flex; vertical-align: middle; margin-left: 2px; }
+.pmb-rec__band .pmb-info { width: 24px; height: 24px; margin: -6px 0; display: inline-grid; place-items: center; }
+.pmb-rec__band .pmb-info svg { width: 14px; height: 14px; }
+.pmb-rec__band .pm-tip__bubble { width: 260px; white-space: normal; text-transform: none; }
+/* Tooltips are off on touch and narrow screens (app-wide), so the band tip's icon goes too: no button that does nothing */
+@media (hover: none), (max-width: 639px) {
+  .pmb-rec__band .pm-tip { display: none; }
+}
+/* ListAI group once it's done: a single line with a check, so the group keeps its place */
+.pmb-recs__done { margin: 0; display: flex; align-items: flex-start; gap: 6px; font-size: var(--pm-text-sm); color: var(--pm-text); }
+.pmb-recs__done svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }

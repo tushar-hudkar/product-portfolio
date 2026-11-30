@@ -119,6 +119,28 @@ export function adviceFor(a: Assets, f: FixId, tier: Tier = "basic") {
   return a.aplus === "none" ? { label: `Add A+ content (${tier === "premium" ? "Premium" : "Basic"})`, gain } : a.aplus === "basic" && !q ? { label: "Upgrade to Premium A+", gain } : { label: "Improve A+ modules", gain, why: q?.why };
 }
 
+/** A fix on a part that's below the benchmark redoes what's there (better quality) instead of adding a new item. */
+const improveLabel: Partial<Record<FixId, string>> = {
+  angle: "Reshoot angles to the benchmark",
+  lifestyle: "Improve lifestyle image quality",
+  video: "Improve video quality",
+  infographic: "Improve the infographic",
+  aplus: "Improve A+ modules",
+};
+const mixedLabel: Partial<Record<FixId, string>> = {
+  lifestyle: "Generate or improve lifestyle views",
+  infographic: "Create or improve infographics",
+  aplus: "Build or improve A+ content",
+};
+/** What a run of fix `f` really does for these listings: "Improve …" when every one only gets an existing asset
+ *  redone, the usual action when none does, and both words when it's a mix. */
+export function actionFor(f: FixId, assets: Assets[]) {
+  const redo = assets.filter((a) => a.loss[f]).length;
+  if (redo && redo === assets.length) return improveLabel[f] ?? fixes[f].action;
+  if (redo) return mixedLabel[f] ?? fixes[f].action;
+  return fixes[f].action;
+}
+
 /** Credits per item, by who makes it. */
 export const fixes: Record<FixId, { action: string; short: string; ai: number; designer: number; designerLabel: string; why: string }> = {
   angle: { action: "Add product angles", short: "angles", ai: 1, designer: 5, designerLabel: "Retoucher", why: "Shoppers want to see every side. Listings with fewer than 3 angles are skipped first." },

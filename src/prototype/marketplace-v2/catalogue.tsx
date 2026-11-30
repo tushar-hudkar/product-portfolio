@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, ChevronDown, ChevronRight, CircleCheck, Clock, Gem, Info, Lock, RefreshCw, Search, TrendingDown, TrendingUp, Upload, X } from "lucide-react";
+import { ArrowRight, Camera, ChevronDown, ChevronRight, CircleCheck, Clock, Gem, Info, Lock, RefreshCw, Search, TrendingDown, TrendingUp, Upload, X } from "lucide-react";
 import { Button, cx, scoreBand } from "../marketplace/components/ui";
 import { Checkbox, Segmented, Tooltip } from "../marketplace/components/controls";
 import { Drawer, Modal } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
-import { allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, kitOf, listingBrands, proTouchWhat, revisionWaits, scoreOf, titlesFor, type Assets, type FixId } from "./data";
+import { actionFor, allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, kitOf, listingBrands, proTouchWhat, revisionWaits, scoreOf, titlesFor, type Assets, type FixId } from "./data";
 import { useFlow } from "./store";
 import { CategoryTag, ListAIIcon, ListingScore, FixIcon, HowScoring, IssueChips, ListAI, ReachLines, ScoreBreakdown, ScoreCell, StatusBadge, Thumb } from "./parts";
 import { FixDrawer, type FixRequest } from "./fix-drawer";
@@ -540,7 +540,7 @@ let recsOpen = false;
 
 /* ── ListAI recommendations ──────────────────────────────────
    One issue, fixed on every listing that has it. Numbered so the ranking is obvious;
-   each shows the lift in plain terms (points, listings that move up a band, catalogue score). */
+   each shows the lift in plain terms (points each, listings that reach a higher band, catalogue score). */
 
 function Recommendations({
   onFix,
@@ -577,7 +577,7 @@ function Recommendations({
           const pts = gains.map((g) => g.next - g.now);
           const lo = Math.min(...pts);
           const hi = Math.max(...pts);
-          return { f, ids, lift, up, range: lo === hi ? `+${hi}` : `+${lo}–${hi}` };
+          return { f, ids, lift, up, range: lo === hi ? `+${hi}` : `+${lo} to +${hi}`, label: actionFor(f, ids.map((id) => flow.pendingAssets(id))) };
         })
         .filter((r) => r.ids.length)
         .sort((a, b) => b.lift - a.lift),
@@ -592,13 +592,17 @@ function Recommendations({
       const pts = ids.map((id) => gainOf(flow.pendingAssets(id), f, f === "aplus" ? "premium" : "basic"));
       const lo = Math.min(...pts);
       const hi = Math.max(...pts);
-      return { f, ids, range: lo === hi ? `+${hi}` : `+${lo}–${hi}`, credits: ids.reduce((a, id) => a + proCredits(flow.pendingAssets(id), f), 0) };
+      return { f, ids, range: lo === hi ? `+${hi}` : `+${lo} to +${hi}`, credits: ids.reduce((a, id) => a + proCredits(flow.pendingAssets(id), f), 0) };
     })
     .filter((r) => r.ids.length);
   // Product angles: only the seller has these photos, so they're asked for, not offered as an AI fix.
   const photoIds = flow.products.filter((p) => ["new", "live", "review", "approved"].includes(items[p.id].status) && flow.needsPhotos(p.id)).map((p) => p.id);
   const photoNote = photoIds.length > 0 && (
-    <div className="pmb-recs__photos">
+    <div className="pmb-recs__group pmb-recs__group--photos">
+      <p className="pm-overline pm-inline-icon">
+        <Camera aria-hidden="true" /> Your photos · only you can add these
+      </p>
+    <div className="pmb-recs__photos pmb-hoverzone">
       <span className="pmb-rec__icon">
         <FixIcon id="angle" />
       </span>
@@ -609,7 +613,7 @@ function Recommendations({
         <p className="pm-caption">Upload a folder (matched by SKU or ASIN in the file name), or shoot them with Do My Shoot.</p>
       </div>
       <div className="pmb-rec__act">
-        <Button size="sm" variant="ghost" onClick={() => onShow("angle")}>
+        <Button size="sm" variant="ghost" className="pmb-reveal" onClick={() => onShow("angle")}>
           See listings
         </Button>
         {!mobile && (
@@ -619,15 +623,16 @@ function Recommendations({
         )}
       </div>
     </div>
+    </div>
   );
   const proList = pros.length > 0 && (
     <div className="pmb-recs__pro">
       <p className="pm-overline pm-inline-icon">
-        <Gem aria-hidden="true" /> Pro touch · made by our team, ready in 48 hours
+        <Gem aria-hidden="true" /> Pro touch · made by our team · ready in 48 hours
       </p>
       <ul>
         {pros.map((r) => (
-          <li key={r.f} className="pmb-rec is-pro">
+          <li key={r.f} className="pmb-rec is-pro pmb-hoverzone">
             <span className="pmb-rec__icon">
               <FixIcon id={r.f} />
             </span>
@@ -637,49 +642,59 @@ function Recommendations({
               </p>
               <ul className="pmb-rec__impact">
                 <li>
-                  <strong>{r.range}</strong> per listing
+                  <strong>{r.range}</strong> points{r.ids.length > 1 ? " each" : ""}
                 </li>
                 <li>
                   <strong>{r.credits}</strong> credits · 48 hours
                 </li>
               </ul>
             </div>
-            {!mobile && (
-              <div className="pmb-rec__act">
+            {/* Same as every group: its own action always shown, "See listings" on hover or focus (always on touch) */}
+            <div className="pmb-rec__act">
+              <Button size="sm" variant="ghost" className="pmb-reveal" onClick={() => onShow(r.f)}>
+                See listings
+              </Button>
+              {!mobile && (
                 <Button size="sm" icon={<Gem />} onClick={() => onPro({ f: r.f, ids: r.ids })}>
                   Send {r.ids.length} for Pro touch
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
           </li>
         ))}
       </ul>
     </div>
   );
 
-  if (!recs.length) {
+  // Nothing left anywhere: one quiet line, no toggle (there's nothing to show)
+  if (!recs.length && !proList && !photoNote) {
     return (
-      <section className={cx("pm-card pmb-recs", !proList && !photoNote && "is-empty")}>
-        {proList || photoNote ? (
-          <>
-            <p className="pm-title-sm pm-inline-icon">
-              <CircleCheck className="pmb-ok" aria-hidden="true" /> ListAI has done everything it can for free. What&apos;s left needs our team.
-            </p>
-            {photoNote}
-            {proList}
-          </>
-        ) : (
-          <>
-            <CircleCheck className="pmb-ok" aria-hidden="true" />
-            <p className="pm-title-sm">No recommendations right now. Every listing is either covered or being worked on.</p>
-          </>
-        )}
+      <section className="pm-card pmb-recs is-empty">
+        <CircleCheck className="pmb-ok" aria-hidden="true" />
+        <p className="pm-title-sm">Nothing left to raise. Every listing is at its best or being worked on.</p>
       </section>
     );
   }
 
   const shown = more ? recs : recs.slice(0, 3);
   const reach = Math.min(CAP, Math.round(flow.projected + recs.reduce((t, r) => t + r.lift, 0)));
+  // With Pro touch too: every counted listing after its free ListAI fixes, plus video and Premium A+ where our team can
+  // make them (angles left out: only the seller has those photos)
+  const proReach = pros.length
+    ? Math.round(
+        flow.countedIds.reduce((t, id) => {
+          let a = flow.pendingAssets(id);
+          flow.openIssues(id).forEach((f) => (a = applyFix(a, f)));
+          // After the free fixes every listing has basic A+, so Premium A+ is measured from there (as the product page does)
+          if (canOrderPro(flow, id)) {
+            a = applyFix(a, "video");
+            a = applyFix(a, "aplus", "premium");
+          }
+          return t + Math.min(CAP, scoreOf(a));
+        }, 0) / total,
+      )
+    : 0;
+  const ways = recs.length + (photoIds.length ? 1 : 0) + pros.length;
 
   return (
     <section className={cx("pm-card pmb-recs", open && "is-open")} aria-labelledby="recs-t">
@@ -687,15 +702,29 @@ function Recommendations({
       <h2 id="recs-t" className="pmb-recs__h">
         <button className="pmb-recs__toggle" aria-expanded={open} aria-controls="recs-body" onClick={() => setOpen((o) => !o)}>
           <span className="pmb-recs__titles">
-            <span className="pm-overline pm-inline-icon pmb-ai-text">
-              <ListAIIcon /> <ListAI /> recommendations
-            </span>
-            <span className="pm-title-md">Fix one gap across every listing that has it</span>
-            {!open && (
-              <span className="pm-caption">
-                <strong>{recs.length}</strong> recommendation{recs.length > 1 ? "s" : ""} · free ListAI fixes can take your catalogue to <strong>{reach}</strong>
-              </span>
-            )}
+            <span className="pm-overline">Recommendations</span>
+            <span className="pm-title-md">Raise your catalogue score</span>
+            {!open &&
+              (recs.length ? (
+                <span className="pm-caption">
+                  <strong>{ways}</strong> way{ways > 1 ? "s" : ""} to improve · free ListAI fixes can take your catalogue to <strong>{reach}</strong>
+                  {proReach > reach && (
+                    <>
+                      , with Pro touch up to <strong>{proReach}</strong>
+                    </>
+                  )}
+                </span>
+              ) : (
+                // Same header once ListAI is done: what's left, and what it's worth
+                <span className="pm-caption">
+                  ListAI has done everything it can · What&apos;s left: {photoNote && proList ? "your photos and Pro touch" : photoNote ? "your photos" : "Pro touch"}
+                  {proReach > reach && (
+                    <>
+                      , up to <strong>{proReach}</strong>
+                    </>
+                  )}
+                </span>
+              ))}
           </span>
           <span className="pmb-recs__chev">
             {open ? "Hide" : "Show all"} <ChevronDown className={cx(open && "is-flip-y")} aria-hidden="true" />
@@ -705,10 +734,22 @@ function Recommendations({
 
       {open && (
       <div id="recs-body" className="pmb-recs__body">
+      <div className="pmb-recs__group pmb-recs__group--ai">
+      {recs.length > 0 ? (
+      <>
       <div className="pmb-recs__head">
         <div>
+          {/* What it's worth sits with the group's name; the line below says how it works, in one short sentence */}
+          <p className="pmb-recs__aihead">
+            <span className="pm-overline pm-inline-icon pmb-ai-text">
+              <ListAIIcon /> <ListAI /> · free
+            </span>
+            <span className="pmb-recs__reach">
+              Catalogue can reach <strong>{reach}</strong>
+            </span>
+          </p>
           <p className="pm-caption">
-            Ranked by how much each one lifts your catalogue score. You review every result before it goes to Amazon.
+            Each fix runs on every listing that needs it, biggest lift first.
             {busy > 0 && ` ${busy} listing${busy > 1 ? "s" : ""} with changes in progress aren't included.`}
           </p>
         </div>
@@ -724,7 +765,6 @@ function Recommendations({
             <Button variant="ai" onClick={() => onFix({ ids: everything, fix: "all", title: `Apply all recommendations` })}>
               Apply all · {everything.length} listings
             </Button>
-            <span className="pm-caption">Free · catalogue can reach {reach}</span>
           </div>
         )}
       </div>
@@ -737,16 +777,24 @@ function Recommendations({
             </span>
             <div className="pmb-rec__body">
               <p className="pm-title-sm">
-                {fixes[r.f].action} on {r.ids.length} listing{r.ids.length > 1 ? "s" : ""}
+                {r.label} on {r.ids.length} listing{r.ids.length > 1 ? "s" : ""}
                 {i === 0 && <span className="pmb-pill is-ai">Biggest lift</span>}
               </p>
               <ul className="pmb-rec__impact">
                 <li>
-                  <strong>{r.range}</strong> per listing
+                  <strong>{r.range}</strong> points{r.ids.length > 1 ? " each" : ""}
                 </li>
                 {r.up > 0 && (
-                  <li>
-                    <strong>{r.up}</strong> move up a band
+                  // "Band" is the score range shown in Listing health; the tip spells it out for a first-time reader
+                  <li className="pmb-rec__band">
+                    <strong>{r.up}</strong> reach{r.up === 1 ? "es" : ""} a higher band
+                    <Tooltip
+                      content={`Score bands: Low 0–30, Medium 31–70, High 71–97. ${r.up} of these ${r.ids.length} listings gain enough points to move into the next band, so the Listing health bar shifts too.`}
+                    >
+                      <button type="button" className="pmb-info" aria-label="What a higher band means">
+                        <Info aria-hidden="true" />
+                      </button>
+                    </Tooltip>
                   </li>
                 )}
                 <li>
@@ -760,7 +808,7 @@ function Recommendations({
                 See listings
               </Button>
               {!mobile && (
-                <Button size="sm" variant="secondary" onClick={() => onFix({ ids: r.ids, fix: r.f, title: `${fixes[r.f].action} on ${r.ids.length} listings` })}>
+                <Button size="sm" variant="secondary" onClick={() => onFix({ ids: r.ids, fix: r.f, title: `${r.label} on ${r.ids.length} listing${r.ids.length > 1 ? "s" : ""}` })}>
                   Fix {r.ids.length}
                 </Button>
               )}
@@ -773,6 +821,21 @@ function Recommendations({
           {more ? "Show fewer" : `Show ${recs.length - 3} more`} <ChevronDown className={cx(more && "is-flip-y")} aria-hidden="true" />
         </button>
       )}
+      </>
+      ) : (
+        // ListAI keeps its place in the order (ListAI → your photos → Pro touch), stating it's done
+        <>
+          <p className="pmb-recs__aihead">
+            <span className="pm-overline pm-inline-icon pmb-ai-text">
+              <ListAIIcon /> <ListAI /> · free
+            </span>
+          </p>
+          <p className="pmb-recs__done">
+            <CircleCheck className="pmb-ok" aria-hidden="true" /> Done: ListAI has made everything it can for free.
+          </p>
+        </>
+      )}
+      </div>
       {photoNote}
       {proList}
       </div>
@@ -902,7 +965,7 @@ function QuickView({
         a={assets}
         tier={it.tier}
         withPro={it.designer}
-        onFix={canFix && !mobile ? (f) => onFix({ ids: [id], fix: f, title: `${fixes[f].action} · ${p.name}` }) : undefined}
+        onFix={canFix && !mobile ? (f) => onFix({ ids: [id], fix: f, title: `${actionFor(f, [flow.pendingAssets(id)])} · ${p.name}` }) : undefined}
         onPro={orderable && !mobile ? (f) => onPro(f) : undefined}
         waiting={{ ...(it.shoot ? { angle: "Waiting for photos from Do My Shoot" } : {}), ...revisionWaits(it.revising) }}
         onPhotos={orderable ? onPhotos : undefined}
