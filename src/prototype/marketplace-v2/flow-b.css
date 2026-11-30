@@ -2475,3 +2475,235 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
   .pmb-lb:has(.pmb-lb__title) .pm-modal__body { padding-top: 60px; }
   .pmb-lb:has(.pmb-lb__title) .pmb-lb__frame { width: 100%; }
 }
+
+/* ── Product page facts outside the score (2026-11-30) ──
+   Price & stock and identifiers under the images; variations under Category; product details and hidden search
+   terms after the bullets; how it's selling and sync at the end of the score panel. Same type and spacing as the
+   fields around them: 8px heading → content, 4px between lines of a row, 24px between groups. Read-only. */
+.pmb-sfact { display: grid; gap: var(--pm-space-2); margin-top: var(--pm-space-2); }
+.pmb-sfact > .pm-caption { margin: 0; }
+.pmb-sfact__line { margin: 0; font-size: var(--pm-text-sm); color: var(--pm-text); }
+.pmb-offer__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--pm-space-2); margin: 0; }
+.pmb-offer__now { font-size: var(--pm-text-xl); font-weight: var(--pm-weight-semibold); color: var(--pm-text); font-variant-numeric: tabular-nums; }
+.pmb-offer__mrp { font-size: var(--pm-text-sm); color: var(--pm-text-secondary); }
+.pmb-offer__off { font-size: var(--pm-text-sm); color: var(--pm-text-secondary); }
+/* Low stock is a "check first" note: amber, the only colour in the block */
+.pmb-offer__low { color: var(--pm-warning-fg); font-weight: var(--pm-weight-medium); }
+
+/* Label · value rows (identifiers, package, sales): grey label left, value right, 4px apart */
+.pmb-kv { display: grid; gap: var(--pm-space-1); margin: 0; font-size: var(--pm-text-sm); }
+.pmb-kv > div { display: flex; justify-content: space-between; gap: var(--pm-space-3); }
+.pmb-kv dt { color: var(--pm-text-secondary); }
+.pmb-kv dd { margin: 0; color: var(--pm-text); text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Variations: colour and size chips, the current colour marked; not buttons (each colour is its own listing) */
+.pmb-vars { width: 100%; }
+.pmb-vars .pmb-field__head { align-items: baseline; }
+.pmb-vars__row { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: var(--pm-space-3); width: 100%; }
+.pmb-vars__label { padding-top: 5px; font-size: var(--pm-text-sm); color: var(--pm-text-secondary); }
+.pmb-vars__value { padding-top: 5px; font-size: var(--pm-text-sm); }
+.pmb-vars__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pmb-varchip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 12px; box-sizing: border-box;
+  border: 1px solid var(--pm-border); border-radius: var(--pm-radius-full); font-size: var(--pm-text-sm); color: var(--pm-text);
+}
+.pmb-varchip.is-current { border-color: var(--pm-text); font-weight: var(--pm-weight-medium); }
+.pmb-varchip svg { width: 14px; height: 14px; }
+
+/* Product details: one grey box like the other fields, two columns inside, no lines between rows */
+.pmb-specs {
+  display: grid; gap: var(--pm-space-1); width: 100%; margin: 0; box-sizing: border-box; padding: var(--pm-space-3);
+  border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle);
+  font-size: var(--pm-text-sm); line-height: var(--pm-leading-normal);
+}
+.pmb-specs > div { display: grid; grid-template-columns: minmax(120px, 40%) minmax(0, 1fr); gap: var(--pm-space-3); padding: 2px 0; }
+.pmb-specs > div.is-flagged { margin: 0 calc(-1 * var(--pm-space-2)); padding: 4px var(--pm-space-2); border: 1px solid var(--pm-danger); border-radius: var(--pm-radius-sm); background: var(--pm-surface); }
+.pmb-specs dt { color: var(--pm-text-secondary); }
+.pmb-specs dd { margin: 0; color: var(--pm-text); }
+.pmb-specs__empty { color: var(--pm-text-secondary); font-style: italic; }
+.pmb-specs__ai { display: inline-flex; vertical-align: -2px; margin-left: 6px; }
+.pmb-specs__ai .pmb-lai { width: 14px; height: 14px; color: var(--pm-ai); }
+.pmb-root .pmb-link.pmb-specs__more { display: inline-flex; align-items: center; gap: 4px; font-size: var(--pm-text-sm); }
+.pmb-specs__more svg { width: 14px; height: 14px; }
+.pmb-specs__more svg.is-flip-y { transform: rotate(180deg); }
+.pmb-terms { font-size: var(--pm-text-sm); }
+.pmb-terms.is-empty { color: var(--pm-text-secondary); font-style: italic; }
+
+.pmb-rail__sync { display: grid; gap: var(--pm-space-1); }
+.pmb-rail__sync > p { margin: 0; }
+.pmb-specs__need { color: var(--pm-warning-fg); font-weight: var(--pm-weight-medium); }
+/* Score panel: the sync line after the score parts; on tablet it goes full width below both columns, so it
+   doesn't stretch the rows of the left column */
+.pmb-rail__sync { padding-top: var(--pm-space-6); border-top: 1px solid var(--pm-border); }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pmb-rail__sync { grid-column: 1 / -1; }
+}
+
+/* ── Insights (2026-11-30): a side panel for one listing (product header) or the catalogue (Listing health) ──
+   Neutral like the rest of the page: purple stays ListAI's, pink Pro touch's. Green/red only on up/down changes
+   (always with an arrow and a number), amber on "check first" (low stock, stock-out under 21 days). */
+.pmb-root .pmb-insbtn { gap: 6px; }
+.pmb-root .pmb-insbtn svg { width: 15px; height: 15px; }
+.pmb-ed__meta { display: flex; align-items: center; gap: var(--pm-space-2); }
+.pmb-health__tools { display: flex; align-items: center; gap: var(--pm-space-3); }
+@media (max-width: 767px) {
+  /* Phone header: the chart icon alone, still named "Insights" for screen readers */
+  .pmb-ed__meta .pmb-insbtn { width: 34px; padding: 0; justify-content: center; }
+  .pmb-ed__meta .pmb-insbtn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+.pmb-ins { display: grid; gap: var(--pm-space-8); }
+.pmb-ins__sec { display: grid; gap: var(--pm-space-3); }
+.pmb-ins__sec + .pmb-ins__sec { padding-top: var(--pm-space-6); border-top: 1px solid var(--pm-border); }
+.pmb-ins__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pm-space-3); flex-wrap: wrap; }
+.pmb-ins__head h3 { margin: 0; }
+.pmb-ins__src { white-space: nowrap; }
+.pmb-ins .pm-caption, .pmb-ins p { margin: 0; }
+.pmb-ins__text { font-size: var(--pm-text-sm); line-height: var(--pm-leading-normal); color: var(--pm-text); }
+.pmb-ins__fct { font-size: var(--pm-text-sm); font-weight: var(--pm-weight-semibold); color: var(--pm-text); }
+
+/* Stat tiles: 2 × 2 */
+.pmb-ins__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pm-space-3); margin: 0; }
+.pmb-ins__stat { display: grid; gap: var(--pm-space-1); padding: var(--pm-space-3); border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle); }
+.pmb-ins__stat dt { font-size: var(--pm-text-xs); color: var(--pm-text-secondary); }
+.pmb-ins__stat dd { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.pmb-ins__num { font-size: var(--pm-text-xl); font-weight: var(--pm-weight-semibold); color: var(--pm-text); font-variant-numeric: tabular-nums; }
+.pmb-ins__delta { display: inline-flex; align-items: center; gap: 2px; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-medium); color: var(--pm-text-secondary); }
+.pmb-ins__delta svg { width: 12px; height: 12px; }
+.pmb-ins__delta.is-up { color: var(--pm-success-fg); }
+.pmb-ins__delta.is-down { color: var(--pm-danger-fg); }
+
+/* Search table */
+.pmb-ins__tablewrap { overflow-x: auto; }
+.pmb-ins__table { width: 100%; border-collapse: collapse; font-size: var(--pm-text-sm); font-variant-numeric: tabular-nums; }
+.pmb-ins__table th, .pmb-ins__table td { padding: var(--pm-space-2) var(--pm-space-2); text-align: right; border-bottom: 1px solid var(--pm-border); }
+.pmb-ins__table th:first-child { text-align: left; padding-left: 0; }
+.pmb-ins__table td:last-child, .pmb-ins__table th:last-child { padding-right: 0; }
+.pmb-ins__table thead th { font-size: var(--pm-text-xs); font-weight: var(--pm-weight-medium); color: var(--pm-text-secondary); white-space: nowrap; }
+.pmb-ins__table tbody th { font-weight: var(--pm-weight-regular); color: var(--pm-text); }
+.pmb-ins__table tbody tr:last-child > * { border-bottom: 0; }
+.pmb-ins__tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: var(--pm-radius-full); background: var(--pm-warning-soft); color: var(--pm-warning-fg); font-size: 11px; font-weight: var(--pm-weight-medium); white-space: nowrap; }
+
+/* Customer voice */
+.pmb-ins__rating { display: flex; align-items: center; gap: 6px; }
+.pmb-ins__rating svg { width: 18px; height: 18px; fill: currentColor; color: var(--pm-text); }
+.pmb-ins__rating strong { font-size: var(--pm-text-xl); font-weight: var(--pm-weight-semibold); }
+.pmb-ins__themes { display: grid; gap: var(--pm-space-3); margin: 0; padding: 0; list-style: none; }
+.pmb-ins__themes li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--pm-space-2); font-size: var(--pm-text-sm); }
+.pmb-ins__themes li > svg { width: 16px; height: 16px; margin-top: 2px; color: var(--pm-text-secondary); }
+.pmb-ins__themes li > span { display: grid; gap: var(--pm-space-1); }
+.pmb-ins__fix { color: var(--pm-text-secondary); }
+.pmb-ins__fix::before { content: "Suggested fix: "; font-weight: var(--pm-weight-medium); color: var(--pm-text); }
+
+/* Forecast & market */
+.pmb-ins__fc { display: grid; gap: var(--pm-space-2); }
+.pmb-ins__fc + .pmb-ins__fc { margin-top: var(--pm-space-3); }
+.pmb-ins__season { margin: 0; }
+.pmb-ins__bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: 4px; height: 88px; }
+.pmb-ins__bar { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 4px; text-align: center; }
+.pmb-ins__bar > span { align-self: end; display: block; border-radius: 3px 3px 0 0; background: var(--pm-border-strong); }
+.pmb-ins__bar.is-ahead > span { background: var(--pm-text); }
+.pmb-ins__bar small { font-size: 10px; line-height: 1; color: var(--pm-text-secondary); }
+.pmb-ins__bar.is-now small { font-weight: var(--pm-weight-semibold); color: var(--pm-text); }
+.pmb-ins__range { position: relative; height: 16px; margin: 4px 0; border-radius: var(--pm-radius-full); background: var(--pm-surface-subtle); }
+.pmb-ins__rangebar { position: absolute; top: 4px; height: 8px; border-radius: var(--pm-radius-full); background: var(--pm-border-strong); }
+.pmb-ins__rangedot { position: absolute; top: 1px; width: 14px; height: 14px; margin-left: -7px; border: 2px solid var(--pm-surface); border-radius: 50%; background: var(--pm-text); box-shadow: 0 0 0 1px var(--pm-text); }
+
+/* Catalogue: bands, attention lists, season */
+.pmb-ins__bands { display: grid; gap: var(--pm-space-2); margin: 0; padding: 0; list-style: none; }
+.pmb-ins__bands li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 48px; align-items: center; gap: var(--pm-space-3); font-size: var(--pm-text-sm); }
+.pmb-ins__bandbar { height: 10px; border-radius: var(--pm-radius-full); background: var(--pm-surface-subtle); overflow: hidden; }
+.pmb-ins__bandbar > span { display: block; height: 100%; border-radius: inherit; background: var(--pm-text); }
+.pmb-ins__bandval { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--pm-weight-medium); }
+.pmb-ins__group { display: grid; gap: var(--pm-space-1); }
+.pmb-ins__group + .pmb-ins__group { margin-top: var(--pm-space-4); }
+.pmb-ins__list { display: grid; margin: var(--pm-space-1) 0 0; padding: 0; list-style: none; }
+.pmb-ins__row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; gap: var(--pm-space-3); width: 100%;
+  min-height: 44px; padding: var(--pm-space-2) 0; border: 0; border-bottom: 1px solid var(--pm-border); background: none; font: inherit; text-align: left; cursor: pointer;
+}
+.pmb-ins__row:hover .pmb-ins__rowname { text-decoration: underline; }
+.pmb-ins__row:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+.pmb-ins__row svg { width: 16px; height: 16px; color: var(--pm-text-secondary); }
+.pmb-ins__rowname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--pm-text-sm); color: var(--pm-text); }
+.pmb-ins__none { color: var(--pm-text-secondary); }
+.pmb-ins__seasonrow { display: grid; grid-template-columns: minmax(0, 1fr) auto 96px; align-items: center; gap: var(--pm-space-3); min-height: 40px; border-bottom: 1px solid var(--pm-border); }
+.pmb-ins__rise { text-align: right; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-medium); font-variant-numeric: tabular-nums; }
+
+.pmb-root .pmb-link.pmb-ins__back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: var(--pm-space-4); font-size: var(--pm-text-sm); }
+.pmb-ins__back svg { width: 14px; height: 14px; }
+.pmb-ins__more { display: flex; align-items: center; gap: 4px; margin-top: var(--pm-space-8) !important; }
+.pmb-ins__more svg { width: 12px; height: 12px; }
+.pmb-ins__access { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.pmb-ins__access svg { width: 13px; height: 13px; }
+
+@media (max-width: 560px) {
+  .pmb-ins__bands li { grid-template-columns: 112px minmax(0, 1fr) 44px; }
+  .pmb-ins__seasonrow { grid-template-columns: minmax(0, 1fr) 84px; padding: var(--pm-space-2) 0; }
+  .pmb-ins__seasonrow > .pm-caption { grid-column: 1; grid-row: 2; }
+  .pmb-ins__seasonrow > .pmb-ins__rise { grid-row: 1 / span 2; grid-column: 2; }
+  .pmb-ins__row { grid-template-columns: minmax(0, 1fr) 16px; }
+  .pmb-ins__row > .pm-caption { grid-column: 1; grid-row: 2; }
+  .pmb-ins__row > svg { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* Report preview: a page, as it would print */
+.pmb-report { display: grid; gap: var(--pm-space-5); padding: var(--pm-space-6); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); background: var(--pm-surface); box-shadow: var(--pm-shadow-md); }
+.pmb-report > * { margin: 0; }
+.pmb-report__head { display: grid; gap: var(--pm-space-1); padding-bottom: var(--pm-space-4); border-bottom: 1px solid var(--pm-border); }
+.pmb-report__head > * { margin: 0; }
+.pmb-report__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pm-space-3); }
+.pmb-report__grid > div { display: grid; gap: 2px; }
+.pmb-report__grid strong { font-size: var(--pm-text-lg); font-variant-numeric: tabular-nums; }
+.pmb-report__toc { display: grid; gap: var(--pm-space-1); margin: 0; padding-left: 20px; font-size: var(--pm-text-sm); }
+.pmb-report__foot { padding-top: var(--pm-space-3); border-top: 1px solid var(--pm-border); }
+@media (max-width: 560px) { .pmb-report__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pmb-report { padding: var(--pm-space-4); } }
+.pmb-ins__text.pmb-offer__low { color: var(--pm-warning-fg); font-weight: var(--pm-weight-medium); }
+.pmb-ins__years { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; color: var(--pm-text-secondary); }
+@media (max-width: 560px) {
+  /* Phone: column headings wrap so the search table fits without sideways scrolling */
+  .pmb-ins__table thead th { white-space: normal; vertical-align: bottom; }
+  .pmb-ins__table th, .pmb-ins__table td { padding-inline: 6px; }
+  .pmb-ins__tag { display: table; margin: 2px 0 0; }
+}
+
+/* ── Insights on Amazon Listing and the connect page (2026-11-30) ──
+   Blue = learn/information: the same tint as the connect page's guidance panel (#e9f0fd, tiles #d3e0fa).
+   The strip sits above Listing health, full width; its button stays black-outline (an everyday action). */
+.pmb-sidecol { display: grid; gap: var(--pm-space-4); align-content: start; }
+.pmb-side__access { display: flex; align-items: center; gap: 6px; }
+.pmb-side__access svg { width: 14px; height: 14px; flex: none; }
+
+.pmb-instrip { display: flex; align-items: center; gap: var(--pm-space-4); padding: var(--pm-space-4) var(--pm-space-5); border-radius: var(--pm-radius-lg); background: #e9f0fd; }
+.pmb-instrip__icon { flex: none; width: 40px; height: 40px; border-radius: var(--pm-radius-md); display: grid; place-items: center; background: #d3e0fa; color: var(--pm-info-fg); }
+.pmb-instrip__icon svg { width: 20px; height: 20px; }
+.pmb-instrip__body { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.pmb-instrip__body h2 { margin: 0; }
+.pmb-instrip__facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: var(--pm-text-sm); color: var(--pm-text); }
+.pmb-instrip__facts li { display: inline-flex; align-items: center; gap: 6px; }
+.pmb-instrip__facts li + li::before { content: "·"; margin: 0 var(--pm-space-2); color: var(--pm-text-secondary); }
+.pmb-instrip__facts strong { font-weight: var(--pm-weight-semibold); font-variant-numeric: tabular-nums; }
+.pmb-instrip__link { padding: 0; min-height: 24px; border: 0; background: none; font: inherit; color: var(--pm-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pmb-instrip__link:hover { text-decoration-thickness: 2px; }
+.pmb-instrip__access { margin: 0; display: flex; align-items: center; gap: 6px; }
+.pmb-instrip__access svg { width: 14px; height: 14px; flex: none; }
+.pmb-root .pmb-instrip__cta { flex: none; background: var(--pm-surface); }
+.pmb-ins__anchor { scroll-margin-top: var(--pm-space-4); }
+@media (max-width: 767px) {
+  .pmb-instrip { flex-wrap: wrap; align-items: flex-start; padding: var(--pm-space-4); }
+  .pmb-instrip__body { flex-basis: calc(100% - 56px); }
+  /* Phone: one fact per line, no dot separators; the button takes the full width */
+  .pmb-instrip__facts { display: grid; gap: 4px; }
+  .pmb-instrip__facts li + li::before { content: none; }
+  .pmb-root .pmb-instrip__cta { width: 100%; }
+}
+.pmb-instrip__vs { display: inline-flex; align-items: center; gap: 4px; color: var(--pm-text-secondary); }
+.pmb-instrip__vs .pmb-ins__delta { font-size: var(--pm-text-sm); }
+/* Facts are set apart by space, not dots: a dot would start a wrapped line */
+.pmb-root .pmb-instrip__facts { column-gap: var(--pm-space-6); }
+.pmb-root .pmb-instrip__facts li + li::before { content: none; }
+/* Each fact wraps as ordinary text (not flex columns) when space runs out */
+.pmb-root .pmb-instrip__facts li { display: block; }
+.pmb-root .pmb-instrip__vs { display: inline; }
+.pmb-root .pmb-instrip__vs .pmb-ins__delta { vertical-align: -1px; margin-right: 2px; }
+.pmb-root .pm-nowrap { white-space: nowrap; }

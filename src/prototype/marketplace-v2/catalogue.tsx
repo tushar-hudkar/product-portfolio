@@ -14,6 +14,7 @@ import { ExtrasOrder } from "./extras";
 import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
 import { DesktopNote, useIsMobile } from "./mobile";
+import { InsightsStrip } from "./insights-panel";
 
 type View = "all" | "work" | "progress" | "drafts";
 type Band = "low" | "mid" | "high";
@@ -142,6 +143,8 @@ export function Catalogue() {
 
   return (
     <div className={cx("pmb-cat", reveal && "is-revealing")}>
+      {/* Insights sits above Listing health: health is about the score and goes once listings reach the benchmark */}
+      <InsightsStrip />
       <Health reveal={reveal} active={band} onBand={(b) => (band === b ? setBand(null) : showListings({ band: b }))} drafts={drafts} />
       <Recommendations onFix={setFix} onPro={setBulkPro} onPhotos={setPhotos} onShow={(f) => showListings({ issue: f })} />
 

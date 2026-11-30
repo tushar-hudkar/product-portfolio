@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Check, ChevronDown, ChevronRight, Maximize2, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
+import { ArrowLeft, BarChart3, Check, ChevronDown, ChevronRight, Maximize2, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
 import { Button, cx, scoreBand } from "../marketplace/components/ui";
 import { Spinner, Switch, Tooltip } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
@@ -23,6 +23,10 @@ import { BulletsField, CopyField, type CopyOrigin } from "./copy-field";
 import { KeywordChips } from "./keywords";
 import { CategoryField } from "./category";
 import { DesktopNote, useIsMobile } from "./mobile";
+import { detailsFor, idsFor, offerFor, searchTermsFor, variationsFor } from "./facts";
+import { Identifiers, ProductDetails, SearchTerms, SyncLine, VariationsField } from "./product-facts";
+import { insightsFor } from "./insights";
+import { InsightsPanel } from "./insights-panel";
 
 const backLabel = { catalogue: "Amazon Listing", review: "Review" } as const;
 /** Who made a thumbnail, shown as a small icon on hover. */
@@ -143,6 +147,17 @@ function EditorPage({ id }: { id: string }) {
   let withTeam = a;
   withExperts.forEach((f) => (withTeam = applyAsset(withTeam, f, it.tier)));
   const proAfter = scoreOf(withTeam);
+
+  // Facts outside the score: variations, Amazon's details table and hidden keywords, identifiers and sync.
+  // Price, stock and sales live in Insights (header). They inform; they never move the listing score.
+  const offer = offerFor(p.name, it.index, p.highInventory);
+  const sales = insightsFor(p.name, it.index, scoreOf(flow.startAssets(id)), rawTitle, p.highInventory);
+  const ids = idsFor(it.index, it.draft ? it.sku : undefined);
+  const editedByYou = Object.values(it.edits ?? {}).includes("edited by you");
+  const lastEdit = editedByYou ? "Last edited by you" : it.proDeliveredAt ? "Last edited by Pro touch" : pending !== live || it.status !== "new" ? "Last edited by ListAI" : "No changes since import";
+  const syncOrigin =
+    it.source === "upload" ? `Created from your photos · ${p.date}` : it.source === "csv" ? `Added by bulk upload · ${p.date}` : it.draft ? `Draft from Seller Central · ${p.date}` : `Synced from Amazon.in · ${p.date}`;
+  const unpublished = pending !== live || it.status === "review" || it.status === "approved";
 
   // Approve keeps the seller on this listing (no jump to the next one); it goes live with the next publish
   const approve = () => {
@@ -338,6 +353,9 @@ function EditorPage({ id }: { id: string }) {
               </div>
             )}
           </div>
+
+          {/* How the product is identified; price, stock and package size are in Insights */}
+          <Identifiers sku={ids.sku} ean={ids.ean} />
         </section>
 
         {/* Content + preview */}
@@ -355,6 +373,7 @@ function EditorPage({ id }: { id: string }) {
                 />
               )}
               <CategoryField id={id} locked={frozen || rejected || mobile} />
+              <VariationsField v={variationsFor(p.name, it.index)} />
 
               <CopyField id={id} field="title" label="Product title" text={rawTitle} origin={copyOrigin("title")} keywords={kws} max={200} locked={frozen || rejected || !!busy || mobile} meta={`${title.length}/200`}>
                 <p id="issue-title" className={cx("pmb-field__value", busy === "title" && "is-busy", flagOf("title") && "is-flagged")}>
@@ -384,23 +403,12 @@ function EditorPage({ id }: { id: string }) {
                 </ol>
               </BulletsField>
 
-              {detail && (
-                <div className="pmb-field">
-                  <div className="pmb-field__head">
-                    <span className="pm-title-sm">Product details</span>
-                  </div>
-                  <dl className="pmb-details">
-                    <div id={`issue-${detail.id}`} className={cx(flagOf("detail") && "is-flagged")}>
-                      <dt>{detail.field}</dt>
-                      <dd>{it.resolved?.[detail.id]?.value ?? <span className="pmb-missing">Missing · required by Amazon</span>}</dd>
-                    </div>
-                  </dl>
-                </div>
-              )}
+              <ProductDetails rows={detailsFor(p.name, kit.name, copyDone)} issue={detail} resolved={it.resolved} flagged={!!flagOf("detail")} />
+              <SearchTerms terms={copyDone ? searchTermsFor(p.name, rawTitle) : undefined} />
             </div>
           ) : (
             <div>
-              <AmazonPreview title={title} img={gallery[0]} count={gallery.length} search={kws.slice(0, 1).join("")} />
+              <AmazonPreview title={title} img={gallery[0]} count={gallery.length} search={kws.slice(0, 1).join("")} price={offer.price} mrp={offer.mrp} rating={sales.rating} reviews={sales.reviews} />
             </div>
           )}
         </section>
@@ -492,6 +500,9 @@ function EditorPage({ id }: { id: string }) {
           {/* Pro touch and extras are ordered from the header; an open extras order or delivered files still show here */}
           <ExtrasStatus id={id} />
 
+          {/* Where the content came from and who changed it last */}
+          <SyncLine origin={syncOrigin} edited={lastEdit} unpublished={unpublished} />
+
           {/* After ListAI's results arrive: accept them here, pinned to the bottom of the panel */}
           {it.status === "review" && (
             <div className="pmb-rail__foot">
@@ -537,6 +548,7 @@ function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
   const p = flow.product(id);
   const ids = flow.products.map((x) => x.id);
   const [open, setOpen] = useState(false);
+  const [insights, setInsights] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const headRef = useRef<HTMLElement>(null);
 
@@ -604,9 +616,15 @@ function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
       <div className="pmb-ed__end">
         <div className="pmb-ed__meta">
           <BrandField ids={[id]} variant="chip" />
+          {/* Insights: sales, price & stock, search, reviews and forecasts, in a side panel (manager's view) */}
+          <button type="button" className="pmb-brandchip pmb-insbtn" onClick={() => setInsights(true)} aria-haspopup="dialog">
+            <BarChart3 aria-hidden="true" />
+            <span className="pmb-insbtn__label">Insights</span>
+          </button>
         </div>
         <div className="pmb-ed__cta">{cta}</div>
       </div>
+      {insights && <InsightsPanel id={id} onClose={() => setInsights(false)} />}
     </header>
   );
 }
@@ -636,7 +654,7 @@ const statusText: Record<string, string> = {
 };
 
 /** How the listing appears in Amazon search on a phone. */
-function AmazonPreview({ title, img, count, search }: { title: string; img?: Img; count: number; search: string }) {
+function AmazonPreview({ title, img, count, search, price, mrp, rating, reviews }: { title: string; img?: Img; count: number; search: string; price: string; mrp: string; rating: number; reviews: number }) {
   return (
     <div className="pmb-preview">
       <div className="pmb-phone" aria-label="Amazon search result preview">
@@ -647,13 +665,13 @@ function AmazonPreview({ title, img, count, search }: { title: string; img?: Img
             <p className="pmb-result__sponsored">Sponsored</p>
             <p className="pmb-result__title">{title}</p>
             <p className="pmb-result__stars">
-              {[0, 1, 2, 3].map((i) => (
-                <Star key={i} aria-hidden="true" className="is-full" />
-              ))}
-              <Star aria-hidden="true" /> <span>1,284</span>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Star key={i} aria-hidden="true" className={cx(i < Math.round(rating) && "is-full")} />
+              ))}{" "}
+              <span>{reviews.toLocaleString("en-IN")}</span>
             </p>
             <p className="pmb-result__price">
-              <sup>₹</sup>2,499 <s>₹3,999</s>
+              <sup>₹</sup>{price.slice(1)} <s>{mrp}</s>
             </p>
             <p className="pmb-result__ship">FREE delivery tomorrow</p>
           </div>

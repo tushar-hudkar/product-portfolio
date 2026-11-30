@@ -19,6 +19,10 @@ import {
   FileSpreadsheet,
   ImageUp,
   KeyRound,
+  LineChart,
+  Lock,
+  PackageSearch,
+  Search,
   Plus,
   RefreshCw,
   Rocket,
@@ -499,6 +503,7 @@ function Connect() {
           )}
         </section>
 
+        <div className="pmb-sidecol">
         <aside className="pmb-side" aria-labelledby="pmb-side-title">
           <h2 id="pmb-side-title" className="pm-title-sm">
             What Amazon recommends, and how Dresma covers it
@@ -541,6 +546,47 @@ function Connect() {
             </a>
           </p>
         </aside>
+
+        {/* What the manager gets once listings are in: Insights. No figures before import, only what the data will
+            show and where it comes from, so nothing is promised that doesn't exist yet. Same blue: information. */}
+        <aside className="pmb-side" aria-labelledby="pmb-side-ins">
+          <h2 id="pmb-side-ins" className="pm-title-sm">
+            After import: Insights
+          </h2>
+          <ul className="pmb-side__list">
+            <li>
+              <span className="pmb-side__icon">
+                <LineChart aria-hidden="true" />
+              </span>
+              <span>
+                <span className="pm-title-sm">How each listing sells</span>
+                <span className="pm-caption">Sessions, unit session % and revenue over the last 30 days, from your Seller Central reports.</span>
+              </span>
+            </li>
+            <li>
+              <span className="pmb-side__icon">
+                <Search aria-hidden="true" />
+              </span>
+              <span>
+                <span className="pm-title-sm">What shoppers search</span>
+                <span className="pm-caption">Top search terms for each listing and which ones the title misses, from Brand Analytics.</span>
+              </span>
+            </li>
+            <li>
+              <span className="pmb-side__icon">
+                <PackageSearch aria-hidden="true" />
+              </span>
+              <span>
+                <span className="pm-title-sm">What&apos;s coming</span>
+                <span className="pm-caption">Stock running low, fees per sale and the season ahead for each category.</span>
+              </span>
+            </li>
+          </ul>
+          <p className="pm-caption pmb-side__src pmb-side__access">
+            <Lock aria-hidden="true" /> Visible to admins and managers
+          </p>
+        </aside>
+        </div>
       </div>
 
       {helpOpen && (

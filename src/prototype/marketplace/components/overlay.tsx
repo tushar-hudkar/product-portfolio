@@ -31,6 +31,9 @@ function useDialogBehaviour(open: boolean, onClose: () => void) {
     const first = el?.querySelector<HTMLElement>("[data-autofocus], button:not([disabled]), input, textarea, select");
     first?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
+      // With dialogs stacked (a preview over a side panel), only the top one takes Esc and Tab
+      const open = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (el?.getAttribute("aria-modal") === "true" && open.length > 1 && open[open.length - 1] !== el) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         onClose();
