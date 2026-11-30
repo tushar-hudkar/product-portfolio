@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, ChevronDown, ChevronRight, CircleCheck, Clock, Gem, Info, Lock, RefreshCw, Search, TrendingDown, TrendingUp, Upload, X } from "lucide-react";
 import { Button, cx, scoreBand } from "../marketplace/components/ui";
-import { Checkbox, Segmented, Select, Tooltip } from "../marketplace/components/controls";
+import { Checkbox, Segmented, Tooltip } from "../marketplace/components/controls";
 import { Drawer, Modal } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
 import { allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, kitOf, listingBrands, proTouchWhat, revisionWaits, scoreOf, titlesFor, type Assets, type FixId } from "./data";
@@ -15,6 +15,7 @@ import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
 import { DesktopNote, useIsMobile } from "./mobile";
 import { InsightsStrip } from "./insights-panel";
+import { ListFilters } from "./list-filters";
 
 type View = "all" | "work" | "progress" | "drafts";
 type Band = "low" | "mid" | "high";
@@ -106,6 +107,14 @@ export function Catalogue() {
     return true;
   }).sort((a, b) => Number(items[b.id].status === "error") - Number(items[a.id].status === "error"));
   const drafts = products.filter((p) => items[p.id]?.draft).length;
+  /** Filters panel: categories the catalogue has and brands, each counted within the other's current choice,
+   *  so a count never promises listings the pair won't show. */
+  const catOf = (id: string) => `${items[id].category.main} › ${items[id].category.sub}`;
+  const imported = products.filter((p) => items[p.id]);
+  const inBrand = (id: string) => brandSel === "All brands" || kitOf(flow.brandOf(id)).name === brandSel;
+  const catOptions = allCategories
+    .filter((c) => imported.some((p) => catOf(p.id) === c))
+    .map((c) => ({ value: c, count: imported.filter((p) => catOf(p.id) === c && inBrand(p.id)).length }));
   /** The chosen band has emptied out (e.g. every Medium listing was published as High), so say so instead of "No listings match". */
   const bandGone =
     band !== null && !products.some((p) => items[p.id] && !items[p.id].draft && !items[p.id].archived && scoreBand(flow.liveScore(p.id)) === band);
@@ -166,25 +175,37 @@ export function Catalogue() {
             ]}
           />
           <span className="pmb-grow" />
-          {multiBrand && <Select size="sm" label="Brand" hideLabel value={brandOn} options={["All brands", ...brandNames]} onChange={setBrandSel} />}
-          <Select size="sm" label="Category" hideLabel value={cat} options={["All categories", ...allCategories]} onChange={setCat} />
-          <Select
-            size="sm"
-            label="Filter by what's missing"
-            hideLabel
-            value={issue === "any" ? "Any improvement" : fixes[issue].action}
-            options={["Any improvement", ...fixOrder.map((f) => fixes[f].action)]}
-            onChange={(v) => setIssue(fixOrder.find((f) => fixes[f].action === v) ?? "any")}
-          />
           <label className="pmb-search">
             <Search aria-hidden="true" />
             <span className="pm-sr-only">Search listings</span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, ASIN or SKU" />
           </label>
+          {/* Brand and category live in one Filters panel; "what's missing" comes from the recommendations as a chip */}
+          <ListFilters
+            brands={multiBrand ? brandNames.map((n) => ({ value: n, count: imported.filter((p) => kitOf(flow.brandOf(p.id)).name === n && (cat === "All categories" || catOf(p.id) === cat)).length })) : []}
+            brand={brandOn === "All brands" ? null : brandOn}
+            onBrand={(b) => setBrandSel(b ?? "All brands")}
+            categories={catOptions}
+            category={cat === "All categories" ? null : cat}
+            onCategory={(c) => setCat(c ?? "All categories")}
+            results={rows.length}
+          />
         </div>
         {view !== "all" && <p className="pm-caption pmb-viewhint">{viewHint[view]}</p>}
-        {(band || issue !== "any") && (
+        {(band || issue !== "any" || brandOn !== "All brands" || cat !== "All categories") && (
           <div className="pmb-filterchips">
+            {brandOn !== "All brands" && (
+              <button className="pmb-fchip" onClick={() => setBrandSel("All brands")}>
+                {brandOn} <X aria-hidden="true" />
+                <span className="pm-sr-only"> (remove filter)</span>
+              </button>
+            )}
+            {cat !== "All categories" && (
+              <button className="pmb-fchip" onClick={() => setCat("All categories")}>
+                {cat} <X aria-hidden="true" />
+                <span className="pm-sr-only"> (remove filter)</span>
+              </button>
+            )}
             {band && (
               <button className="pmb-fchip" onClick={() => setBand(null)}>
                 {bandName[band]} score <X aria-hidden="true" />
