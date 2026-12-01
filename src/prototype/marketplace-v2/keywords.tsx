@@ -7,6 +7,7 @@ import { Tooltip } from "../marketplace/components/controls";
 import { Popover } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
 import { addKeywordToTitle, coversKeyword, droppedKeywordsFor, removeKeywordFromTitle } from "./data";
+import { bytesOf, SEARCH_TERM_BYTES, termsCover, termsTextOf, termsWithout } from "./facts";
 import { useFlow } from "./store";
 
 const TITLE_MAX = 200;
@@ -26,7 +27,13 @@ export function KeywordChips({ id, title, keywords, locked }: { id: string; titl
   const hidden = it.kw?.hidden ?? [];
   const dropped = droppedKeywordsFor(flow.product(id));
   const shown = keywords.filter((k) => !hidden.includes(k));
-  const where = (k: string): "title" | "terms" | "none" => (coversKeyword(title, k) ? "title" : terms.includes(k) ? "terms" : "none");
+  // What the hidden search terms field holds (the same text the field shows). Once the seller has typed their own
+  // terms, a search counts as covered when the text has its words; before that, when it was added from a chip.
+  const own = it.facts?.terms !== undefined;
+  const termsText = termsTextOf(flow.product(id).name, title, flow.pendingAssets(id).text === 2, it.facts, terms);
+  // Amazon matches a search across the title and the search terms together ("slip" in the terms + "dress" in the title)
+  const inTerms = (k: string) => (own ? termsCover(`${title} ${termsText}`, k) : terms.includes(k));
+  const where = (k: string): "title" | "terms" | "none" => (coversKeyword(title, k) ? "title" : inTerms(k) ? "terms" : "none");
   const covered = shown.filter((k) => where(k) !== "none").length;
 
   const setTitle = (next: string, note: string) => flow.setCopy(id, "title", next, note);
@@ -48,10 +55,22 @@ export function KeywordChips({ id, title, keywords, locked }: { id: string; titl
       return notify({ message: `“${k}” removed from the title. Shoppers searching for it may not find this listing.`, action: { label: "Undo", onClick: () => setTitle(title, "edited by you") } });
     }
     if (what === "toTerms") {
+      const next = termsText ? `${termsText} ${k}` : k;
+      // Amazon cuts the field at 249 bytes: a search that doesn't fit isn't added (said, not silently dropped)
+      if (bytesOf(next) > SEARCH_TERM_BYTES)
+        return notify({ message: `“${k}” doesn't fit in hidden search terms (${SEARCH_TERM_BYTES} bytes). Make room by editing them, or add it to the title.` });
+      if (own) {
+        flow.setFacts(id, { terms: next }, `added “${k}”`, "terms");
+        return notify({ message: `“${k}” added to hidden search terms.`, action: { label: "Undo", onClick: () => flow.setFacts(id, { terms: termsText }, "edited by you", "terms") } });
+      }
       flow.setKeyword(id, k, "term");
       return notify({ message: `“${k}” added to hidden search terms. Shoppers don't see it, but Amazon uses it to match searches.`, action: { label: "Undo", onClick: () => flow.setKeyword(id, k, "unterm") } });
     }
     if (what === "outTerms") {
+      if (own) {
+        flow.setFacts(id, { terms: termsWithout(termsText, k) }, `removed “${k}”`, "terms");
+        return notify({ message: `“${k}” removed from hidden search terms.`, action: { label: "Undo", onClick: () => flow.setFacts(id, { terms: termsText }, "edited by you", "terms") } });
+      }
       flow.setKeyword(id, k, "unterm");
       return notify({ message: `“${k}” removed from hidden search terms.`, action: { label: "Undo", onClick: () => flow.setKeyword(id, k, "term") } });
     }

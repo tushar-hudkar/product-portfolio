@@ -282,7 +282,10 @@
   display: flex;
   align-items: center;
   gap: var(--pm-space-3);
-  max-width: min(520px, calc(100vw - 32px));
+  /* Sized to its text, up to 520px or the screen minus 16px each side (centring with left: 50% alone would cap it
+     at half the screen and squeeze it on a phone) */
+  width: max-content;
+  max-width: min(520px, calc(100% - 32px));
   padding: var(--pm-space-3) var(--pm-space-3) var(--pm-space-3) var(--pm-space-4);
   border-radius: var(--pm-radius-lg);
   background: var(--pm-neutral-950);
@@ -309,6 +312,25 @@
 }
 .pm-toast__action:hover {
   background: rgb(255 255 255 / 0.2);
+}
+/* Dismiss: a 24px target, quiet until hovered */
+.pm-toast__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: calc(-1 * var(--pm-space-1));
+  border-radius: var(--pm-radius-sm);
+  color: rgb(255 255 255 / 0.75);
+}
+.pm-toast__close:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+.pm-toast__close svg {
+  width: 16px;
+  height: 16px;
 }
 @keyframes pm-toast-in {
   from { opacity: 0; transform: translate(-50%, 8px); }

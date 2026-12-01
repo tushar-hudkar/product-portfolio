@@ -30,6 +30,11 @@ export type Item = {
   /** The seller's own wording for the title or description (typed, or an AI edit they applied). */
   copy?: { title?: string; description?: string; bullets?: string[] };
   /**
+   * The seller's own product details and hidden search terms (2026-12-01). Kept apart from `copy`, so restoring or
+   * regenerating the title and description never wipes them. `termsTake` counts ListAI regenerations of the terms.
+   */
+  facts?: { details?: Record<string, string>; terms?: string; termsTake?: number };
+  /**
    * A shoot request sent to the Do My Shoot app (iOS/Android, same Dresma account). The app guides each
    * missing angle by the marketplace's image rules; photos sync back to this listing automatically.
    */
@@ -608,6 +613,17 @@ function useFlowValue() {
           if (change === "unhide") kw.hidden = k === "*" ? [] : kw.hidden.filter((x) => x !== k);
           // Search terms are part of the listing on Amazon; dismissing a suggestion isn't.
           return { ...it, kw, status: change === "term" || change === "unterm" ? changed(it.status) : it.status };
+        }),
+      /** Product details and hidden search terms: the seller's edits (or ListAI's), waiting for review like any change. */
+      setFacts: (id: string, patch: { details?: Record<string, string>; terms?: string | null; termsTake?: number }, note: string, slot: "details" | "terms") =>
+        patchItems((it) => {
+          if (it.id !== id || it.designer.length) return null;
+          const facts = { ...(it.facts ?? {}) };
+          if (patch.details) facts.details = { ...(facts.details ?? {}), ...patch.details };
+          if (patch.terms === null) delete facts.terms;
+          else if (patch.terms !== undefined) facts.terms = patch.terms;
+          if (patch.termsTake !== undefined) facts.termsTake = patch.termsTake;
+          return { ...it, facts, edits: { ...(it.edits ?? {}), [slot]: note }, status: changed(it.status) };
         }),
       /** Back to the wording the listing had on Amazon (undoable). */
       restoreCopy: (id: string) =>

@@ -140,6 +140,14 @@ const statusMeta: Record<Status, { label: string; tone: Tone }> = {
 
 export function StatusBadge({ status }: { status: Status }) {
   const m = statusMeta[status];
+  // With Pro touch: our team's work, so it wears Pro touch's pink (purple stays ListAI's)
+  if (status === "designer")
+    return (
+      <span className="pm-badge pmb-badge--pro">
+        <span className="pm-badge__dot" aria-hidden="true" />
+        {m.label}
+      </span>
+    );
   return (
     <Badge tone={m.tone} dot>
       {m.label}

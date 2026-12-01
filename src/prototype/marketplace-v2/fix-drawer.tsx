@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, CircleCheck, Coins, Info, Zap } from "lucide-react";
+import { ArrowLeft, ChevronDown, CircleCheck, Coins, Info, Zap } from "lucide-react";
 import { Button, cx } from "../marketplace/components/ui";
 import { Checkbox, Switch, Tooltip } from "../marketplace/components/controls";
-import { Drawer } from "../marketplace/components/overlay";
+import { Drawer, Popover } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
 import { actionFor, fixOrder, fixes, gainOf, parts, unitsOf, type FixId, type Tier } from "./data";
 import { fixConfig, useFlow, type FixConfig } from "./store";
@@ -17,6 +17,19 @@ export type FixRequest = { ids: string[]; fix: FixId | "all"; title: string };
  * AI only, and free: human work is Pro touch, ordered separately, so "Fix with ListAI" always means AI.
  * Opened from a listing's quick view, it's a second step of that panel: Back returns to the listing.
  */
+/** A listing in the fix panel: photo, name and the score this run would give it. */
+function ListingCard({ id, cfg }: { id: string; cfg: FixConfig }) {
+  const flow = useFlow();
+  const p = flow.product(id);
+  return (
+    <span className="pmb-fixwho__card">
+      <Thumb size={32} name={p.name} />
+      <span className="pm-title-sm pmb-ellipsis">{p.name}</span>
+      <Lift from={flow.liveScore(id)} to={flow.planFor(id, cfg).after} />
+    </span>
+  );
+}
+
 export function FixDrawer({
   request,
   onClose,
@@ -63,7 +76,6 @@ export function FixDrawer({
     <Drawer
       open
       onClose={onClose}
-      width={600}
       title={
         onBack ? (
           <span className="pmb-drawerback">
@@ -105,23 +117,35 @@ export function FixDrawer({
         {/* Who */}
         <section>
           <p className="pm-overline">{ids.length === 1 ? "1 listing" : `${ids.length} listings`}</p>
-          <ul className="pmb-plan__list">
-            {(showAll ? ids : ids.slice(0, 4)).map((id) => {
-              const p = flow.product(id);
-              return (
-                <li key={id}>
-                  <Thumb size={32} name={p.name} />
-                  <span className="pm-title-sm pmb-ellipsis">{p.name}</span>
-                  <Lift from={flow.liveScore(id)} to={flow.planFor(id, cfg).after} />
-                </li>
-              );
-            })}
-          </ul>
-          {ids.length > 4 && (
-            <button className="pmb-link" onClick={() => setShowAll((s) => !s)}>
-              {showAll ? "Show fewer" : `Show all ${ids.length}`}
-            </button>
-          )}
+          {/* One listing as a card; the rest behind "Show all", an overlay to scan and close, so the decision (what
+              ListAI creates, then Improve) stays in view */}
+          <div className={cx("pmb-fixwho", showAll && "is-open")}>
+            <div className="pmb-fixwho__box">
+              <ListingCard id={ids[0]} cfg={cfg} />
+              {ids.length > 1 && (
+                <button type="button" className="pmb-link pmb-fixwho__all" aria-expanded={showAll} aria-controls="fixwho-list" onClick={() => setShowAll(true)}>
+                  Show all {ids.length} <ChevronDown aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            {/* "Show all": the same box opens downward over the panel, with every listing; Show fewer, Esc or a click
+                outside closes it */}
+            <Popover open={showAll} onClose={() => setShowAll(false)} className="pmb-fixwho__pop">
+              <div className="pmb-fixwho__box is-head">
+                <span className="pm-title-sm">{ids.length} listings</span>
+                <button type="button" className="pmb-link pmb-fixwho__all" aria-expanded={showAll} aria-controls="fixwho-list" onClick={() => setShowAll(false)}>
+                  Show fewer <ChevronDown aria-hidden="true" className="is-flip-y" />
+                </button>
+              </div>
+              <ul className="pmb-fixwho__list" id="fixwho-list">
+                {ids.map((id) => (
+                  <li key={id}>
+                    <ListingCard id={id} cfg={cfg} />
+                  </li>
+                ))}
+              </ul>
+            </Popover>
+          </div>
         </section>
 
         {(done.length > 0 || topUp.length > 0 || wasApproved) && (
@@ -167,7 +191,7 @@ export function FixDrawer({
                     <span className="pm-caption">
                       {n} listing{n > 1 ? "s" : ""}
                       {f !== "aplus" && f !== "title" && f !== "video" && items !== n ? ` · ${items} ${fixes[f].short}` : ""} ·{" "}
-                      <span className="pmb-ai-text">{lo === hi ? `+${hi}` : `+${lo}–${hi}`} pts</span>
+                      <span className="pmb-ai-text">{lo === hi ? `+${hi}` : `+${lo} to +${hi}`} pts</span>
                     </span>
                   </span>
                   <span className="pmb-fix__cr">Free</span>

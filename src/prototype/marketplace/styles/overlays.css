@@ -25,6 +25,22 @@
   place-items: stretch end;
   padding: 0;
 }
+/* One panel handing over to the next: backdrop and panel stay put, only the content moves (see Drawer) */
+.pm-overlay--drawer.is-handoff,
+.pm-overlay--drawer.is-handoff > .pm-drawer {
+  animation: none;
+}
+.pm-overlay--drawer.is-handoff > .pm-drawer {
+  overflow: hidden;
+}
+.pm-overlay--drawer.is-handoff > .pm-drawer > * {
+  animation: pm-swap-in 220ms var(--pm-ease) backwards;
+}
+.pm-overlay--drawer.is-handoff.is-back > .pm-drawer > * {
+  animation-name: pm-swap-back;
+}
+@keyframes pm-swap-in { from { opacity: 0; transform: translateX(16px); } }
+@keyframes pm-swap-back { from { opacity: 0; transform: translateX(-16px); } }
 @keyframes pm-fade { from { opacity: 0; } }
 @keyframes pm-rise { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 @keyframes pm-slide { from { transform: translateX(24px); opacity: 0.4; } }

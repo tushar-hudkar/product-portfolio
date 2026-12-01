@@ -8,7 +8,7 @@
  * ranges with the method stated, changes are "after", never "because of".
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BarChart3, ChevronRight, Download, Lock, Star, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BarChart3, ChevronRight, Eye, Download, Lock, Star, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button, cx } from "../marketplace/components/ui";
 import { Drawer, Modal } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
@@ -533,7 +533,6 @@ export function InsightsPanel({ id, focus, onClose }: { id?: string; focus?: "at
       <Drawer
         open
         onClose={onClose}
-        width={600}
         title={view ? "Insights" : "Catalogue insights"}
         description={view ? flow.product(view).name : `All listings on Amazon.in · ${WINDOW}`}
         actions={
@@ -579,17 +578,31 @@ export function InsightsPanel({ id, focus, onClose }: { id?: string; focus?: "at
    stays. Blue = learn/information in this prototype, the same tint as the connect page's guidance panel.
    Every number is the panel's own (same rows, same totals), so the strip never says what the panel doesn't. */
 
+/** Revealed once per visit: coming back from a listing doesn't blur it again. */
+let stripShown = false;
+
 export function InsightsStrip() {
   const flow = useFlow();
   const [open, setOpen] = useState<null | "all" | "attention">(null);
+  // Blurred on arrival: right after an import the score is the story, and revenue shouldn't sit open on a shared
+  // screen. One click shows it, in place.
+  const [shown, setShownState] = useState(stripShown);
+  const sideRef = useRef<HTMLDivElement>(null);
+  const reveal = () => {
+    stripShown = true;
+    setShownState(true);
+    // The link goes away, so focus moves to what replaced it
+    setTimeout(() => sideRef.current?.querySelector<HTMLElement>(".pmb-instrip__cta")?.focus(), 0);
+  };
   const { rows } = catalogueRows(flow);
   const now = totalOf(rows, "now");
   const prev = totalOf(rows, "prev");
   const low = runningLow(rows).length;
   const season = seasonSubs(rows)[0];
+  const hidden = rows.length > 0 && !shown;
 
   return (
-    <section className="pmb-instrip" aria-labelledby="instrip-t">
+    <section className={cx("pmb-instrip", hidden && "is-hidden")} aria-labelledby="instrip-t">
       <span className="pmb-instrip__icon" aria-hidden="true">
         <BarChart3 />
       </span>
@@ -598,8 +611,9 @@ export function InsightsStrip() {
           Insights
         </h2>
         {rows.length ? (
-          <ul className="pmb-instrip__facts">
-            <li>
+          // While hidden the numbers are blurred and out of reach (not read out, not focusable)
+          <ul className="pmb-instrip__facts" aria-hidden={hidden || undefined} inert={hidden}>
+            <li className="pmb-instrip__lead">
               Last 30 days: <strong>{inr(now.revenue)}</strong> revenue{" "}
               {/* The change is spelled out, so "+12%" never floats without saying against what */}
               {Math.abs(change(now.revenue, prev.revenue)) < 1 ? (
@@ -626,14 +640,24 @@ export function InsightsStrip() {
         ) : (
           <p className="pmb-instrip__facts">Insights start once a listing is live on Amazon.</p>
         )}
-        <p className="pm-caption pmb-instrip__access">
-          <Lock aria-hidden="true" /> Visible to admins and managers
-        </p>
+        {hidden && <p className="pm-sr-only">Sales, stock and season numbers are hidden. Use View insights to show them.</p>}
       </div>
       {rows.length > 0 && (
-        <Button variant="secondary" className="pmb-instrip__cta" onClick={() => setOpen("all")} aria-haspopup="dialog">
-          Open Insights
-        </Button>
+        <div className="pmb-instrip__side" ref={sideRef}>
+          <p className="pm-caption pmb-instrip__access">
+            <Lock aria-hidden="true" /> <span className="pmb-instrip__accesslong">Visible to admins and managers</span>
+            <span className="pmb-instrip__accessshort">Admins and managers only</span>
+          </p>
+          {hidden ? (
+            <button type="button" className="pmb-link pmb-instrip__reveal" onClick={reveal}>
+              <Eye aria-hidden="true" /> View insights
+            </button>
+          ) : (
+            <button type="button" className="pmb-link pmb-instrip__cta" onClick={() => setOpen("all")} aria-haspopup="dialog">
+              Open Insights <ArrowRight aria-hidden="true" />
+            </button>
+          )}
+        </div>
       )}
       {open && <InsightsPanel focus={open === "attention" ? "attention" : undefined} onClose={() => setOpen(null)} />}
     </section>

@@ -23,7 +23,7 @@ import { BulletsField, CopyField, type CopyOrigin } from "./copy-field";
 import { KeywordChips } from "./keywords";
 import { CategoryField } from "./category";
 import { DesktopNote, useIsMobile } from "./mobile";
-import { detailsFor, idsFor, offerFor, searchTermsFor, variationsFor } from "./facts";
+import { detailsFor, idsFor, offerFor, variationsFor } from "./facts";
 import { Identifiers, ProductDetails, SearchTerms, SyncLine, VariationsField } from "./product-facts";
 import { insightsFor } from "./insights";
 import { infographicTextFor, savedInfographicText } from "./infographic-text";
@@ -216,35 +216,54 @@ function EditorPage({ id }: { id: string }) {
       </Tooltip>
     );
 
+  // Pro touch status: a full-width strip that belongs to the header and sticks with it, so the seller always knows
+  // why editing is paused, what's being revised, or that a delivery waits for review. Title line, then the detail.
+  const revising = it.revising?.length ?? 0;
+  const endsLabel = flow.revisionOf(id, it.expert[0] ?? "video").endsLabel;
+  const status = pro ? (
+    <p className="pmb-edstatus" role="status">
+      <span>
+        <strong className="pmb-edstatus__title">
+          <Lock aria-hidden="true" /> With Pro touch until {it.pro?.due}.
+        </strong>
+        <span>
+          Our team is working from this version, so editing is paused.
+          {it.status === "approved" ? " Your approved changes still go live with your next publish." : ""}
+        </span>
+      </span>
+    </p>
+  ) : revising > 0 ? (
+    // A revision pauses only the part being changed; the strip says which, and that the rest stays editable
+    <p className="pmb-edstatus is-rev" role="status">
+      <span>
+        <strong className="pmb-edstatus__title">
+          <Clock aria-hidden="true" /> Revision in progress: {listOf(it.revising!.map((r) => partLabel(r.f)))} · back by {it.revising![0].due}.
+        </strong>
+        <span>Our team is changing only {revising > 1 ? "these" : "this"}; you can keep editing the rest of the listing.</span>
+      </span>
+    </p>
+  ) : it.proUnreviewed ? (
+    // After delivery: what our team made waits for the seller's review, with the free-changes window
+    <p className="pmb-edstatus is-done" role="status">
+      <span>
+        <strong className="pmb-edstatus__title">
+          <Gem aria-hidden="true" /> Pro touch delivered.
+        </strong>
+        <span>Review what our team made, then approve it.{endsLabel ? ` Free changes, 2 per part, until ${endsLabel}.` : ""}</span>
+      </span>
+    </p>
+  ) : null;
+
   return (
     <div className="pmb-ed">
-      <EditorHeader id={id} cta={proCta} />
+      <div className="pmb-ed__top">
+        <EditorHeader id={id} cta={proCta} />
+        {status}
+      </div>
 
       <div className="pmb-ed__main">
       {rejected && <RejectionPanel id={id} />}
       {it.resubmitted && openedRejected === id && <ResubmittedNote id={id} onNext={(n) => { setOpenedRejected(n); flow.openEditor(n); }} />}
-      {pro && (
-        <p className="pmb-prolock" role="status">
-          <Lock aria-hidden="true" />
-          <span>
-            <strong>With Pro touch until {it.pro?.due}.</strong> Our team is working from this version, so editing is paused.
-            {it.status === "approved" ? " Your approved changes still go live with your next publish." : ""}
-          </span>
-        </p>
-      )}
-      {/* A revision pauses only the part being changed; the banner says which, and that the rest stays editable */}
-      {!pro && (it.revising?.length ?? 0) > 0 && (
-        <p className="pmb-prolock is-rev" role="status">
-          <Clock aria-hidden="true" />
-          <span>
-            <strong>
-              Revision in progress: {listOf(it.revising!.map((r) => partLabel(r.f)))} · back by {it.revising![0].due}.
-            </strong>{" "}
-            Our team is changing only {it.revising!.length > 1 ? "these" : "this"}; you can keep editing the rest of the listing.
-          </span>
-        </p>
-      )}
-
       <div className="pmb-editor__grid">
         {/* Gallery + A+ */}
         {/* No heading: the images explain themselves; the empty slots carry their points */}
@@ -345,7 +364,7 @@ function EditorPage({ id }: { id: string }) {
             </div>
             {a.aplus !== "none" ? (
               <>
-                <p className="pm-caption">{a.aplus === "premium" ? "Premium A+ · up to 7 modules · 25 points" : "Basic A+ · up to 5 modules · 20 points"}</p>
+                <p className="pm-caption">{a.aplus === "premium" ? "Premium A+ · up to 7 modules · 25 pts" : "Basic A+ · up to 5 modules · 20 pts"}</p>
                 {/* A recreated A+ next to its original: Amazon shows one A+, so the seller compares and keeps one */}
                 {remadeA?.original && (
                   <>
@@ -464,8 +483,8 @@ function EditorPage({ id }: { id: string }) {
                 </ol>
               </BulletsField>
 
-              <ProductDetails rows={detailsFor(p.name, kit.name, copyDone)} issue={detail} resolved={it.resolved} flagged={!!flagOf("detail")} />
-              <SearchTerms terms={copyDone ? searchTermsFor(p.name, rawTitle) : undefined} />
+              <ProductDetails id={id} rows={detailsFor(p.name, kit.name, copyDone)} issue={detail} resolved={it.resolved} flagged={!!flagOf("detail")} locked={frozen || rejected || mobile} />
+              <SearchTerms id={id} title={rawTitle} copyDone={copyDone} keywords={kws} locked={frozen || rejected || mobile} />
             </div>
           ) : (
             <div>
@@ -632,8 +651,10 @@ function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
   useEffect(() => {
     const el = headRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => el.parentElement?.style.setProperty("--pmb-ed-head", `${el.offsetHeight}px`));
-    ro.observe(el);
+    // The sticky block is the header plus any Pro touch status strip under it
+    const box = el.parentElement?.classList.contains("pmb-ed__top") ? el.parentElement : el;
+    const ro = new ResizeObserver(() => box.parentElement?.style.setProperty("--pmb-ed-head", `${box.offsetHeight}px`));
+    ro.observe(box);
     return () => ro.disconnect();
   }, []);
   const back = backLabel[flow.state.back];

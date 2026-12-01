@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { ArrowRight, Camera, ChevronDown, ChevronRight, CircleCheck, Clock, Gem, Info, Lock, RefreshCw, Search, TrendingDown, TrendingUp, Upload, X } from "lucide-react";
 import { Button, cx, scoreBand } from "../marketplace/components/ui";
 import { Checkbox, Segmented, Tooltip } from "../marketplace/components/controls";
-import { Drawer, Modal } from "../marketplace/components/overlay";
+import { Drawer, Modal, markDrawerBack } from "../marketplace/components/overlay";
 import { useToast } from "../marketplace/components/toast";
 import { actionFor, allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, kitOf, listingBrands, proTouchWhat, revisionWaits, scoreOf, titlesFor, type Assets, type FixId } from "./data";
 import { useFlow } from "./store";
@@ -369,6 +369,7 @@ export function Catalogue() {
               ? {
                   label: flow.product(fixFrom).name,
                   go: () => {
+                    markDrawerBack();
                     setFix(null);
                     setPeek(fixFrom);
                     setFixFrom(null);
@@ -642,7 +643,7 @@ function Recommendations({
               </p>
               <ul className="pmb-rec__impact">
                 <li>
-                  <strong>{r.range}</strong> points{r.ids.length > 1 ? " each" : ""}
+                  <strong>{r.range}</strong> pts{r.ids.length > 1 ? " each" : ""}
                 </li>
                 <li>
                   <strong>{r.credits}</strong> credits · 48 hours
@@ -727,7 +728,7 @@ function Recommendations({
               ))}
           </span>
           <span className="pmb-recs__chev">
-            {open ? "Hide" : "Show all"} <ChevronDown className={cx(open && "is-flip-y")} aria-hidden="true" />
+            {open ? "Hide" : "Show"} <ChevronDown className={cx(open && "is-flip-y")} aria-hidden="true" />
           </span>
         </button>
       </h2>
@@ -782,7 +783,7 @@ function Recommendations({
               </p>
               <ul className="pmb-rec__impact">
                 <li>
-                  <strong>{r.range}</strong> points{r.ids.length > 1 ? " each" : ""}
+                  <strong>{r.range}</strong> pts{r.ids.length > 1 ? " each" : ""}
                 </li>
                 {r.up > 0 && (
                   // "Band" is the score range shown in Listing health; the tip spells it out for a first-time reader
@@ -817,8 +818,8 @@ function Recommendations({
         ))}
       </ol>
       {recs.length > 3 && (
-        <button className="pmb-link pmb-recs__more" onClick={() => setMore((m) => !m)}>
-          {more ? "Show fewer" : `Show ${recs.length - 3} more`} <ChevronDown className={cx(more && "is-flip-y")} aria-hidden="true" />
+        <button className="pmb-link pmb-recs__more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+          {more ? "Show fewer" : `Show all ${recs.length}`} <ChevronDown className={cx(more && "is-flip-y")} aria-hidden="true" />
         </button>
       )}
       </>
@@ -882,7 +883,6 @@ function QuickView({
     <Drawer
       open
       onClose={onClose}
-      width={500}
       title={p.name}
       description={`${flow.idLabel(id)} · ${titlesFor(p, it.index).before}`}
       footer={
@@ -910,6 +910,21 @@ function QuickView({
         </>
       }
     >
+      {/* Pro touch: the same pink strip as the product page, pinned to the top of the panel while it scrolls. One line,
+          the detail behind the info icon (on touch screens, where tips are off, it shows as a second line) */}
+      {pro && (
+        <div className="pmb-peekstrip" role="status">
+          <span className="pmb-peekstrip__title">
+            <Lock aria-hidden="true" /> With Pro touch until {it.pro?.due}.
+          </span>
+          <Tooltip side="bottom" content="Our team is working from this version, so editing is paused.">
+            <button type="button" className="pmb-info pmb-peekstrip__info" aria-label="Our team is working from this version, so editing is paused.">
+              <Info aria-hidden="true" />
+            </button>
+          </Tooltip>
+          <span className="pmb-peekstrip__more">Our team is working from this version, so editing is paused.</span>
+        </div>
+      )}
       {/* What the listing is, first: category, brand and status as chips under the title (same style as the product page header).
           Category opens the picker, Brand opens Details; any check card drops to a full-width line under the chips. */}
       {/* Status first, on its own line */}
@@ -1071,8 +1086,8 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
         ))}
       </ul>
       {ids.length > 4 && (
-        <button className="pmb-link" onClick={() => setShowAll((s) => !s)}>
-          {showAll ? "Show fewer" : `Show all ${ids.length}`}
+        <button className="pmb-link pmb-recs__more" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
+          {showAll ? "Show fewer" : `Show all ${ids.length}`} <ChevronDown className={cx(showAll && "is-flip-y")} aria-hidden="true" />
         </button>
       )}
       <div className="pmb-bulkpro__notes">

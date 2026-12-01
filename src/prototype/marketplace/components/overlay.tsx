@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cx } from "./ui";
@@ -35,6 +35,8 @@ function useDialogBehaviour(open: boolean, onClose: () => void) {
       const open = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
       if (el?.getAttribute("aria-modal") === "true" && open.length > 1 && open[open.length - 1] !== el) return;
       if (e.key === "Escape") {
+        // A pop-up open inside this dialog (e.g. the listings overlay in the fix panel) closes first, not the dialog
+        if (el?.querySelector(".pm-popover")) return;
         e.stopPropagation();
         onClose();
       }
@@ -126,13 +128,45 @@ type DrawerProps = {
   children: ReactNode;
 };
 
-export function Drawer({ open, onClose, title, description, actions, footer, width = 560, children }: DrawerProps) {
+/** Every side panel is this wide (2026-12-01), so moving from one panel to the next never changes its size. */
+export const PANEL_WIDTH = 500;
+
+/**
+ * Moving from one side panel straight to another (2026-12-02), e.g. a listing's quick view to "Improve this
+ * listing" and Back again: the backdrop and the white panel stay where they are and only the content slides
+ * across, forward from the right and back from the left. Before, the old panel and its backdrop vanished and the
+ * new ones faded in from nothing, so the page behind blinked on every step. A panel that closes and another that
+ * opens in the same update count as one handoff.
+ */
+let drawerClosedAt = -Infinity;
+/** Which panel closed last: React's dev mode mounts each panel twice, and a panel's own re-mount isn't a handoff. */
+let drawerClosedBy = "";
+let nextDrawerBack = false;
+/** Call just before swapping to the previous panel, so its content slides in from the left (going back). */
+export function markDrawerBack() {
+  nextDrawerBack = true;
+}
+
+export function Drawer({ open, onClose, title, description, actions, footer, width = PANEL_WIDTH, children }: DrawerProps) {
   const layer = useLayer();
   const ref = useDialogBehaviour(open, onClose);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const id = useId();
-  if (!open || !layer) return null;
+  const shown = open && !!layer;
+  // Runs after the old panel is gone and before the new one paints, so the class is in place before any animation starts
+  useLayoutEffect(() => {
+    if (!shown) return;
+    const handoff = drawerClosedBy !== id && performance.now() - drawerClosedAt < 80;
+    if (handoff) overlayRef.current?.classList.add("is-handoff", nextDrawerBack ? "is-back" : "is-forward");
+    if (handoff || drawerClosedBy !== id) nextDrawerBack = false;
+    return () => {
+      drawerClosedAt = performance.now();
+      drawerClosedBy = id;
+    };
+  }, [shown, id]);
+  if (!shown) return null;
   return createPortal(
-    <div className="pm-overlay pm-overlay--drawer" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={overlayRef} className="pm-overlay pm-overlay--drawer" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} className="pm-drawer" style={{ width }}>
         <div className="pm-drawer__head">
           <div className="pm-drawer__titles">

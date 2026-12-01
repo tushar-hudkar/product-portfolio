@@ -117,12 +117,13 @@ function WorkspaceHead({ onOpen }: { onOpen: (d: Dialog) => void }) {
           Sync<span className="pm-hide-sm"> with Seller Central</span>
         </Button>
         <span className="pm-anchor">
-          <Button size="sm" variant="primary" icon={<Plus />} iconAfter={<ChevronDown />} onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen}>
+          {/* Outline, not black: the page's main actions live in its sections (Review, Publish, Apply all) */}
+          <Button size="sm" variant="secondary" icon={<Plus />} iconAfter={<ChevronDown />} onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen}>
             Add listings
           </Button>
           <Popover open={addOpen} onClose={() => setAddOpen(false)} align="end" className="pmb-add-pop">
             {[
-              { id: "import" as const, icon: <MarketMark size={18} />, t: "Import more from Seller Central", d: "New, inactive or draft listings not in Dresma yet", tag: "Recommended" },
+              { id: "import" as const, icon: <MarketMark size={18} />, t: "Import more from Seller Central", d: "New, inactive or draft listings not in Dresma yet" },
               { id: "upload" as const, icon: <ImageUp aria-hidden="true" />, t: "Upload product photos", d: "ListAI writes the listing from your photos" },
               { id: "csv" as const, icon: <FileSpreadsheet aria-hidden="true" />, t: "Bulk upload", d: "Spreadsheet + images, for many SKUs at once" },
             ].map((o) => (
@@ -136,9 +137,9 @@ function WorkspaceHead({ onOpen }: { onOpen: (d: Dialog) => void }) {
               >
                 <span className="pmb-add-opt__icon">{o.icon}</span>
                 <span>
-                  <span className="pm-title-sm">
-                    {o.t} {o.tag && <span className="pmb-pill">{o.tag}</span>}
-                  </span>
+                  {/* No "Recommended": many sellers and agencies start without a Seller Central account, so no
+                      way in is right for everyone */}
+                  <span className="pm-title-sm">{o.t}</span>
                   <span className="pm-caption">{o.d}</span>
                 </span>
               </button>
@@ -259,7 +260,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
 
   if (designer > 0) {
     steps.push(
-      <Step key="designer" tone="ai" icon={<Clock />} title={`${designer} listing${designer > 1 ? "s" : ""} with Pro touch`} text="Our team delivers within 48 hours, then the work joins your review. Pro touch always meets the score benchmark.">
+      <Step key="designer" tone="pro" icon={<Clock />} title={`${designer} listing${designer > 1 ? "s" : ""} with Pro touch`} text="Our team delivers within 48 hours, then the work joins your review. Pro touch always meets the score benchmark.">
         <Button size="sm" onClick={() => { flow.deliverDesigners(); notify({ message: "Pro touch delivered and waiting for your review." }); }}>
           Simulate delivery
         </Button>
@@ -286,7 +287,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   );
 }
 
-function Step({ tone, icon, title, text, children }: { tone: "ok" | "warn" | "danger" | "ai" | "info"; icon: React.ReactNode; title: string; text: string; children?: React.ReactNode }) {
+function Step({ tone, icon, title, text, children }: { tone: "ok" | "warn" | "danger" | "ai" | "info" | "pro"; icon: React.ReactNode; title: string; text: string; children?: React.ReactNode }) {
   return (
     <div className={cx("pmb-step", `is-${tone}`)}>
       <span className="pmb-step__icon" aria-hidden="true">
@@ -734,10 +735,10 @@ function DataFlow({ count, total }: { count: number; total: number }) {
 
 
 /* ── Importing: the listing page builds itself behind the progress popup ──────────
-   The seller lands on the page their listings are going to, as a skeleton in its real layout.
-   After "Run in background", rows turn into real listings as they arrive; Listing health and
-   ListAI recommendations stay skeletons until scoring and ranking finish, so no half-made score
-   is ever shown. The shimmer stops under "reduce motion" (global rule in components.css). */
+   The seller lands on the page their listings are going to, as a skeleton in its real layout, under a progress
+   dialog that stays until the import is done (2026-12-01: no "Run in background"; it can't be closed or skipped,
+   because the page behind has nothing to act on yet). It closes itself and the score reveal plays. No half-made
+   score is ever shown. The shimmer stops under "reduce motion" (global rule in components.css). */
 
 const SCORE_STEP = 3; // "Scoring against each category's guidelines"
 const RANK_STEP = 4; // "Ranking what to fix first"
@@ -746,7 +747,6 @@ function Importing() {
   const { shell } = useFlow();
   const notify = useToast();
   const [step, setStep] = useState(0);
-  const [inBg, setInBg] = useState(false);
   const total = maayka.length;
   // Listings land one at a time during the first steps; all 24 are in before scoring starts
   const [count, setCount] = useState(0);
@@ -771,7 +771,7 @@ function Importing() {
 
   const current = scanSteps[Math.min(step, scanSteps.length - 1)];
   // While the popup is up, the page behind is pure skeleton: only the title and account line are real
-  const quiet = !inBg;
+  const quiet = true;
   const sk = (text: ReactNode, w: number, h = 12) => (quiet ? <span className="pm-skel pmb-sk is-inline" style={{ width: w, height: h }} /> : text);
 
   return (
@@ -789,17 +789,6 @@ function Importing() {
             </span>
           </div>
         </div>
-        {inBg && (
-          <div className="pmb-importing__note" role="status">
-            <Spinner size={14} />
-            <span className="pm-caption">
-              <strong>Importing and scoring</strong> · {current}
-            </span>
-            <button className="pmb-link" onClick={() => setInBg(false)}>
-              Show progress
-            </button>
-          </div>
-        )}
       </div>
 
 
@@ -910,15 +899,20 @@ function Importing() {
         </div>
       </section>
 
-      {!inBg && (
+      {/* Can't be closed: no ×, Esc or outside click; it closes itself when everything is scored and ranked */}
         <Modal
           open
           size="md"
-          className="pmb-auth-modal"
-          onClose={() => setInBg(true)}
+          className="pmb-auth-modal pmb-importing__modal"
+          onClose={() => {}}
+          hideClose
           title="Importing and scoring"
-          description="About a minute for most catalogues. You can leave; we'll notify you."
-          footer={<Button onClick={() => setInBg(true)}>Run in background</Button>}
+          description="About a minute for most catalogues. This closes by itself when your listings are ready."
+          footer={
+            <p className="pmb-importing__status" tabIndex={-1} data-autofocus>
+              <Spinner size={14} /> {step >= RANK_STEP ? "Ranking what to fix first…" : step >= SCORE_STEP ? "Scoring your listings…" : "Analysing your listings…"}
+            </p>
+          }
         >
           <div className="pmb-auth">
             <DataFlow count={count} total={total} />
@@ -932,7 +926,6 @@ function Importing() {
             </ol>
           </div>
         </Modal>
-      )}
     </div>
   );
 }

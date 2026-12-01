@@ -56,7 +56,6 @@ export function APlusTextEditor({ id, onClose }: { id: string; onClose: () => vo
     <Drawer
       open
       onClose={onClose}
-      width={520}
       title="Edit A+ text"
       description="Type the exact words. ListAI lays them into the same modules and design."
       footer={

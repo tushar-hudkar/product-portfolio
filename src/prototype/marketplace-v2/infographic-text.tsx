@@ -180,7 +180,6 @@ export function InfographicTextEditor({ id, imgKey, onClose }: { id: string; img
     <Drawer
       open
       onClose={onClose}
-      width={520}
       title="Edit infographic text"
       description="Type the exact words. ListAI re-renders the image with them, letter for letter, in the same design."
       footer={

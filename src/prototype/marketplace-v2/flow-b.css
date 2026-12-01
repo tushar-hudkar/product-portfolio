@@ -1589,12 +1589,6 @@
 .pmb-aplusbox__opt.is-pro .pmb-aplusbox__meta { color: var(--pm-text-secondary); }
 
 /* Locked while our team works */
-.pmb-prolock {
-  display: flex; gap: var(--pm-space-3); align-items: flex-start; margin: 0 0 var(--pm-space-6);
-  padding: var(--pm-space-3) var(--pm-space-4); border-radius: var(--pm-radius-md);
-  background: var(--pm-surface-subtle); font-size: var(--pm-text-sm); color: var(--pm-text);
-}
-.pmb-prolock svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .pmb-rail__proorder { display: grid; gap: 4px; padding: var(--pm-space-4); border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle); }
 .pmb-rail__proorder .pm-title-sm { margin-bottom: 4px; }
 .pmb-rail__proorder .pmb-link { justify-self: start; margin-top: var(--pm-space-2); }
@@ -2219,8 +2213,6 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 /* No separator: the score follows the status (or the "Changed on Amazon" note) 24px below */
 .pmb-peek__status + .pmb-peek__score, .pmb-peek__status + .pmb-note + .pmb-peek__score { margin-top: var(--pm-space-6); }
 /* Locked for Pro touch: the lock and the "With Pro touch until …" line take the Pro touch pink */
-.pmb-root .pmb-prolock > svg { color: var(--pmb-pro); }
-.pmb-root .pmb-prolock strong { color: var(--pmb-pro-text); }
 
 /* Listing score: smaller number; bar segments meet in a straight join; reach text on two lines */
 .pmb-lscore__num strong { font-size: 22px; }
@@ -2284,7 +2276,6 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-revpanel__note { min-height: 72px; resize: vertical; font: inherit; font-size: var(--pm-text-sm); padding: var(--pm-space-2) var(--pm-space-3); }
 .pmb-revpanel .pm-btn { justify-self: end; }
 /* Product page banner while a part is being revised: the Pro touch pink on the clock and the bold line */
-.pmb-prolock.is-rev > svg { color: var(--pmb-pro); }
 
 /* ── Extras (more assets from our team; no score change) ── */
 .pmb-extras { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pm-space-2); }
@@ -2915,3 +2906,155 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 @media (prefers-reduced-motion: reduce) { .pm-floating { animation: none; } }
 /* Floating panels live in the page's scrolling area, positioned against it */
 .pmb-root .pm-main { position: relative; }
+
+/* ── Insights strip, round 2 (2026-12-01) ──
+   The access line moves to the right, above the button (one line less); revenue leads on its own line, and the stock
+   and season facts share the second line, both starting at the same left edge. Blurred until "View insights". */
+.pmb-instrip__side { flex: none; display: grid; justify-items: end; gap: var(--pm-space-2); }
+.pmb-instrip__side .pmb-instrip__access { margin: 0; }
+.pmb-root .pmb-instrip__facts .pmb-instrip__lead { flex-basis: 100%; }
+.pmb-instrip.is-hidden .pmb-instrip__facts { filter: blur(6px); user-select: none; pointer-events: none; }
+.pmb-instrip__reveal { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-semibold); color: var(--pm-text); text-decoration: underline; text-underline-offset: 3px; }
+.pmb-instrip__reveal svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: no-preference) { .pmb-instrip__facts { transition: filter var(--pm-duration) var(--pm-ease); } }
+@media (max-width: 767px) {
+  .pmb-instrip__side { width: 100%; justify-items: stretch; }
+  .pmb-instrip__side .pmb-instrip__access { justify-content: flex-start; }
+  .pmb-instrip__reveal { justify-content: center; }
+}
+
+/* Product page: the listing name in medium weight, so it reads as a title without shouting */
+.pmb-root .pmb-ed__title h1 { font-weight: var(--pm-weight-medium); }
+.pmb-instrip__accessshort { display: none; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Tablet: the short wording keeps the right column narrow, so the facts get the room */
+  .pmb-instrip__accesslong { display: none; }
+  .pmb-instrip__accessshort { display: inline; }
+}
+
+/* Product details in edit mode (2026-12-01): label column + input; rows owned elsewhere say where to change them */
+.pmb-specs.pmb-specs--edit > div { align-items: start; padding: 4px 0; }
+.pmb-specs--edit dt { padding-top: 8px; }
+.pmb-specs--edit dd { display: grid; gap: 4px; min-width: 0; }
+.pmb-specs--edit dd > span:first-child { padding-top: 8px; }
+.pmb-specs__where { display: block; }
+
+/* Pro touch status sticks under the product header while scrolling (2026-12-01). The wrapper carries the page's
+   background above the banner, so content never shows in the gap between the header and the banner. */
+
+/* "With Pro touch" status in Pro touch's pink, on the listings table, quick view and product page (2026-12-01) */
+.pmb-root .pmb-badge--pro { background: var(--pmb-pro-soft); color: var(--pmb-pro-text); }
+.pmb-root .pmb-badge--pro .pm-badge__dot { background: var(--pmb-pro); }
+.pmb-root .pmb-rail__proorder > .pm-title-sm > svg { color: var(--pmb-pro); }
+/* Parts our team is making ("48h" thumbnails) in Pro touch's pink too */
+.pmb-root .pmb-slot.is-expert { border-color: #f6c6dc; background: var(--pmb-pro-soft); color: var(--pmb-pro-text); }
+/* Next steps: "N listings with Pro touch" in Pro touch's pink */
+.pmb-root .pmb-step.is-pro { border-left-color: var(--pmb-pro); }
+.pmb-root .pmb-step.is-pro .pmb-step__icon { background: var(--pmb-pro-soft); color: var(--pmb-pro-text); }
+
+/* ── Product page top (2026-12-01): header + Pro touch status strip, sticky together, full width ── */
+.pmb-ed__top { grid-area: head; position: sticky; top: 0; z-index: 6; }
+.pmb-ed__top > .pmb-ed__head { position: static; }
+.pmb-edstatus { margin: 0; display: flex; align-items: flex-start; gap: var(--pm-space-3); padding: var(--pm-space-3) var(--pm-space-8); background: var(--pmb-pro-soft); border-bottom: 1px solid #f6c6dc; font-size: var(--pm-text-sm); color: var(--pm-text); }
+.pmb-edstatus > svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--pmb-pro); }
+.pmb-edstatus > span { display: grid; gap: 2px; }
+.pmb-edstatus strong { color: var(--pmb-pro-text); font-weight: var(--pm-weight-semibold); }
+@media (max-width: 1023px) { .pmb-edstatus { padding: var(--pm-space-3) var(--pm-space-6); } }
+@media (max-width: 767px) {
+  /* Phone: the header scrolls away (it wraps to two rows); the status strip alone stays pinned */
+  .pmb-ed__top { position: static; display: contents; }
+  .pmb-root .pmb-ed { grid-template-areas: "head" "status" "rail" "main"; }
+  .pmb-edstatus { grid-area: status; position: sticky; top: 0; z-index: 6; padding: var(--pm-space-3) var(--pm-space-4); }
+}
+/* Centred across the full width (the designer's call): icon beside a centred two-line block */
+.pmb-edstatus { justify-content: center; align-items: center; text-align: center; }
+.pmb-edstatus > span { justify-items: center; }
+/* The icon sits on the title line, right before "With Pro touch…", so the two read as one */
+.pmb-edstatus__title { display: inline-flex; align-items: center; gap: 6px; }
+.pmb-edstatus__title > svg { flex: none; width: 16px; height: 16px; color: var(--pmb-pro); }
+
+/* ── Icon alignment rule (2026-12-01): an icon beside a heading + supporting text aligns to the TOP of the heading,
+   not the middle of the block (the designer's call), so the icon reads with the heading it labels. Action buttons
+   on the right stay vertically centred on the row. ── */
+.pmb-root .pmb-step { align-items: flex-start; }
+.pmb-root .pmb-step__act { align-self: center; }
+.pmb-root .pmb-instrip { align-items: flex-start; }
+.pmb-root .pmb-instrip__side { align-self: center; }
+.pmb-root .pmb-rec, .pmb-root .pmb-recs__photos { align-items: start; }
+.pmb-root .pmb-rec__act { align-self: center; }
+/* Fix panel rows: checkbox and price line up with the heading's first line, the icon tile with its top */
+.pmb-root .pmb-fix { align-items: start; }
+.pmb-root .pmb-fix > .pm-check, .pmb-root .pmb-fix > label:first-child { margin-top: 8px; }
+.pmb-root .pmb-fix__cr, .pmb-root .pmb-fix > :last-child { align-self: start; margin-top: 7px; }
+/* Connection check and the Dresma home cards follow the same rule: icon on the heading's first line */
+.pmb-root .pmb-int li { align-items: flex-start; }
+.pmb-root .pmb-int li > svg { margin-top: 1px; }
+.pmb-root .pmb-int li.is-warn { align-items: center; } /* one line beside a button: centred on the button */
+.pmb-root .pm-quick__item { align-items: flex-start; }
+.pmb-root .pm-project { align-items: start; }
+.pmb-root .pm-project > :not(:first-child):not(:nth-child(2)) { align-self: center; }
+
+/* "Open Insights" as a text link with an arrow (the designer's call), the same style as "View insights" */
+.pmb-root .pmb-instrip__cta { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; width: auto; padding: 0; border: 0; background: none; font-size: var(--pm-text-sm); font-weight: var(--pm-weight-semibold); color: var(--pm-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pmb-root .pmb-instrip__cta svg { width: 16px; height: 16px; transition: transform var(--pm-duration-fast) var(--pm-ease); }
+.pmb-root .pmb-instrip__cta:hover svg { transform: translateX(2px); }
+@media (max-width: 767px) { .pmb-root .pmb-instrip__cta { width: auto; justify-self: start; } }
+@media (prefers-reduced-motion: reduce) { .pmb-root .pmb-instrip__cta svg { transition: none; } }
+
+/* Import progress: a status line where the button was (it can't be closed or sent to the background) */
+.pmb-importing__status { margin: 0; display: inline-flex; align-items: center; gap: var(--pm-space-2); font-size: var(--pm-text-sm); color: var(--pm-text-secondary); outline: none; }
+.pmb-importing__modal .pm-modal__foot { justify-content: flex-start; }
+/* Links in the Insights strip share one underline: 1px, 3px below the text, the same at rest and on hover */
+.pmb-root .pmb-instrip__link, .pmb-root .pmb-instrip__cta, .pmb-root .pmb-instrip__reveal { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pmb-root .pmb-instrip__link:hover { text-decoration-thickness: 1px; }
+
+/* Quick view: Pro touch strip pinned to the top of the panel body (2026-12-01), the product page's pink */
+.pmb-peekstrip { position: sticky; top: calc(-1 * var(--pm-space-5)); z-index: 3; margin: calc(-1 * var(--pm-space-5)) calc(-1 * var(--pm-space-6)) var(--pm-space-4); padding: var(--pm-space-3) var(--pm-space-6); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; background: var(--pmb-pro-soft); border-bottom: 1px solid #f6c6dc; font-size: var(--pm-text-sm); }
+.pmb-peekstrip__title { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--pm-weight-semibold); color: var(--pmb-pro-text); }
+.pmb-peekstrip__title > svg { width: 16px; height: 16px; flex: none; color: var(--pmb-pro); }
+.pmb-peekstrip .pm-tip { display: inline-flex; }
+.pmb-peekstrip__info { color: var(--pmb-pro-text); }
+.pmb-peekstrip__more { display: none; flex-basis: 100%; text-align: center; color: var(--pm-text); }
+/* Touch and narrow screens: tips are off app-wide, so the detail shows as a second line instead of the icon */
+@media (hover: none), (max-width: 639px) {
+  .pmb-peekstrip .pm-tip { display: none; }
+  .pmb-peekstrip__more { display: block; }
+}
+/* Quick view strip: 16px info icon like the others; its tip opens leftward from the icon so it never pokes out of
+   the panel (a centred tip near the edge made the panel scroll sideways) */
+.pmb-root .pmb-peekstrip__info { width: 24px; height: 24px; display: inline-grid; place-items: center; }
+.pmb-root .pmb-peekstrip__info svg { width: 16px; height: 16px; }
+.pmb-root .pmb-peekstrip .pm-tip--bottom .pm-tip__bubble { left: auto; right: 0; transform: translate(0, 4px); width: 260px; white-space: normal; }
+.pmb-root .pmb-peekstrip .pm-tip:hover .pm-tip__bubble, .pmb-root .pmb-peekstrip .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+
+/* ── Fix panel (2026-12-01): same width as the quick view; full-width main button; one listing + "View all" ── */
+.pmb-root .pmb-fixfoot { grid-template-columns: minmax(0, 1fr); }
+.pmb-root .pmb-fixfoot > .pm-btn { grid-column: 1; grid-row: auto; width: 100%; justify-content: center; margin-top: var(--pm-space-2); }
+.pmb-fixwho { display: grid; gap: var(--pm-space-2); position: relative; }
+.pmb-fixwho__card { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: var(--pm-space-3); padding: var(--pm-space-2) var(--pm-space-3); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); background: var(--pm-surface); }
+.pmb-fixwho__all { justify-self: start; font-size: var(--pm-text-sm); }
+.pmb-root .pm-popover.pmb-fixwho__pop { left: 0; right: 0; top: 0; width: auto; padding: 0; display: flex; flex-direction: column; max-height: min(420px, 60vh); }
+.pmb-fixwho__head { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-3); padding: var(--pm-space-3) var(--pm-space-3) var(--pm-space-2) var(--pm-space-4); border-bottom: 1px solid var(--pm-border); }
+.pmb-fixwho__head .pm-title-sm { margin: 0; }
+.pmb-fixwho__list { list-style: none; margin: 0; padding: var(--pm-space-3); display: grid; gap: var(--pm-space-2); overflow-y: auto; overscroll-behavior: contain; }
+
+/* Fix panel, round 2 (2026-12-01): "Free" sits on the panel's right edge (no empty column after it); the listings
+   are one full-width box with "View all" inside it, and that box opens downward as an overlay */
+.pmb-root .pmb-fix { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.pmb-root .pmb-fix__cr { justify-self: end; }
+.pmb-fixwho { position: relative; }
+.pmb-fixwho__box { display: flex; align-items: center; gap: var(--pm-space-3); min-height: 52px; padding: var(--pm-space-2) var(--pm-space-3); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); background: var(--pm-surface); }
+.pmb-fixwho__box > .pmb-fixwho__card { flex: 1; min-width: 0; padding: 0; border: 0; background: none; }
+.pmb-fixwho__box > .pmb-fixwho__all { flex: none; margin-left: auto; font-size: var(--pm-text-sm); }
+.pmb-root .pm-popover.pmb-fixwho__pop { left: 0; right: 0; top: 0; width: auto; padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: min(440px, 62vh); border-radius: var(--pm-radius-md); animation: none; }
+.pmb-fixwho__pop .pmb-fixwho__box.is-head { border: 0; border-bottom: 1px solid var(--pm-border); border-radius: 0; justify-content: space-between; }
+.pmb-fixwho__pop .pmb-fixwho__box.is-head .pm-title-sm { margin: 0; }
+.pmb-fixwho__pop .pmb-fixwho__list { padding: 0; gap: 0; }
+.pmb-fixwho__pop .pmb-fixwho__list li + li { border-top: 1px solid var(--pm-border); }
+.pmb-fixwho__pop .pmb-fixwho__list .pmb-fixwho__card { border: 0; border-radius: 0; padding: var(--pm-space-2) var(--pm-space-3); }
+
+/* Every "Show all N / Show fewer" link carries the same chevron (2026-12-02) */
+.pmb-root .pmb-link.pmb-fixwho__all,
+.pmb-root .pmb-link.pmb-recs__more { display: inline-flex; align-items: center; gap: 4px; }
+.pmb-fixwho__all svg, .pmb-recs__more svg { width: 14px; height: 14px; flex: none; }
+.pmb-fixwho__all svg.is-flip-y { transform: rotate(180deg); }
