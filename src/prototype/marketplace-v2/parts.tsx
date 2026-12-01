@@ -273,6 +273,8 @@ export function ImageTile({
           src={img.src}
           title={img.title ?? "Product features"}
           features={img.features ?? []}
+          copy={img.copy}
+          flip={(img.layout ?? 0) % 2 === 1}
         />
       ) : img.kind === "video" ? (
         <>
@@ -312,38 +314,50 @@ function MadeAsset({ src, label }: { src: string; label: string }) {
   );
 }
 
-/** An infographic in the same layout as the brand's own feature sheets: product on the left, four features on the right. */
+/**
+ * An infographic in the same layout as the brand's own feature sheets: product on one side, features on the other.
+ * With `copy` it shows exactly those words (a headline and callouts, each with an optional line), which is how a
+ * ListAI infographic re-renders after "Edit text". `flip` puts the product on the right (a regenerated design).
+ */
 export function FeatureCard({
   src,
   title,
   features,
+  copy,
+  flip,
 }: {
   src: string;
   title: string;
   features: string[];
+  copy?: { headline: string; callouts: { title: string; line: string }[] };
+  flip?: boolean;
 }) {
+  const rows = copy ? copy.callouts.slice(0, 6) : features.slice(0, 4).map((f) => ({ title: f, line: "" }));
   return (
     <span
-      className="pmb-feat"
+      className={cx("pmb-feat", copy && "has-copy", flip && "is-swap", rows.length > 4 && "is-dense")}
       role="img"
-      aria-label={`${title} infographic: ${features.join(", ")}`}
+      aria-label={`${copy?.headline ?? title} infographic: ${rows.map((r) => (r.line ? `${r.title}, ${r.line}` : r.title)).join("; ")}`}
     >
-      <span className="pmb-feat__h">Product features</span>
+      <span className="pmb-feat__h">{copy?.headline ?? "Product features"}</span>
       <span className="pmb-feat__body">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt="" />
         <span className="pmb-feat__list">
-          {features.slice(0, 4).map((f) => (
-            <span key={f} className="pmb-feat__row">
+          {rows.map((r) => (
+            <span key={r.title} className="pmb-feat__row">
               <span className="pmb-feat__dot">
                 <CircleCheck aria-hidden="true" />
               </span>
-              {f}
+              <span className="pmb-feat__txt">
+                <span className="pmb-feat__t">{r.title}</span>
+                {r.line && <span className="pmb-feat__l">{r.line}</span>}
+              </span>
             </span>
           ))}
         </span>
       </span>
-      <span className="pmb-feat__foot">{title}</span>
+      {!copy && <span className="pmb-feat__foot">{title}</span>}
     </span>
   );
 }
@@ -443,12 +457,18 @@ export function APlusPreview({
   brand = "Maayka",
   variant = 0,
   onOpen,
+  copy,
+  flip,
 }: {
   name: string;
   brand?: string;
   variant?: number;
   /** Opens the large viewer at this image (0 = banner, 1–3 = modules). Without it the images aren't clickable. */
   onOpen?: (index: number) => void;
+  /** Exact words (typed by the seller, or read from their original A+). */
+  copy?: { headline: string; modules: { t: string; d: string }[] };
+  /** A recreated layout: the banner on the right. */
+  flip?: boolean;
 }) {
   const c = itemFor(name);
   void variant; // kept so regenerated A+ can vary later
@@ -469,7 +489,7 @@ export function APlusPreview({
         }
       : {};
   return (
-    <div className="pmb-aplusmod" aria-label="A+ content preview">
+    <div className={cx("pmb-aplusmod", flip && "is-swap")} aria-label="A+ content preview">
       <div className="pmb-aplusmod__hero">
         <span {...open(0)} className={cx("pmb-aplusmod__banner", onOpen && "pmb-aplusmod__open")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -478,7 +498,7 @@ export function APlusPreview({
         <div>
           <p className="pmb-aplusmod__brand">{brand.toLowerCase()}</p>
           <p className="pmb-aplusmod__h">
-            {c.short}, made for {c.occasion.toLowerCase()}
+            {copy?.headline ?? `${c.short}, made for ${c.occasion.toLowerCase()}`}
           </p>
           <p className="pmb-aplusmod__p">{name}</p>
         </div>
@@ -489,8 +509,8 @@ export function APlusPreview({
             <div {...open(i + 1)}>
               <ImageTile img={c.img} className="pmb-aplusmod__img" />
             </div>
-            <p className="pmb-aplusmod__t">{c.t}</p>
-            <p className="pmb-aplusmod__d">{c.d}</p>
+            <p className="pmb-aplusmod__t">{copy?.modules[i]?.t ?? c.t}</p>
+            <p className="pmb-aplusmod__d">{copy?.modules[i]?.d ?? c.d}</p>
           </div>
         ))}
       </div>

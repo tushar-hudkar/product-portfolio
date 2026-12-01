@@ -436,6 +436,8 @@ export type Img = {
   generated?: boolean;
   title?: string;
   features?: string[];
+  /** Exact words for a drawn infographic (typed by the seller or read from their original). */
+  copy?: { headline: string; callouts: { title: string; line: string }[] };
 };
 
 /** The gallery a set of assets produces. Anything beyond what the listing started with is marked as new. */

@@ -2749,7 +2749,6 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-filters__btn.is-active, .pmb-filters__btn[aria-expanded="true"] { border-color: var(--pm-neutral-950, #111); }
 .pmb-filters__count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--pm-radius-full); background: var(--pm-neutral-950, #111); color: #fff; font-size: 11px; font-weight: var(--pm-weight-semibold); }
 
-.pmb-root .pm-popover.pmb-filters__panel { width: 360px; max-height: min(520px, calc(100dvh - 200px)); overflow-y: auto; padding: 0; }
 .pmb-filters__head { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-3); padding: var(--pm-space-4) var(--pm-space-4) var(--pm-space-2); }
 .pmb-filters__head .pm-title-sm { margin: 0; }
 .pmb-filters__sec { display: grid; gap: var(--pm-space-2); padding: var(--pm-space-3) var(--pm-space-4); }
@@ -2780,7 +2779,6 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
   .pmb-filters__btn { width: 36px; padding: 0; justify-content: center; position: relative; }
   .pmb-filters__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .pmb-filters__count { position: absolute; top: -6px; right: -6px; }
-  .pmb-root .pm-popover.pmb-filters__panel { width: calc(100vw - 32px); }
 }
 /* A choice with no listings under the other filter stays clickable but quiet (secondary text, dashed chip) */
 .pmb-fltchip.is-zero { border-style: dashed; color: var(--pm-text-secondary); }
@@ -2793,7 +2791,6 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
   .pmb-table__bar .pmb-search { order: 1; flex: 1; }
   .pmb-table__bar .pmb-filters { order: 2; }
   .pmb-table__bar .pmb-filters.pm-anchor { position: static; }
-  .pmb-root .pm-popover.pmb-filters__panel { left: var(--pm-space-4); right: var(--pm-space-4); width: auto; top: calc(100% - var(--pm-space-2)); }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   /* Tablet: the search box gives up width so title, tabs, search and Filters stay on one row */
@@ -2857,3 +2854,64 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 /* ListAI group once it's done: a single line with a check, so the group keeps its place */
 .pmb-recs__done { margin: 0; display: flex; align-items: flex-start; gap: 6px; font-size: var(--pm-text-sm); color: var(--pm-text); }
 .pmb-recs__done svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+
+/* ── Edit infographic text (2026-12-01): headline + up to 4 callouts, checked like bullet points ── */
+.pmb-ifx { display: grid; gap: var(--pm-space-6); }
+.pmb-ifx__field { display: grid; gap: var(--pm-space-2); }
+.pmb-ifx__label { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pm-space-3); }
+.pmb-ifx__callouts { border: 0; margin: 0; padding: 0; display: grid; gap: var(--pm-space-2); min-width: 0; }
+.pmb-ifx__callouts legend { padding: 0; margin-bottom: var(--pm-space-2); }
+.pmb-ifx__callouts > .pm-caption { margin: 0; }
+.pmb-ifx__callouts ol { list-style: none; margin: var(--pm-space-2) 0 0; padding: 0; display: grid; gap: var(--pm-space-3); }
+.pmb-ifx__callout { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--pm-space-3); align-items: start; padding: var(--pm-space-3); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); }
+.pmb-ifx__n { width: 24px; height: 24px; display: grid; place-items: center; margin-top: 6px; border-radius: var(--pm-radius-full); background: var(--pm-surface-subtle, #f6f6f7); font-size: var(--pm-text-xs); font-weight: var(--pm-weight-semibold); color: var(--pm-text); }
+.pmb-ifx__pair { display: grid; gap: 4px; min-width: 0; }
+.pmb-ifx__title { font-weight: var(--pm-weight-medium); }
+.pmb-ifx__clear { margin-top: 8px; font-size: var(--pm-text-xs); }
+.pmb-ifx__facts { display: grid; gap: var(--pm-space-2); }
+.pmb-ifx__facts h3, .pmb-ifx__facts .pm-caption { margin: 0; }
+.pmb-ifx__chips { list-style: none; margin: var(--pm-space-1) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--pm-space-2); }
+.pmb-ifx__chips .pmb-chipbtn { display: inline-flex; align-items: center; gap: 4px; }
+.pmb-ifx__chips .pmb-chipbtn svg { width: 14px; height: 14px; }
+.pmb-ifx__chips .pmb-chipbtn:disabled { opacity: 1; color: var(--pm-text-secondary); border-style: dashed; cursor: not-allowed; }
+.pmb-ifx__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-3); width: 100%; flex-wrap: wrap; }
+.pmb-ifx__foot .pm-caption { margin: 0; }
+.pmb-ifx__acts { display: flex; gap: var(--pm-space-2); }
+@media (max-width: 767px) {
+  .pmb-ifx__acts { width: 100%; }
+  .pmb-ifx__acts .pm-btn { flex: 1; justify-content: center; }
+}
+/* Every callout row keeps the Clear column, so inputs line up whether a row is filled or empty */
+.pmb-ifx__callout { grid-template-columns: 24px minmax(0, 1fr) 40px; }
+.pmb-ifx__clear { justify-self: end; }
+
+/* Drawn infographic with exact words (recreated, or after Edit text): title + one line per callout */
+.pmb-feat.has-copy { grid-template-rows: auto 1fr; }
+.pmb-feat.is-swap .pmb-feat__body > img { order: 2; }
+.pmb-feat__txt { display: grid; gap: 0.6cqw; min-width: 0; }
+.pmb-feat__t { font-weight: var(--pm-weight-semibold); }
+.pmb-feat__l { font-size: clamp(6px, 3.4cqw, 11px); font-weight: var(--pm-weight-regular); color: #555; line-height: 1.25; }
+.pmb-feat.has-copy .pmb-feat__list { gap: 5cqw; }
+.pmb-feat.has-copy.is-dense .pmb-feat__list { gap: 3cqw; }
+.pmb-feat.is-dense .pmb-feat__l { font-size: clamp(6px, 3cqw, 10px); }
+.pmb-ifx__add { display: inline-flex; align-items: center; gap: 4px; justify-self: start; font-size: var(--pm-text-sm); }
+.pmb-ifx__add svg { width: 14px; height: 14px; }
+.pmb-ifx__callout.is-module { grid-template-columns: 24px minmax(0, 1fr); }
+/* Recreated A+ layout: banner on the right, so the new version is visibly a new build next to the original */
+.pmb-aplusmod.is-swap .pmb-aplusmod__hero { grid-template-columns: 1fr 1.3fr; }
+.pmb-aplusmod.is-swap .pmb-aplusmod__banner { order: 2; }
+/* A recreated infographic adds an 8th thumbnail: the row fits 8 across on desktop (phone already wraps in 4s) */
+@media (min-width: 768px) { .pmb-slots:has(> li:nth-child(8)) { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+
+/* ── Floating panels (2026-12-01): above the page, never clipped by a card; header and footer stay in view ── */
+.pm-floating { position: absolute; z-index: 40; display: flex; flex-direction: column; background: var(--pm-surface); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg); box-shadow: var(--pm-shadow-md); animation: pm-rise var(--pm-duration-fast) var(--pm-ease); overflow: hidden; }
+.pmb-root .pm-floating.pmb-filters__panel { width: 360px; max-width: calc(100% - 32px); }
+.pmb-filters__inner { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.pmb-filters__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.pmb-filters__head { flex: none; border-bottom: 1px solid var(--pm-border); padding-bottom: var(--pm-space-3); }
+.pmb-filters__body > .pmb-filters__sec:first-child { border-top: 0; }
+.pmb-root .pmb-filters__foot { position: static; flex: none; }
+@media (max-width: 639px) { .pmb-root .pm-floating.pmb-filters__panel { width: auto; max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .pm-floating { animation: none; } }
+/* Floating panels live in the page's scrolling area, positioned against it */
+.pmb-root .pm-main { position: relative; }

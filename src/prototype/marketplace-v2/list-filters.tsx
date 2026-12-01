@@ -6,10 +6,10 @@
  * you pick, with how many listings each choice holds. Categories are grouped by department (Women, Men, Kids), the
  * way a fashion catalogue is browsed, and only the ones the catalogue actually has are shown.
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, SlidersHorizontal } from "lucide-react";
 import { cx } from "../marketplace/components/ui";
-import { Popover } from "../marketplace/components/overlay";
+import { FloatingPanel } from "../marketplace/components/overlay";
 
 export type FilterOption = { value: string; count: number };
 
@@ -32,6 +32,7 @@ export function ListFilters({
   results: number;
 }) {
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   const btnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const active = Number(!!brand) + Number(!!category);
@@ -39,9 +40,14 @@ export function ListFilters({
   // Opening moves focus into the panel; closing puts it back on the button
   const wasOpen = useRef(false);
   useEffect(() => {
-    if (open) panelRef.current?.querySelector<HTMLElement>("button[aria-pressed='true'], button")?.focus();
-    else if (wasOpen.current) btnRef.current?.focus();
-    wasOpen.current = open;
+    // The panel mounts a frame after opening (it measures where to float first), so focus moves on the next tick
+    if (open) {
+      const t = setTimeout(() => panelRef.current?.querySelector<HTMLElement>("button[aria-pressed='true'], button")?.focus(), 30);
+      wasOpen.current = true;
+      return () => clearTimeout(t);
+    }
+    if (wasOpen.current) btnRef.current?.focus();
+    wasOpen.current = false;
   }, [open]);
 
   const groups = [...new Set(categories.map((c) => c.value.split(" › ")[0]))].map((g) => ({
@@ -68,8 +74,8 @@ export function ListFilters({
           </span>
         )}
       </button>
-      <Popover open={open} onClose={() => setOpen(false)} align="end" className="pmb-filters__panel">
-        <div ref={panelRef} role="group" aria-label="Filter listings">
+      <FloatingPanel anchor={btnRef} open={open} onClose={close} align="end" className="pmb-filters__panel" label="Filter listings">
+        <div ref={panelRef} className="pmb-filters__inner">
           <div className="pmb-filters__head">
             <p className="pm-title-sm">Filter listings</p>
             {active > 0 && (
@@ -86,6 +92,8 @@ export function ListFilters({
             )}
           </div>
 
+          {/* Only the choices scroll; the title and Done always stay in view */}
+          <div className="pmb-filters__body">
           {brands.length > 1 && (
             <section className="pmb-filters__sec" aria-labelledby="flt-brand">
               <h3 id="flt-brand" className="pm-overline">
@@ -130,6 +138,8 @@ export function ListFilters({
             ))}
           </section>
 
+          </div>
+
           <div className="pmb-filters__foot">
             <span className="pm-caption" aria-live="polite">
               {results} listing{results === 1 ? "" : "s"}
@@ -139,7 +149,7 @@ export function ListFilters({
             </button>
           </div>
         </div>
-      </Popover>
+      </FloatingPanel>
     </span>
   );
 }

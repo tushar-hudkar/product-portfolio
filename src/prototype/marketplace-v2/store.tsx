@@ -11,6 +11,9 @@ export type Stage = "catalogue" | "review" | "editor";
 export type Status = "new" | "generating" | "review" | "designer" | "approved" | "publishing" | "live" | "error";
 export type Source = "amazon" | "upload" | "csv";
 
+/** Parts that can be recreated as an editable ListAI version. */
+export type Remakeable = "infographic" | "aplus";
+
 export type Item = {
   id: string;
   index: number;
@@ -47,6 +50,12 @@ export type Item = {
   proUnreviewed?: boolean;
   /** Extras from our team: don't change the score, don't lock the listing. One open order at a time. */
   extras?: { order?: { items: Partial<Record<ExtraKind, number>>; credits: number; due: string; note: string }; delivered: { items: Partial<Record<ExtraKind, number>>; at: string }[] };
+  /**
+   * An infographic or A+ imported from Amazon, recreated by ListAI as an editable version (2026-12-01). The new one
+   * sits next to the original so the seller can compare; `original: false` once they delete the original.
+   * Same content, so the score doesn't change. Amazon shows one A+ per listing, so for A+ the new one is what publishes.
+   */
+  remade?: Partial<Record<Remakeable, { original: boolean; live?: boolean }>>;
   /** Fixes that are live on Amazon. */
   live: FixId[];
   /** Fixes made by our experts: always meet the benchmark. */
@@ -170,6 +179,14 @@ export function assetsOf(s: State, id: string, pending: boolean): Assets {
   const attempt = (f: FixId) => (tries[f] = (tries[f] ?? -1) + 1);
   for (const f of ordered(it.live)) a = applyFix(a, f, it.tier, genLoss(it.index, it.lv + r(f) + attempt(f), f, q(f)));
   if (pending) for (const f of ordered(it.fixed)) a = applyFix(a, f, it.tier, genLoss(it.index, it.variant + r(f) + attempt(f), f, q(f)));
+  // A recreated infographic or A+ is made at the benchmark: an original that fell short no longer costs points
+  // (in Dresma straight away; on Amazon once it's published)
+  for (const part of ["infographic", "aplus"] as const)
+    if (it.remade?.[part] && (pending || it.remade[part]!.live) && a.loss[part]) {
+      const loss = { ...a.loss };
+      delete loss[part];
+      a = { ...a, loss };
+    }
   const d = pending ? it.drop : it.liveDrop;
   return d ? dropAssets(a, d, s.start[id]) : a;
 }
@@ -546,6 +563,18 @@ function useFlowValue() {
        * Asset actions on the product page. Every change waits for review and goes live with the next publish,
        * like any other change. Delete can be undone; regenerating and editing AI work is free.
        */
+      /** Recreate an imported infographic or A+ as an editable ListAI version, next to the original. */
+      remake: (id: string, part: Remakeable) =>
+        patchItems((it) => (it.id === id && !it.designer.length && !it.remade?.[part] ? { ...it, remade: { ...(it.remade ?? {}), [part]: { original: true } }, status: changed(it.status) } : null)),
+      /** Set (or clear, with undefined) the recreated version's state: delete the original, delete the new one, or undo either. */
+      setRemade: (id: string, part: Remakeable, value: { original: boolean; live?: boolean } | undefined) =>
+        patchItems((it) => {
+          if (it.id !== id || it.designer.length) return null;
+          const remade = { ...(it.remade ?? {}) };
+          if (value) remade[part] = value;
+          else delete remade[part];
+          return { ...it, remade, status: changed(it.status) };
+        }),
       removeAsset: (id: string, f: FixId) =>
         patchItems((it) => (it.id === id && !it.designer.length ? { ...it, drop: { ...(it.drop ?? {}), [f]: (it.drop?.[f] ?? 0) + 1 }, status: changed(it.status) } : null)),
       restoreAsset: (id: string, f: FixId) =>
@@ -622,7 +651,24 @@ function useFlowValue() {
             if (reject) rejected = true;
             items[it.id] = reject
               ? { ...it, status: "error" }
-              : { ...it, status: it.designer.length ? "designer" : "live", draft: false, live: [...it.live, ...it.fixed], liveDrop: it.drop, lv: it.variant, fixed: [] };
+              : {
+                  ...it,
+                  status: it.designer.length ? "designer" : "live",
+                  draft: false,
+                  live: [...it.live, ...it.fixed],
+                  liveDrop: it.drop,
+                  lv: it.variant,
+                  fixed: [],
+                  // Recreated versions are now on Amazon. Amazon keeps one A+ per listing, so the original A+ is gone
+                  ...(it.remade
+                    ? {
+                        remade: {
+                          ...(it.remade.infographic ? { infographic: { ...it.remade.infographic, live: true } } : {}),
+                          ...(it.remade.aplus ? { aplus: { original: false, live: true } } : {}),
+                        },
+                      }
+                    : {}),
+                };
           });
           const left = Object.values(items).some((it) => it.status === "publishing");
           const next = { ...s, items, rejected, publish: left ? ("running" as const) : ("done" as const) };

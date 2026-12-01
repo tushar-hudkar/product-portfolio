@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, BarChart3, Check, CircleCheck, ChevronDown, ChevronRight, Maximize2, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "lucide-react";
 import { Button, cx, scoreBand } from "../marketplace/components/ui";
-import { Spinner, Switch, Tooltip } from "../marketplace/components/controls";
+import { Segmented, Spinner, Switch, Tooltip } from "../marketplace/components/controls";
 import { useToast } from "../marketplace/components/toast";
 import { Popover } from "../marketplace/components/overlay";
 import { FixDrawer, listOf } from "./fix-drawer";
@@ -26,6 +26,8 @@ import { DesktopNote, useIsMobile } from "./mobile";
 import { detailsFor, idsFor, offerFor, searchTermsFor, variationsFor } from "./facts";
 import { Identifiers, ProductDetails, SearchTerms, SyncLine, VariationsField } from "./product-facts";
 import { insightsFor } from "./insights";
+import { infographicTextFor, savedInfographicText } from "./infographic-text";
+import { aplusTextFor, savedAplusText } from "./aplus-text";
 import { InsightsPanel } from "./insights-panel";
 
 const backLabel = { catalogue: "Amazon Listing", review: "Review" } as const;
@@ -40,6 +42,8 @@ const slots: { key: string; label: string; fix: FixId; pts: string }[] = [
   { key: "life-0", label: "Lifestyle", fix: "lifestyle", pts: "+10" },
   { key: "life-1", label: "Lifestyle", fix: "lifestyle", pts: "+5" },
   { key: "info", label: "Infographic", fix: "infographic", pts: "+15" },
+  // A recreated, editable version of an imported infographic sits right after the original (only when it exists)
+  { key: "info-new", label: "Infographic", fix: "infographic", pts: "" },
   { key: "video", label: "Video", fix: "video", pts: "+15" },
 ];
 
@@ -71,6 +75,8 @@ function EditorPage({ id }: { id: string }) {
   const [fixAll, setFixAll] = useState(false);
   const [photos, setPhotos] = useState(false);
   /** Large image viewer: which set is open (the gallery or A+) and at which image, or null. */
+  /** Which A+ shows when a recreated version sits next to the original. */
+  const [aplusView, setAplusView] = useState<"new" | "original">("new");
   const [viewer, setViewer] = useState<{ set: "gallery" | "aplus"; at: number } | null>(null);
   // Phone: a companion view. Review, approve, one-tap AI fixes and photos work here; editing is on desktop.
   const mobile = useIsMobile();
@@ -82,7 +88,35 @@ function EditorPage({ id }: { id: string }) {
   if (!p || !it) return null;
   const was = flow.liveAssets(id);
   const a = flow.pendingAssets(id);
-  const gallery: Img[] = galleryOf(a, was, it.index, it.variant, p.name, it.regen);
+  // The gallery, plus words the seller typed (a ListAI infographic re-renders with them) and a recreated infographic
+  // next to its original (or in its place once the original is deleted)
+  const remadeInfo = a.infographic ? it.remade?.infographic : undefined;
+  const remadeA = a.aplus !== "none" ? it.remade?.aplus : undefined;
+  const aplusShowsNew = !!remadeA && (aplusView === "new" || !remadeA.original);
+  /** A+ made by ListAI (not imported, not Pro touch): its typed words and regenerated layout show too. */
+  const aplusAi = a.aplus === "basic" && it.fixed.concat(it.live).includes("aplus") && !it.expert.includes("aplus");
+  const base = galleryOf(a, was, it.index, it.variant, p.name, it.regen);
+  /** The product photo a drawn infographic is built around. */
+  const productSrc = base[0]?.src;
+  const gallery: Img[] = base.flatMap((g): Img[] => {
+    if (g.key !== "info") return [g];
+    const typed = g.generated ? savedInfographicText(id, "info") : undefined;
+    const own: Img = typed ? { ...g, real: false, copy: typed, src: productSrc ?? g.src } : g;
+    if (!remadeInfo) return [own];
+    const fresh: Img = {
+      key: "info-new",
+      kind: "infographic",
+      src: productSrc ?? g.src,
+      generated: true,
+      real: false,
+      contain: true,
+      title: g.title,
+      features: g.features,
+      layout: 1 + (it.regen?.infographic ?? 0),
+      copy: savedInfographicText(id, "info-new") ?? infographicTextFor(p.name),
+    };
+    return remadeInfo.original ? [own, fresh] : [fresh];
+  });
   const byKey = Object.fromEntries(gallery.map((g) => [g.key, g]));
   const current = byKey[active] ?? gallery[0];
   // Large viewer: every image in the gallery, in slot order, with its slot name
@@ -228,11 +262,14 @@ function EditorPage({ id }: { id: string }) {
                 <Maximize2 aria-hidden="true" /> View larger
               </button>
             )}
-            {current && <AssetActions id={id} img={current} frozen={frozen || rejected || mobile} />}
+            {current && <AssetActions id={id} img={current} frozen={frozen || rejected || mobile} onShow={setActive} />}
           </div>
           <ul className="pmb-slots">
             {slots.map((s) => {
               const img = byKey[s.key];
+              // The recreated infographic's slot only exists with it; the original's slot goes once it's deleted
+              if (s.key === "info-new" && !img) return null;
+              if (s.key === "info" && !img && remadeInfo && !remadeInfo.original) return null;
               const canGen = !img && !frozen && !mobile && s.fix !== "video" && s.fix !== "angle" && gainOf(a, s.fix) > 0;
               const shooting = !img && s.fix === "angle" && !!it.shoot;
               const canPhoto = !img && !frozen && !rejected && s.fix === "angle";
@@ -309,10 +346,33 @@ function EditorPage({ id }: { id: string }) {
             {a.aplus !== "none" ? (
               <>
                 <p className="pm-caption">{a.aplus === "premium" ? "Premium A+ · up to 7 modules · 25 points" : "Basic A+ · up to 5 modules · 20 points"}</p>
+                {/* A recreated A+ next to its original: Amazon shows one A+, so the seller compares and keeps one */}
+                {remadeA?.original && (
+                  <>
+                    <Segmented<"new" | "original">
+                      label="A+ version"
+                      value={aplusView}
+                      onChange={setAplusView}
+                      options={[
+                        { value: "new", label: "New · ListAI" },
+                        { value: "original", label: "Original" },
+                      ]}
+                    />
+                    <p className="pm-caption">Amazon shows one A+ per listing: the new one replaces your original when you publish. To keep the original, delete the new version.</p>
+                  </>
+                )}
                 <div className="pmb-aplusprev pmb-hoverzone">
                   {/* Each A+ image opens the large viewer too (banner + modules), as does "View larger" */}
-                  <APlusPreview name={p.name} brand={kit.name} variant={it.index + it.variant + (it.regen?.aplus ?? 0)} onOpen={(i) => setViewer({ set: "aplus", at: i })} />
-                  <APlusActions id={id} frozen={frozen || rejected || mobile} />
+                  <APlusPreview
+                    key={aplusShowsNew ? "new" : "original"}
+                    name={p.name}
+                    brand={kit.name}
+                    variant={it.index + it.variant + (it.regen?.aplus ?? 0)}
+                    onOpen={(i) => setViewer({ set: "aplus", at: i })}
+                    copy={aplusShowsNew || aplusAi ? (savedAplusText(id) ?? (aplusShowsNew ? aplusTextFor(p.name) : undefined)) : undefined}
+                    flip={aplusShowsNew ? (1 + (it.regen?.aplus ?? 0)) % 2 === 1 : aplusAi && (it.regen?.aplus ?? 0) % 2 === 1}
+                  />
+                  <APlusActions id={id} frozen={frozen || rejected || mobile} view={aplusView} onView={setAplusView} />
                   <button type="button" className="pmb-stage__zoom pmb-reveal" onClick={() => setViewer({ set: "aplus", at: 0 })}>
                     <Maximize2 aria-hidden="true" /> View larger
                   </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cx } from "./ui";
@@ -188,5 +188,90 @@ export function Popover({
     <div ref={ref} className={cx("pm-popover", align === "end" && "pm-popover--end", className)} role="dialog">
       {children}
     </div>
+  );
+}
+
+/**
+ * A pop-up that floats above the page (2026-12-01): rendered into the page's scrolling area (outside any card), so
+ * no card clips it and it scrolls with the page on its own. It sits under its button (right-aligned with
+ * `align="end"`), keeps to the visible area, and opens upward when there's more room above. Esc or a click outside
+ * closes it.
+ */
+export function FloatingPanel({
+  anchor,
+  open,
+  onClose,
+  align = "end",
+  className,
+  label,
+  children,
+}: {
+  anchor: RefObject<HTMLElement | null>;
+  open: boolean;
+  onClose: () => void;
+  align?: "start" | "end";
+  className?: string;
+  label: string;
+  children: ReactNode;
+}) {
+  const layer = useLayer();
+  const ref = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<{ host: HTMLElement; style: CSSProperties } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const btn = anchor.current;
+      if (!btn) return;
+      // The page's scrolling area: the panel lives in its content, so it moves with the page
+      const host = (btn.closest(".pm-main") as HTMLElement | null) ?? layer;
+      if (!host) return;
+      const a = btn.getBoundingClientRect();
+      const h = host.getBoundingClientRect();
+      const gap = 6;
+      const edge = 16;
+      const visTop = Math.max(h.top, 0);
+      const visBottom = Math.min(h.bottom, window.innerHeight);
+      const below = visBottom - a.bottom - gap - edge;
+      const above = a.top - visTop - gap - edge;
+      const up = below < 320 && above > below;
+      const sx = host.scrollLeft;
+      const sy = host.scrollTop;
+      const narrow = h.width < 640;
+      const x: CSSProperties = narrow
+        ? { left: edge + sx, right: edge - sx }
+        : align === "end"
+          ? { right: Math.max(edge, h.right - a.right) - sx }
+          : { left: Math.max(edge, a.left - h.left) + sx };
+      const y: CSSProperties = up ? { top: a.top - h.top + sy - gap, transform: "translateY(-100%)", maxHeight: above } : { top: a.bottom - h.top + sy + gap, maxHeight: below };
+      setPlace({ host, style: { ...x, ...y } });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!ref.current?.contains(t) && !anchor.current?.contains(t)) onClose();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, layer, anchor, align, onClose]);
+
+  if (!open || !place) return null;
+  return createPortal(
+    <div ref={ref} role="dialog" aria-label={label} className={cx("pm-floating", className)} style={place.style}>
+      {children}
+    </div>,
+    place.host,
   );
 }
