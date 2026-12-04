@@ -600,5 +600,23 @@
 
 /* Brand type in drawn images (v3, 2026-12-05)
    Instrument Sans is ListAI's own typeface. An infographic ListAI draws is the seller's image,
-   so it uses the brand's type, not the app's: Poppins stands in for Maayka's brand font. */
+   so it uses the listing brand's type, not the platform's. Poppins is only a stand-in to make the prototype
+   feel real; it is not Maayka's typeface. */
 .pm.pmb-root.pmv3 .pmb-feat { font-family: var(--pmb-font-brand), system-ui, sans-serif; }
+
+/* Same rule for drawn A+ content (v3, 2026-12-05): an A+ module ListAI draws is listing content,
+   so it uses the listing brand's stand-in type (Poppins), not the platform's Instrument Sans, and
+   the UI's small-text letter spacing doesn't apply. */
+.pm.pmb-root.pmv3 .pmb-aplusmod { font-family: var(--pmb-font-brand), system-ui, sans-serif; }
+.pm.pmb-root.pmv3 .pmb-aplusmod, .pm.pmb-root.pmv3 .pmb-aplusmod * { letter-spacing: 0; }
+
+/* A+ tools sit over the banner photo, not the headline (v3, 2026-12-05)
+   The A+ tools (info + actions) sat top-right, over the module's text column. On touch screens they
+   are always shown, so at 375 they covered the end of the headline's first line. They now sit over
+   the banner photo, like the tools on the main image: top-left, or top-right when the module is
+   flipped (banner on the right). Their menu and tooltip open from the toolbar's left edge so they
+   stay inside the module. */
+.pm.pmb-root.pmv3 .pmb-aplusprev:has(.pmb-aplusmod:not(.is-swap)) > .pmb-stagetools { left: 12px; right: auto; }
+.pm.pmb-root.pmv3 .pmb-aplusprev:has(.pmb-aplusmod:not(.is-swap)) > .pmb-stagetools .pm-popover { left: 0; right: auto; }
+.pm.pmb-root.pmv3 .pmb-aplusprev:has(.pmb-aplusmod:not(.is-swap)) > .pmb-stagetools .pm-tip__bubble { left: -6px; right: auto; transform: translate(0, 4px); }
+.pm.pmb-root.pmv3 .pmb-aplusprev:has(.pmb-aplusmod:not(.is-swap)) > .pmb-stagetools :is(.pm-tip:hover, .pm-tip:focus-within) .pm-tip__bubble { transform: translate(0, 0); }

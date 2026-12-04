@@ -22,7 +22,7 @@ import "./flow-b.css";
 import "./v3.css";
 
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--pm-font-ui", display: "swap" });
-/** The seller's brand type (Maayka in this prototype), used only inside images ListAI draws, never in the app's UI. */
+/** Listing-brand type for images ListAI draws, never the app's UI. Poppins is a stand-in to make the prototype feel real; it is not Maayka's typeface. */
 const brandType = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--pmb-font-brand", display: "swap" });
 
 /**
