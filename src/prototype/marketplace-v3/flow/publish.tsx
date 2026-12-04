@@ -1,0 +1,178 @@
+"use client";
+
+import { useState } from "react";
+import { CalendarClock, CircleCheck, FileUp, ImagePlus, LayoutTemplate, PackagePlus, Rocket, TriangleAlert, Type, Video } from "../core/components/icons";
+import { Button } from "../core/components/ui";
+import { RadioRow } from "../core/components/controls";
+import { Modal } from "../core/components/overlay";
+import { useToast } from "../core/components/toast";
+import { useFlow } from "./store";
+import { Lift, MarketMark } from "./parts";
+import { Diff, fixClaim } from "./rejection";
+import { CLAIM_BULLET, riskyOpen } from "./rejections";
+
+/** Last check before anything touches Amazon: what changes, when, and how to undo it. */
+export function PublishModal({ onClose }: { onClose: () => void }) {
+  const flow = useFlow();
+  const notify = useToast();
+  const [when, setWhen] = useState<"now" | "tonight">("now");
+  const approved = Object.values(flow.state.items).filter((i) => i.status === "approved");
+  // Listings with a costly claim still open when the modal opened; they stay listed (as fixed) once the seller acts.
+  const [checks] = useState(() => approved.filter((i) => riskyOpen(i.id, i.resolved).length > 0).map((i) => i.id));
+  // A costly claim gets its own step first, so the publish step stays about publishing.
+  const [checking, setChecking] = useState<number | null>(checks.length ? 0 : null);
+  const [kept, setKept] = useState<string[]>([]);
+  const advance = (i: number) => setChecking(i + 1 < checks.length ? i + 1 : null);
+
+  if (!approved.length) {
+    return (
+      <Modal open onClose={onClose} title="Nothing to publish" size="sm" footer={<Button onClick={onClose}>Close</Button>}>
+        <p className="pm-body pmb-muted">Approve listings in review first. Only approved changes are published.</p>
+      </Modal>
+    );
+  }
+
+  const created = approved.filter((i) => i.draft).length;
+  const imagesAdded = approved.reduce((a, i) => {
+    const before = flow.liveAssets(i.id);
+    const after = flow.pendingAssets(i.id);
+    return a + Math.max(0, Math.min(3, after.angles) - Math.min(3, before.angles)) + Math.max(0, Math.min(2, after.lifestyle) - Math.min(2, before.lifestyle)) + (after.infographic && !before.infographic ? 1 : 0);
+  }, 0);
+  const count = (f: string) => approved.filter((i) => i.fixed.includes(f as never)).length;
+  const changes = [
+    { icon: <PackagePlus aria-hidden="true" />, n: created, t: "new listings on Amazon" },
+    { icon: <ImagePlus aria-hidden="true" />, n: imagesAdded, t: "images added" },
+    { icon: <Type aria-hidden="true" />, n: count("title"), t: "titles & descriptions" },
+    { icon: <Video aria-hidden="true" />, n: count("video"), t: "product videos" },
+    { icon: <LayoutTemplate aria-hidden="true" />, n: count("aplus"), t: "A+ modules" },
+  ].filter((c) => c.n > 0);
+
+  if (checking !== null) {
+    const id = checks[checking];
+    const issue = riskyOpen(id, flow.state.items[id].resolved)[0] ?? riskyOpen(id)[0];
+    const choose = (how: "reword" | "proof") => {
+      fixClaim(flow, notify, id, how === "reword" ? { how } : { how, value: "lab-test-report.pdf" });
+      setKept((k) => k.filter((x) => x !== id));
+      advance(checking);
+    };
+    return (
+      <Modal
+        open
+        onClose={onClose}
+        size="md"
+        className="pmb-claimmodal pmb-pubmodal"
+        title={checks.length > 1 ? `Check claim ${checking + 1} of ${checks.length} before you publish` : "Check 1 claim before you publish"}
+        description={flow.product(id).name}
+        footer={
+          <>
+            <button
+              className="pmb-link pmb-keepclaim"
+              onClick={() => {
+                setKept((k) => [...new Set([...k, id])]);
+                advance(checking);
+              }}
+            >
+              Keep claim
+            </button>
+            <Button icon={<FileUp />} onClick={() => choose("proof")}>
+              Attach lab report
+            </Button>
+            <Button variant="primary" onClick={() => choose("reword")}>
+              Use safe wording
+            </Button>
+          </>
+        }
+      >
+        <div className="pmb-claimstep">
+          <p className="pm-body">
+            <TriangleAlert className="pmb-warn-icon" aria-hidden="true" /> {issue.risk!.replace(" that needs a lab test report", "")}
+          </p>
+          <Diff before={CLAIM_BULLET} flagged={issue.phrase} after={issue.reworded!} />
+          <p className="pm-caption">This claim is from your original listing.</p>
+        </div>
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      size="md"
+      className="pmb-pubmodal"
+      title={`Publish ${approved.length} listing${approved.length > 1 ? "s" : ""} to Amazon`}
+      description={
+        <span className="pm-inline-icon">
+          <MarketMark /> preeti@maayka.co.in · Amazon.in
+        </span>
+      }
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button
+            variant="primary"
+            icon={when === "now" ? <Rocket /> : <CalendarClock />}
+            onClick={() => {
+              if (when === "tonight") notify({ message: `Scheduled for 2:00 AM. Publishing now so you can see the result.` });
+              flow.startPublish();
+              flow.setStage("catalogue");
+              onClose();
+            }}
+          >
+            {when === "now" ? "Publish now" : "Schedule for 2:00 AM"}
+          </Button>
+        </>
+      }
+    >
+      <div className="pmb-pubm">
+        <div className="pmb-pubm__score">
+          <span className="pm-caption">Catalogue score after publishing</span>
+          <Lift from={flow.score} to={flow.projected} />
+        </div>
+        <ul className="pmb-changes">
+          {changes.map((c) => (
+            <li key={c.t}>
+              {c.icon}
+              <strong>{c.n}</strong> {c.t}
+            </li>
+          ))}
+        </ul>
+        {checks.map((id, i) => {
+          const res = flow.state.items[id].resolved?.[riskyOpen(id)[0]?.id ?? ""];
+          const name = flow.product(id).name;
+          if (!res && !kept.includes(id)) return null;
+          return (
+            <p key={id} className={res ? "pmb-claimline is-ok" : "pmb-claimline"}>
+              {res ? <CircleCheck aria-hidden="true" /> : <TriangleAlert aria-hidden="true" />}
+              <span>
+                {res ? (res.how === "reword" ? `Claim removed from ${name}` : `Lab test report attached for ${name}`) : `${name} keeps its claim. Amazon may reject it.`}
+              </span>
+              <button
+                className="pmb-link"
+                onClick={() => {
+                  if (res) fixClaim(flow, notify, id, null);
+                  setChecking(i);
+                }}
+              >
+                {res ? "Change" : "Review"}
+              </button>
+            </p>
+          );
+        })}
+        <div className="pmb-when" role="radiogroup" aria-label="When to publish">
+          <RadioRow name="when" checked={when === "now"} onChange={() => setWhen("now")}>
+            <span className="pm-title-sm">Publish now</span>
+            <span className="pm-caption">Amazon usually shows changes within 15 minutes.</span>
+          </RadioRow>
+          <RadioRow name="when" checked={when === "tonight"} onChange={() => setWhen("tonight")}>
+            <span className="pm-title-sm pm-inline-icon">
+              <CalendarClock aria-hidden="true" /> Tonight, 2:00 AM
+            </span>
+            <span className="pm-caption">Off-peak, so listings don&apos;t reindex during selling hours.</span>
+          </RadioRow>
+        </div>
+        <p className="pm-caption">Your current versions are saved. You can roll back any listing for 30 days.</p>
+      </div>
+    </Modal>
+  );
+}
