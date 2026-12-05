@@ -90,6 +90,9 @@ export function applyFix(a: Assets, f: FixId, tier: Tier = "basic", loss?: { pts
   // None yet: one ListAI run makes both views (to the 15-pt benchmark), like retouching does both images, so "Fix all"
   // finishes the part. With one already there it adds the second; at two (or below quality) it redoes them. (2026-12-05)
   if (f === "lifestyle") n.lifestyle = a.lifestyle === 0 ? 2 : a.lifestyle < 2 && !a.loss.lifestyle ? a.lifestyle + 1 : Math.max(1, a.lifestyle);
+  // ListAI's lifestyle images come out retouched. Once a listing's photos have been retouched, the new ones count too,
+  // so "ListAI has done all it can" stays true instead of "Retouch 1 more image" appearing after publishing. (2026-12-06)
+  if (f === "lifestyle" && a.retouch > 0) n.retouch = Math.max(a.retouch, Math.min(2, a.angles + n.lifestyle));
   if (f === "video") n.video = Math.max(1, a.video);
   if (f === "infographic") n.infographic = Math.max(1, a.infographic);
   if (f === "aplus") n.aplus = a.aplus === "premium" ? "premium" : tier;
@@ -169,7 +172,12 @@ export const creditsFor = (a: Assets, f: FixId, q: Quality, tier: Tier = "basic"
 export const isPhotoOnly = (f: FixId) => f === "angle";
 
 /** Parts only our team makes: a product video, and Premium A+ (AI builds Basic A+ for free). */
-export const isProOnly = (a: Assets, f: FixId) => f === "video" || (f === "aplus" && a.aplus === "basic");
+// A Basic A+ that's below the benchmark can still be redone free by ListAI, so it isn't Pro-only until it meets the
+// benchmark (then the only step up is Premium, by our team). Before, the breakdown hid the free redo that "ListAI can
+// reach" already counted. (2026-12-06)
+export const isProOnly = (a: Assets, f: FixId) => f === "video" || (f === "aplus" && a.aplus === "basic" && !a.loss.aplus);
+/** The A+ tier a part's next step means: Premium only when that's the sole way up. */
+export const nextTier = (a: Assets, f: FixId): Tier => (isProOnly(a, f) && f === "aplus" ? "premium" : "basic");
 
 /** Pro touch explained once, wherever it's offered. */
 export const proTouchWhat = "Our in-house retouchers, copywriters and video editors work on your listing by hand. Always delivered at the benchmark within 48 hours, and you review it before it goes live.";

@@ -5,6 +5,7 @@ import { useStore as useShellStore } from "../core/store";
 import type { Product } from "../core/data/listing";
 import { issuesFor, type Resolution, type Resolutions } from "./rejections";
 import { applyFix, assetsFor, brandForName, type ExtraKind, categoryFor, creditsFor, fixOrder, gainOf, genLoss, MISBRANDED, scoreOf, type Assets, type Category, type FixId, type Quality, type Tier } from "./data";
+import { draftProducts } from "./catalog";
 
 /** One page (the catalogue) plus two focused full-screen views. No pipeline tabs. */
 export type Stage = "catalogue" | "review" | "editor";
@@ -106,12 +107,16 @@ type State = {
   start: Record<string, Assets>;
   config: FixConfig;
   autoApprove: boolean;
+  /** "Skip 3 draft listings" unticked at import: the drafts come in too, as drafts. */
+  importDrafts?: boolean;
   run: "idle" | "running" | "done";
   runIds: string[];
   lastRun: { ids: string[]; credits: number } | null;
   publish: "idle" | "running" | "done";
   publishFrom: number;
   publishIds: string[];
+  /** Approved listings scheduled to publish tonight at 2:00 AM ("Simulate 2:00 AM" runs it). */
+  scheduled: string[];
   rejected: boolean;
   editorId: string | null;
   reviewId: string | null;
@@ -152,6 +157,7 @@ const initial: State = {
   publish: "idle",
   publishFrom: 0,
   publishIds: [],
+  scheduled: [],
   rejected: false,
   editorId: null,
   reviewId: null,
@@ -234,7 +240,10 @@ const openOf = (s: State, id: string) => {
   const it = s.items[id];
   if (!it || !s.start[id] || it.designer.length) return [];
   const a = assetsOf(s, id, true);
-  return fixOrder.filter((f) => f !== "video" && f !== "angle" && (!it.fixed.includes(f) || f === "lifestyle" || (it.drop?.[f] ?? 0) > 0) && gainOf(a, f, "basic") > 0);
+  // A part ListAI already made is open again when that run landed below the benchmark (an infographic with text
+  // too small, say); the next run is a fresh attempt. Before, only lifestyle could be redone, so a below-benchmark
+  // infographic showed "Fix with ListAI" that did nothing. (2026-12-06)
+  return fixOrder.filter((f) => f !== "video" && f !== "angle" && (!it.fixed.includes(f) || f === "lifestyle" || !!a.loss[f] || (it.drop?.[f] ?? 0) > 0) && gainOf(a, f, "basic") > 0);
 };
 /** Product angles still missing: only the seller can add these (their photos, or Do My Shoot). */
 const photosOf = (s: State, id: string) => {
@@ -302,7 +311,14 @@ function useFlowValue() {
       items[p.id] = newItem(p.id, index, p.name, "amazon", p.id === MISBRANDED ? { brand: "apparel" } : {});
       start[p.id] = assetsFor(p, index);
     });
-    setState((s) => ({ ...s, items, start }));
+    // Drafts from Seller Central, only if the seller chose to import them
+    const drafts = state.importDrafts ? draftProducts() : [];
+    drafts.forEach((p, i) => {
+      const index = shellProducts.length + i;
+      items[p.id] = newItem(p.id, index, p.name, "amazon", { draft: true, sku: `MYK-D0${i + 1}` });
+      start[p.id] = assetsFor(p, index);
+    });
+    setState((s) => ({ ...s, items, start, extra: [...drafts, ...s.extra] }));
   }
 
   const products = useMemo(
@@ -325,6 +341,8 @@ function useFlowValue() {
     const proIssues = (id: string) => proOf(state, id);
     /** Locked while Pro touch is in progress: view only; approved changes can still be published. */
     const withPro = (id: string) => (state.items[id]?.designer.length ?? 0) > 0;
+    /** Approved and waiting for tonight's 2:00 AM publish. */
+    const isScheduled = (id: string) => state.items[id]?.status === "approved" && state.scheduled.includes(id);
     /** Best score with free AI, and with Pro touch on top (video + Premium A+). */
     /** Best score with free AI; then adding the seller's own angle photos; then Pro touch on top (video + Premium A+). */
     const reachOf = (id: string) => {
@@ -413,6 +431,7 @@ function useFlowValue() {
       openIssues,
       proIssues,
       withPro,
+      isScheduled,
       reachOf,
       needsPhotos,
       fixable,
@@ -443,6 +462,7 @@ function useFlowValue() {
       keepBrand: (ids: string[]) =>
         set((s) => ({ items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, ids.includes(k) ? { ...it, brandChecked: true } : it])) })),
       setAutoApprove: (autoApprove: boolean) => set({ autoApprove }),
+      setImportDrafts: (importDrafts: boolean) => set({ importDrafts }),
       setAutoSync: (autoSync: boolean) => set({ autoSync }),
       reauthorize: () => set({ searchTerms: true }),
       /** The seller picked a different category: the listing is re-checked against its rules, so it waits for review. */
@@ -455,6 +475,9 @@ function useFlowValue() {
       startRun: (ids: string[], config: FixConfig, credits: number) => {
         spend(credits);
         set((s) => {
+          // Only listings with something to do under this config: one with nothing left came back "With Pro touch"
+          // (no AI fixes → designer status) though nothing was ordered. (2026-12-06)
+          ids = ids.filter((id) => openOf(s, id).some((f) => config[f].on));
           const items = { ...s.items };
           ids.forEach((id) => (items[id] = { ...items[id], status: "generating" }));
           return { items, config, run: "running", runIds: ids, lastRun: { ids, credits } };
@@ -647,23 +670,32 @@ function useFlowValue() {
         patchItems((it) => (it.id === id && !it.designer.length ? { ...it, edits: { ...(it.edits ?? {}), [slot]: note }, status: changed(it.status) } : null)),
       /** Editor: apply one fix to one listing; the score moves straight away. */
       applyFix: (id: string, f: FixId, tier?: Tier) =>
-        patchItems((it) =>
-          it.id === id && !it.designer.length && (!it.fixed.includes(f) || f === "lifestyle" || f === "aplus")
-            ? { ...it, ...withFixes(it, [f]), tier: f === "aplus" && tier ? tier : it.tier, status: ["new", "live", "approved", "designer"].includes(it.status) ? "review" : it.status }
-            : null,
-        ),
+        setState((s) => {
+          const it = s.items[id];
+          if (!it || it.designer.length) return s;
+          // First run, lifestyle/A+ as before, or a redo of a run that landed below the benchmark (same rule as
+          // openOf), so every "Fix with ListAI" shown actually does something. (2026-12-06)
+          const worth = !it.fixed.includes(f) || f === "lifestyle" || f === "aplus" || !!assetsOf(s, id, true).loss[f];
+          if (!worth) return s;
+          const next: Item = { ...it, ...withFixes(it, [f]), tier: f === "aplus" && tier ? tier : it.tier, status: ["new", "live", "approved", "designer"].includes(it.status) ? "review" : it.status };
+          return { ...s, items: { ...s.items, [id]: next } };
+        }),
 
-      startPublish: () =>
+      /** Publish now: the given approved listings (default: every approved one). Leaves the schedule. */
+      startPublish: (only?: string[]) =>
         setState((s) => {
           const items = { ...s.items };
           const ids: string[] = [];
           for (const id in items)
-            if (items[id].status === "approved") {
+            if (items[id].status === "approved" && (!only || only.includes(id))) {
               items[id] = { ...items[id], status: "publishing" };
               ids.push(id);
             }
-          return { ...s, items, publish: "running", publishIds: ids, publishFrom: catalogueScore(s) };
+          return { ...s, items, publish: "running", publishIds: ids, publishFrom: catalogueScore(s), scheduled: s.scheduled.filter((id) => !ids.includes(id)) };
         }),
+      /** Tonight, 2:00 AM: nothing goes to Amazon until then; the listings stay approved and show "Scheduled". */
+      schedulePublish: (ids: string[]) => set((s) => ({ scheduled: [...new Set([...s.scheduled, ...ids])] })),
+      cancelSchedule: () => set({ scheduled: [] }),
       tickPublish: (n: number) =>
         setState((s) => {
           const items = { ...s.items };
@@ -775,6 +807,11 @@ function useFlowValue() {
     }),
     [set, patchItems, spend, addCredits],
   );
+
+  // A scheduled listing that's edited goes back to review and leaves the schedule; approving it again doesn't
+  // quietly put it back on tonight's run (adjusted during render, like the first import).
+  if (state.scheduled.some((id) => state.items[id]?.status !== "approved"))
+    setState((s) => ({ ...s, scheduled: s.scheduled.filter((id) => s.items[id]?.status === "approved") }));
 
   // Simulated background jobs: generation and publishing keep running wherever the user goes.
   const { tickRun, tickPublish } = actions;

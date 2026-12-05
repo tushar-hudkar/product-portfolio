@@ -250,7 +250,7 @@ function Detail({
           <h2 className="pm-title-md">{p.name}</h2>
           <div className="pmb-detail__meta">
             <Lift from={flow.liveScore(id)} to={flow.pendingScore(id)} />
-            <StatusBadge status={it.status} />
+            <StatusBadge status={it.status} scheduled={flow.isScheduled(it.id)} />
             {[...new Set(it.fixed)].map((f) => (
               <span key={f} className="pmb-tag">
                 <FixIcon id={f} /> {fixes[f].action}

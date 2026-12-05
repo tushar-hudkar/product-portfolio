@@ -25,7 +25,7 @@ function ListingCard({ id, cfg }: { id: string; cfg: FixConfig }) {
     <span className="pmb-fixwho__card">
       <Thumb size={32} name={p.name} />
       <span className="pm-title-sm pmb-ellipsis">{p.name}</span>
-      <Lift from={flow.liveScore(id)} to={flow.planFor(id, cfg).after} />
+      <Lift from={flow.pendingScore(id)} to={flow.planFor(id, cfg).after} />
     </span>
   );
 }
@@ -45,19 +45,23 @@ export function FixDrawer({
 }) {
   const flow = useFlow();
   const notify = useToast();
-  const { ids } = request;
+  const { ids: asked } = request;
   const { autoApprove } = flow.state;
   const [cfg, setCfg] = useState<FixConfig>(() => fixConfig(request.fix === "all" ? true : [request.fix]));
   const [showAll, setShowAll] = useState(false);
 
   const setFix = (f: FixId, patch: Partial<FixConfig[FixId]>) => setCfg((c) => ({ ...c, [f]: { ...c[f], ...patch } }));
-  const per = ids.map((id) => ({ id, ...flow.planFor(id, cfg) }));
+  // Only listings this run changes count: with some fixes unticked, a listing may have nothing left to do, so it's
+  // not listed, not counted in "Improve N" and not in the average. Scores start from where each listing is now in
+  // Dresma (with earlier fixes), not from Amazon, so a +2 redo reads +2, not 29 → 78. (2026-12-06)
+  const per = asked.map((id) => ({ id, ...flow.planFor(id, cfg) })).filter((p) => p.ai.length || p.designer.length);
+  const nothing = per.length === 0;
+  const ids = nothing ? asked : per.map((p) => p.id);
   const total = 0;
-  const before = Math.round(ids.reduce((a, id) => a + flow.liveScore(id), 0) / ids.length);
-  const after = Math.round(per.reduce((a, p) => a + p.after, 0) / ids.length);
+  const before = Math.round(ids.reduce((a, id) => a + flow.pendingScore(id), 0) / ids.length);
+  const after = nothing ? before : Math.round(per.reduce((a, p) => a + p.after, 0) / per.length);
   const reachHigh = per.filter((p) => p.after > 70).length;
-  const nothing = per.every((p) => !p.ai.length && !p.designer.length);
-  const visible = fixOrder.filter((f) => ids.some((id) => flow.openIssues(id).includes(f)));
+  const visible = fixOrder.filter((f) => asked.some((id) => flow.openIssues(id).includes(f)));
   // One listing already partly improved: reassure that finished work is kept and not charged again.
   const one = ids.length === 1 ? flow.state.items[ids[0]] : null;
   const stillOpen = one ? flow.openIssues(ids[0]) : [];

@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Award,
   BadgeCheck,
+  CalendarClock,
   Check,
   ChevronDown,
   CircleAlert,
@@ -165,7 +166,9 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   const all = Object.values(items);
   const n = (s: string) => all.filter((i) => i.status === s).length;
   const review = n("review");
-  const approved = n("approved");
+  const scheduled = all.filter((i) => flow.isScheduled(i.id)).map((i) => i.id);
+  // Approved and not yet scheduled: these go in the "ready to publish" step
+  const approved = n("approved") - scheduled.length;
   // Orders, revisions and extras our team is working on (all delivered with "Simulate delivery")
   const designer = all.filter((i) => i.designer.length > 0 || (i.revising?.length ?? 0) > 0 || !!i.extras?.order).length;
   const errors = all.filter((i) => i.status === "error");
@@ -224,6 +227,19 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
         <Button variant={review ? "secondary" : "primary"} onClick={onPublish}>
           Publish to Amazon
         </Button>
+      </Step>,
+    );
+  }
+
+  // Scheduled for tonight: nothing on Amazon changes until 2:00 AM. The prototype can't wait, so it simulates it.
+  if (scheduled.length && publish !== "running") {
+    steps.push(
+      <Step key="scheduled" tone="info" icon={<CalendarClock />} title={`${scheduled.length} listing${scheduled.length > 1 ? "s" : ""} scheduled for 2:00 AM tonight`} text="Nothing changes on Amazon until then. Edit one and it leaves the schedule until you approve it again.">
+        <Button variant="ghost" onClick={() => { flow.cancelSchedule(); notify({ message: "Schedule cancelled. The listings stay approved." }); }}>
+          Cancel schedule
+        </Button>
+        <Button onClick={() => flow.startPublish(scheduled)}>Publish now</Button>
+        <Button onClick={() => flow.startPublish(scheduled)}>Simulate 2:00 AM</Button>
       </Step>,
     );
   }
@@ -382,7 +398,8 @@ function IntegrationChecks({ compact, onlyMissing, minimal }: { compact?: boolea
    3. The popup closes on the import step. Nothing changes on Amazon until they publish. */
 
 const authSteps = ["Signing in on Amazon", "Approving Dresma's access", "Checking marketplace and permissions", "Looking for Brand Registry"];
-const scanSteps = [`Reading ${maayka.length} listings`, "Detecting category and sub-category", "Finding missing details, images and A+", "Scoring against each category's guidelines", "Ranking what to fix first"];
+const SCAN_STEPS = 5;
+const scanStepsFor = (n: number) => [`Reading ${n} listings`, "Detecting category and sub-category", "Finding missing details, images and A+", "Scoring against each category's guidelines", "Ranking what to fix first"];
 
 function Connect() {
   const flow = useFlow();
@@ -501,7 +518,7 @@ function Connect() {
                     </Popover>
                   </span>
                 </div>
-                <Button variant="primary" size="lg" className="pmb-connect__cta" onClick={() => shell.startImport()}>
+                <Button variant="primary" size="lg" className="pmb-connect__cta" onClick={() => { flow.setImportDrafts(!skipDrafts); shell.startImport(); }}>
                   Import {skipDrafts ? maayka.length : maayka.length + DRAFTS} listings
                 </Button>
               </div>
@@ -749,10 +766,11 @@ const SCORE_STEP = 3; // "Scoring against each category's guidelines"
 const RANK_STEP = 4; // "Ranking what to fix first"
 
 function Importing() {
-  const { shell } = useFlow();
+  const { shell, state } = useFlow();
   const notify = useToast();
   const [step, setStep] = useState(0);
-  const total = maayka.length;
+  const total = maayka.length + (state.importDrafts ? DRAFTS : 0);
+  const scanSteps = scanStepsFor(total);
   // Listings land one at a time during the first steps; all 24 are in before scoring starts
   const [count, setCount] = useState(0);
   const catsKnown = step >= 2;
@@ -767,7 +785,7 @@ function Importing() {
     return () => clearTimeout(t);
   }, [count, total]);
   useEffect(() => {
-    if (step >= scanSteps.length) {
+    if (step >= SCAN_STEPS) {
       playScoreReveal();
       shell.finishImport(catalogProducts());
       notify({ message: `${total} listings imported, categorised and scored.` });

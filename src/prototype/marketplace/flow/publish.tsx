@@ -16,7 +16,9 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
   const flow = useFlow();
   const notify = useToast();
   const [when, setWhen] = useState<"now" | "tonight">("now");
-  const approved = Object.values(flow.state.items).filter((i) => i.status === "approved");
+  // Listings already scheduled for tonight aren't in this publish (they go from their own banner)
+  const approved = Object.values(flow.state.items).filter((i) => i.status === "approved" && !flow.isScheduled(i.id));
+  const ids = approved.map((i) => i.id);
   // Listings with a costly claim still open when the modal opened; they stay listed (as fixed) once the seller acts.
   const [checks] = useState(() => approved.filter((i) => riskyOpen(i.id, i.resolved).length > 0).map((i) => i.id));
   // A costly claim gets its own step first, so the publish step stays about publishing.
@@ -36,9 +38,9 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
   // The score after publishing counts only what this publish sends: approved listings at their new score, everything
   // else as it is on Amazon now. flow.projected assumed every pending change went live, so it over-promised when some
   // improved listings were still in review (30 → 75 shown, 66 real). Drafts join the average once published. (2026-12-05)
-  const afterIds = Object.values(flow.state.items).filter((i) => !i.archived && (!i.draft || i.status === "approved"));
+  const afterIds = Object.values(flow.state.items).filter((i) => !i.archived && (!i.draft || ids.includes(i.id)));
   const afterScore = afterIds.length
-    ? Math.round(afterIds.reduce((a, i) => a + (i.status === "approved" ? flow.pendingScore(i.id) : flow.liveScore(i.id)), 0) / afterIds.length)
+    ? Math.round(afterIds.reduce((a, i) => a + (ids.includes(i.id) ? flow.pendingScore(i.id) : flow.liveScore(i.id)), 0) / afterIds.length)
     : flow.score;
   const imagesAdded = approved.reduce((a, i) => {
     const before = flow.liveAssets(i.id);
@@ -47,11 +49,12 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
   }, 0);
   const count = (f: string) => approved.filter((i) => i.fixed.includes(f as never)).length;
   const changes = [
-    { icon: <PackagePlus aria-hidden="true" />, n: created, t: "new listings on Amazon" },
-    { icon: <ImagePlus aria-hidden="true" />, n: imagesAdded, t: "images added" },
-    { icon: <Type aria-hidden="true" />, n: count("title"), t: "titles & descriptions" },
-    { icon: <Video aria-hidden="true" />, n: count("video"), t: "product videos" },
-    { icon: <LayoutTemplate aria-hidden="true" />, n: count("aplus"), t: "A+ modules" },
+    // Singular for 1 ("1 new listing on Amazon", not "1 new listings") (2026-12-06)
+    { icon: <PackagePlus aria-hidden="true" />, n: created, t: created === 1 ? "new listing on Amazon" : "new listings on Amazon" },
+    { icon: <ImagePlus aria-hidden="true" />, n: imagesAdded, t: imagesAdded === 1 ? "image added" : "images added" },
+    { icon: <Type aria-hidden="true" />, n: count("title"), t: count("title") === 1 ? "title & description" : "titles & descriptions" },
+    { icon: <Video aria-hidden="true" />, n: count("video"), t: count("video") === 1 ? "product video" : "product videos" },
+    { icon: <LayoutTemplate aria-hidden="true" />, n: count("aplus"), t: count("aplus") === 1 ? "A+ module" : "A+ modules" },
   ].filter((c) => c.n > 0);
 
   if (checking !== null) {
@@ -120,8 +123,12 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
             variant="primary"
             icon={when === "now" ? <Rocket /> : <CalendarClock />}
             onClick={() => {
-              if (when === "tonight") notify({ message: `Scheduled for 2:00 AM. Publishing now so you can see the result.` });
-              flow.startPublish();
+              // Tonight: the listings wait as "Scheduled · 2:00 AM" (nothing changes on Amazon); "Simulate 2:00 AM" on
+              // Amazon Listing publishes them. Before, it published straight away with a note. (2026-12-06)
+              if (when === "tonight") {
+                flow.schedulePublish(ids);
+                notify({ message: `${ids.length} listing${ids.length > 1 ? "s" : ""} scheduled for 2:00 AM tonight. Nothing changes on Amazon until then.` });
+              } else flow.startPublish(ids);
               flow.setStage("catalogue");
               onClose();
             }}

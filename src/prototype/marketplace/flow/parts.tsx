@@ -5,6 +5,7 @@ import {
   Armchair,
   Gem,
   Brush,
+  CalendarClock,
   CircleCheck,
   Clock,
   LayoutTemplate,
@@ -32,6 +33,7 @@ import {
   fixes,
   isPhotoOnly,
   isProOnly,
+  nextTier,
   kitOf,
   listingBrands,
   partScore,
@@ -137,8 +139,15 @@ const statusMeta: Record<Status, { label: string; tone: Tone }> = {
   error: { label: "Rejected by Amazon", tone: "danger" },
 };
 
-export function StatusBadge({ status }: { status: Status }) {
+export function StatusBadge({ status, scheduled }: { status: Status; scheduled?: boolean }) {
   const m = statusMeta[status];
+  // Approved and waiting for tonight's publish (2026-12-06)
+  if (status === "approved" && scheduled)
+    return (
+      <Badge tone="info" icon={<CalendarClock aria-hidden="true" />}>
+        Scheduled · 2:00 AM
+      </Badge>
+    );
   // With Pro touch: our team's work, a neutral badge (purple stays ListAI's)
   if (status === "designer")
     return (
@@ -611,7 +620,7 @@ export function ScoreBreakdown({
       adviceFor(
         a,
         f,
-        f === "aplus" && a.aplus === "basic" ? "premium" : "basic",
+        nextTier(a, f),
       ).gain <= 0 &&
       !withTeam
     )
@@ -639,7 +648,7 @@ export function ScoreBreakdown({
     const adv = adviceFor(
       a,
       p.id,
-      p.id === "aplus" && a.aplus === "basic" ? "premium" : "basic",
+      nextTier(a, p.id),
     );
     const loss = a.loss[p.id];
     const withTeam = withPro?.includes(p.id);
@@ -731,7 +740,7 @@ export function ScoreBreakdown({
         const premiumGain = premiumAlt ? Math.max(0, adviceFor(a, "aplus", "premium").gain) : 0;
         if (!list.length && !premiumAlt) return null;
         // What the group adds, and the parts that can still be started (not with our team, not waiting on photos)
-        const gainOfPart = (f: FixId) => Math.max(0, adviceFor(a, f, f === "aplus" && a.aplus === "basic" ? "premium" : "basic").gain);
+        const gainOfPart = (f: FixId) => Math.max(0, adviceFor(a, f, nextTier(a, f)).gain);
         const open = list.filter((p) => gainOfPart(p.id) > 0 && !withPro?.includes(p.id) && !waiting?.[p.id]);
         const n = open.length + (premiumAlt ? 1 : 0);
         const sum = open.reduce((t, p) => t + gainOfPart(p.id), 0) + premiumGain;

@@ -214,16 +214,19 @@ export function Catalogue() {
             {band && (
               <button className="pmb-fchip" onClick={() => setBand(null)}>
                 {bandName[band]} score <X aria-hidden="true" />
+                <span className="pm-sr-only"> (remove filter)</span>
               </button>
             )}
             {issue !== "any" && (
               <button className="pmb-fchip" onClick={() => setIssue("any")}>
                 {fixes[issue].action} <X aria-hidden="true" />
+                <span className="pm-sr-only"> (remove filter)</span>
               </button>
             )}
             {pick && (
               <button className="pmb-fchip" onClick={() => setPick(null)}>
                 {pick.label} <X aria-hidden="true" />
+                <span className="pm-sr-only"> (remove filter)</span>
               </button>
             )}
             <span className="pm-caption" aria-live="polite">
@@ -298,7 +301,7 @@ export function Catalogue() {
                   {flow.withPro(p.id) ? <span className="pmb-muted">Our team is on it</span> : <IssueChips ids={[...(flow.needsPhotos(p.id) ? (["angle"] as FixId[]) : []), ...flow.openIssues(p.id), ...flow.proIssues(p.id)]} />}
                 </span>
                 <span role="cell">
-                  {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} />}
+                  {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} scheduled={flow.isScheduled(it.id)} />}
                 </span>
                 <span role="cell" className="pmb-row__go">
                   <ChevronRight aria-hidden="true" />
@@ -579,6 +582,9 @@ function Recommendations({
   const [open, setOpenState] = useState(recsOpen);
   const setOpen = (fn: (o: boolean) => boolean) => setOpenState((o) => (recsOpen = fn(o)));
   const total = flow.countedIds.length || 1;
+  // Drafts stay separate: not in any recommendation (ListAI, photos, Pro touch) until they're published and join the
+  // catalogue. They're improved from their own drawer and product page. (2026-12-06)
+  const listed = useMemo(() => flow.products.filter((p) => !items[p.id]?.draft), [flow.products, items]);
   // On a phone the recommendations are for reading: what's wrong and what each fix is worth. Running them is a desk job.
   const mobile = useIsMobile();
 
@@ -586,7 +592,7 @@ function Recommendations({
     () =>
       fixOrder
         .map((f) => {
-          const ids = flow.products.filter((p) => flow.fixable(p.id) && flow.openIssues(p.id).includes(f)).map((p) => p.id);
+          const ids = listed.filter((p) => flow.fixable(p.id) && flow.openIssues(p.id).includes(f)).map((p) => p.id);
           const gains = ids.map((id) => {
             const now = flow.pendingScore(id);
             return { now, next: now + flow.gain(id, f), counted: !items[id].draft };
@@ -600,19 +606,19 @@ function Recommendations({
         })
         .filter((r) => r.ids.length)
         .sort((a, b) => b.lift - a.lift),
-    [flow, items, total],
+    [flow, items, total, listed],
   );
-  const everything = flow.products.filter((p) => flow.fixable(p.id)).map((p) => p.id);
+  const everything = listed.filter((p) => flow.fixable(p.id)).map((p) => p.id);
   // Only listings ListAI can't touch right now: being generated or published, or locked with Pro touch. Listings
   // waiting for review CAN take more fixes (they're in the rows above), so they're not "excluded". (2026-12-05)
-  const busy = flow.products.filter((p) => items[p.id] && (["generating", "publishing"].includes(items[p.id].status) || flow.withPro(p.id))).length;
+  const busy = listed.filter((p) => items[p.id] && (["generating", "publishing"].includes(items[p.id].status) || flow.withPro(p.id))).length;
   // What only our team makes: a product video and Premium A+. Credits, so they're offered apart from the free AI fixes.
   const pros = (["video", "aplus"] as FixId[])
     .map((f) => {
-      const ids = flow.products.filter((p) => canOrderPro(flow, p.id) && flow.proIssues(p.id).includes(f)).map((p) => p.id);
+      const ids = listed.filter((p) => canOrderPro(flow, p.id) && flow.proIssues(p.id).includes(f)).map((p) => p.id);
       // Listings already with Pro touch for something else still need this, but can only order it after delivery
       // (one Pro order per listing at a time). Keep them visible instead of letting the row vanish. (2026-12-05)
-      const later = flow.products
+      const later = listed
         .filter((p) => {
           const it = items[p.id];
           if (!it || !flow.withPro(p.id) || it.designer.includes(f)) return false;
@@ -628,7 +634,7 @@ function Recommendations({
     })
     .filter((r) => r.ids.length || r.later.length);
   // Product angles: only the seller has these photos, so they're asked for, not offered as an AI fix.
-  const photoIds = flow.products.filter((p) => ["new", "live", "review", "approved"].includes(items[p.id].status) && flow.needsPhotos(p.id)).map((p) => p.id);
+  const photoIds = listed.filter((p) => ["new", "live", "review", "approved"].includes(items[p.id].status) && flow.needsPhotos(p.id)).map((p) => p.id);
   const photoNote = photoIds.length > 0 && (
     <div className="pmb-recs__group pmb-recs__group--photos">
       <p className="pm-overline pm-inline-icon">
@@ -719,7 +725,10 @@ function Recommendations({
   }
 
   const shown = more ? recs : recs.slice(0, 3);
-  const reach = Math.min(CAP, Math.round(flow.projected + recs.reduce((t, r) => t + r.lift, 0)));
+  // Round once, at the end: the rounded catalogue score plus each fix's fraction drifted by 1 when a fix ran
+  // (76 before "Improve A+ modules", 75 after, with nothing lost). (2026-12-06)
+  const exact = flow.countedIds.reduce((t, id) => t + flow.pendingScore(id), 0) / (flow.countedIds.length || 1);
+  const reach = Math.min(CAP, Math.round(exact + recs.reduce((t, r) => t + r.lift, 0)));
   // With Pro touch too: every counted listing after its free ListAI fixes, plus video and Premium A+ where our team can
   // make them (angles left out: only the seller has those photos)
   const proReach = pros.length
@@ -972,7 +981,7 @@ function QuickView({
       {/* Status on the left; the category on the right, as in its row.
           A ListAI doubt shows here too, in amber with "Check", and opens the product page where it's resolved. */}
       <div className="pmb-peek__status">
-        {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} />}
+        {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} scheduled={flow.isScheduled(it.id)} />}
         {(() => {
           // Category only (the brand stays in the listing row). Unsure: amber with "Check", opens the product page.
           const unsure = it.category.confidence < 80 && !it.categoryConfirmed;
@@ -999,7 +1008,11 @@ function QuickView({
       {/* Then how good it is. A single listing gets a straight bar; the ring is kept for the catalogue score (an average) */}
       <div className="pmb-peek__score">
         <ListingScore value={pending} reach={!pro && missing.length > 0 ? reach.free : undefined}>
-          {pending !== live && <p className="pm-caption">Live on Amazon: {live} · improvements waiting to publish</p>}
+          {pending !== live && (
+            <p className="pm-caption">
+              {it.draft ? `Started at ${live} · goes on Amazon when you publish` : `Live on Amazon: ${live} · ${flow.isScheduled(it.id) ? "improvements go live at 2:00 AM" : "improvements waiting to publish"}`}
+            </p>
+          )}
           {pro ? (
             <p className="pm-caption pm-inline-icon">
               <Clock aria-hidden="true" /> With Pro touch · ready by {it.pro?.due}. View only until then.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, BarChart3, Check, CircleCheck, ChevronDown, ChevronRight, Camera, Clock, Gem, Lock, Pencil, Smartphone, Star, Plus, Upload } from "../core/components/icons";
+import { ArrowLeft, BarChart3, CalendarClock, Check, CircleCheck, ChevronDown, ChevronRight, Camera, Clock, Gem, Lock, Pencil, Smartphone, Star, Plus, Upload } from "../core/components/icons";
 import { Button, cx, scoreBand } from "../core/components/ui";
 import { Segmented, Spinner, Switch, Tooltip } from "../core/components/controls";
 import { useToast } from "../core/components/toast";
@@ -12,7 +12,7 @@ import { ImageViewer, type ViewerItem } from "./viewer";
 import { RejectionPanel, ResubmittedNote } from "./rejection";
 import { bulletsWithIssues, issuesFor, titleWithIssues } from "./rejections";
 import { aplusCredits, kitOf, partLabel, revisionWaits, bulletsFor, thinBullets, creditsFor, descriptionsFor, fixes, galleryOf, gainOf, keywordsFor, titlesFor, type FixId, type Img, type Tier } from "./data";
-import { applyFix as applyAsset, scoreOf } from "./data";
+import { adviceFor, applyFix as applyAsset, scoreOf } from "./data";
 import { useFlow } from "./store";
 import { APlusPreview, aplusImages, BrandField, HowScoring, ListAIIcon, ListingScore, ImageTile, Lift, ReachLines, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
 import { highlight } from "./review";
@@ -82,6 +82,19 @@ function EditorPage({ id }: { id: string }) {
   const mobile = useIsMobile();
   const [partsOpen, setPartsOpen] = useState(false);
   const [flash, setFlash] = useState(0);
+  // The "done" message reports the points the run actually added, read once the score has moved: a ListAI result
+  // can land below the benchmark, so the promised +4 may be +2. (2026-12-06)
+  const doneRef = useRef<{ what: string; from: number; cost: number } | null>(null);
+  const scoreNow = it ? flow.pendingScore(id) : 0;
+  useEffect(() => {
+    const d = doneRef.current;
+    if (!d) return;
+    doneRef.current = null;
+    const got = scoreNow - d.from;
+    setFlash(got);
+    setTimeout(() => setFlash(0), 1600);
+    notify({ message: `${d.what} done · +${got} pts · ${d.cost} cr` });
+  }, [scoreNow, notify]);
   /** The listing that was rejected when the seller opened it here, so the "accepted" note shows only right after fixing. */
   const [openedRejected, setOpenedRejected] = useState<string | null>(() => (flow.state.items[id]?.status === "error" ? id : null));
 
@@ -160,16 +173,15 @@ function EditorPage({ id }: { id: string }) {
   const run = (f: FixId, tier: Tier = it.tier, then?: () => void) => {
     const cost = creditsFor(a, f, "ai", tier);
     if (flow.shell.state.credits < cost) return notify({ message: "Not enough credits for this fix." });
-    const gain = gainOf(a, f, tier);
+    // A redo of a below-benchmark part says what it did ("Improve the infographic"), not "Create an infographic" again
+    const what = a.loss[f] ? adviceFor(a, f, tier).label : fixes[f].action;
     setBusy(f);
     setTimeout(() => {
       flow.shell.spend(cost);
+      doneRef.current = { what, from: flow.pendingScore(id), cost };
       flow.applyFix(id, f, tier);
       setBusy(null);
-      setFlash(gain);
-      setTimeout(() => setFlash(0), 1600);
       then?.();
-      notify({ message: `${fixes[f].action} done · +${gain} pts · ${cost} cr` });
     }, 1300);
   };
 
@@ -529,7 +541,7 @@ function EditorPage({ id }: { id: string }) {
           <div className="pmb-rail__status">
             {/* ASIN (SKU for a draft) first, then status: moved here from the header */}
             <span className="pm-caption pmb-rail__asin">{flow.idNode(id)}</span>
-            {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} />}
+            {it.draft && it.status === "new" ? <span className="pmb-draft">Draft · not on Amazon</span> : <StatusBadge status={it.status} scheduled={flow.isScheduled(it.id)} />}
             {pro && it.status !== "designer" && <StatusBadge status="designer" />}
           </div>
           <div className="pmb-rail__score">
@@ -537,7 +549,9 @@ function EditorPage({ id }: { id: string }) {
               {/* "Live on Amazon" is left to the header's status pill; only a difference from Amazon is worth a line */}
               {pending !== live && (
                 <p className="pm-caption">
-                  On Amazon now: <Lift from={live} to={pending} />
+                  {/* A draft isn't on Amazon: say where the score started instead (2026-12-06) */}
+                  {it.draft ? "Draft, not on Amazon yet: " : "On Amazon now: "}
+                  <Lift from={live} to={pending} />
                 </p>
               )}
               {/* Same two lines as the quick view: what ListAI does for free, then other angles and Pro touch */}
@@ -624,7 +638,18 @@ function EditorPage({ id }: { id: string }) {
           )}
           {/* Approved: publishing is one batch on purpose (one check before Amazon, one round of updates), done from
               Amazon Listing. No publish button here: the panel only tells the seller where and why */}
-          {it.status === "approved" && (
+          {/* Scheduled: the same panel, but it says when it goes live and that an edit takes it off the schedule */}
+          {it.status === "approved" && flow.isScheduled(id) && (
+            <div className="pmb-rail__foot pmb-approved" role="status">
+              <p className="pmb-approved__title">
+                <CalendarClock aria-hidden="true" /> Scheduled · goes live at 2:00 AM
+              </p>
+              <p className="pm-caption pmb-approved__text">
+                Nothing changes on Amazon until then. Edit this listing and it leaves the schedule until you approve it again.
+              </p>
+            </div>
+          )}
+          {it.status === "approved" && !flow.isScheduled(id) && (
             <div className="pmb-rail__foot pmb-approved" role="status">
               <p className="pmb-approved__title">
                 <CircleCheck aria-hidden="true" /> Approved · publish from Amazon Listing
@@ -728,7 +753,7 @@ function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
                       <Thumb size={28} name={flow.product(x).name} />
                       <span className="pmb-ed__optname">
                         <span className="pmb-ellipsis">{flow.product(x).name}</span>
-                        <span className="pm-caption">{xi.draft && xi.status === "new" ? "Draft" : statusText[xi.status]}</span>
+                        <span className="pm-caption">{xi.draft && xi.status === "new" ? "Draft" : flow.isScheduled(xi.id) ? "Scheduled · goes live at 2:00 AM" : statusText[xi.status]}</span>
                       </span>
                       <span className={cx("pmb-ed__optscore", `pmb-band-${scoreBand(flow.pendingScore(x))}`)}>{flow.pendingScore(x)}</span>
                     </button>

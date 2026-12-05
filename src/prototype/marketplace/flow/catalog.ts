@@ -64,9 +64,20 @@ export const catalog: CatalogItem[] = [
   { id: "p24", name: "Satin Mini Dress", audience: "Women", kind: "apparel", sub: "Dresses", short: "Satin Dress", color: "Ivory", fabric: "Satin with stretch", fit: "Fitted", occasion: "Parties & evenings", care: "Dry clean", sizes: "XS–XL", features: ["V-neckline", "Adjustable straps", "Side pockets", "Back zip"], keywords: ["satin mini dress", "ivory dress", "party dress women", "slip dress", "cocktail dress"], score: 75, roles: ["main", "back", "detail", "model", "features", "size", "closeup"] },
 ];
 
+/**
+ * Draft listings on Seller Central (not on Amazon yet), imported only when "Skip 3 draft listings" is unticked.
+ * One main photo each and no copy yet, so they start low. Kept separate: not in the 24 above, the catalogue score
+ * or Recommendations until published. Photos supplied by the user; details suggested from the photos. (2026-12-06)
+ */
+export const draftCatalog: CatalogItem[] = [
+  { id: "p25", name: "Burgundy Satin Mini Dress", audience: "Women", kind: "apparel", sub: "Dresses", short: "Burgundy Satin Dress", color: "Burgundy", fabric: "Satin", fit: "Fitted, seamed bodice", occasion: "Parties & evenings", care: "Dry clean", sizes: "XS–XL", features: ["Plunge V-neckline", "Thin straps", "Seamed bodice", "Angled side pockets"], keywords: ["burgundy satin dress", "wine mini dress", "party dress women", "cocktail dress", "satin slip dress"], score: 5, roles: ["main"] },
+  { id: "p26", name: "Ivory Satin Plunge Mini Dress", audience: "Women", kind: "apparel", sub: "Dresses", short: "Ivory Plunge Dress", color: "Ivory", fabric: "Satin", fit: "Fitted, seamed bodice", occasion: "Parties & celebrations", care: "Dry clean", sizes: "XS–XL", features: ["Plunge V-neckline", "Thin straps", "Seamed bodice", "Angled side pockets"], keywords: ["ivory satin dress", "white mini dress", "engagement party dress", "plunge neck dress", "satin cocktail dress"], score: 5, roles: ["main"] },
+  { id: "p27", name: "Light Blue Floral Wrap Dress", audience: "Women", kind: "apparel", sub: "Dresses", short: "Floral Wrap Dress", color: "Light blue floral", fabric: "Lightweight printed fabric", fit: "Wrap, tie waist", occasion: "Brunch & summer", care: "Gentle wash", sizes: "XS–XL", features: ["Ruffled wrap neckline", "Flutter sleeves", "Waist tie", "Ruffle hem"], keywords: ["floral wrap dress", "light blue dress", "ruffle dress women", "summer dress", "flutter sleeve dress"], score: 10, roles: ["main"] },
+];
+export const DRAFTS = draftCatalog.length;
+
 /** The listing the walkthrough opens on. */
 export const HERO_ID = "p3";
-export const DRAFTS = 3;
 
 const DIR = "/prototype/marketplace/items";
 const src = (c: CatalogItem, r: Role) => (c.roles.includes(r) ? `${DIR}/${c.id}/${r}.webp` : undefined);
@@ -111,7 +122,21 @@ export function catalogProducts(): Product[] {
   }));
 }
 
-const byName = new Map(catalog.map((c) => [c.name.toLowerCase(), c]));
+// Drafts are looked up by exact name first, so "Burgundy Satin Mini Dress" never falls back to another "Mini Dress"
+const byName = new Map([...catalog, ...draftCatalog].map((c) => [c.name.toLowerCase(), c]));
+
+/** Draft products: SKU only until published; Amazon assigns the ASIN shown after publishing. */
+export function draftProducts(): Product[] {
+  return draftCatalog.map((c, i) => ({
+    id: c.id,
+    name: c.name,
+    asin: `B0${(7_000_000_000 + (catalog.length + i) * 7919).toString(36).toUpperCase().slice(0, 8)}`,
+    date: "Oct 18, 2026",
+    score: c.score,
+    highInventory: false,
+    status: "idle",
+  }));
+}
 
 /** "Satin Mini Dress · Black" → the Satin Mini Dress entry. Variants share the base product's images and copy. */
 export function itemFor(name: string): CatalogItem {
