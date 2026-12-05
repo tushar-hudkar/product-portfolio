@@ -68,6 +68,11 @@ export type Item = {
   expert: FixId[];
   /** A+ tier chosen for this listing. */
   tier: Tier;
+  /** The A+ tier that's live on Amazon. Kept apart from `tier` (the one in Dresma), so upgrading to Premium in Dresma
+   *  doesn't change the live score before it's published (2026-12-06). Set on every publish. */
+  liveTier?: Tier;
+  /** What was on Amazon before the latest publish, kept 30 days so the seller can roll back (2026-12-06). */
+  prev?: Snapshot;
   variant: number;
   /** Variant that was live when last published. */
   lv: number;
@@ -92,6 +97,9 @@ export type Item = {
   /** The seller has seen ListAI's brand suggestion and chose (moved it, or kept it as it is). */
   brandChecked?: boolean;
 };
+
+/** The Amazon side of a listing at one moment: enough to put it back exactly. */
+export type Snapshot = Pick<Item, "live" | "lv" | "liveTier" | "liveDrop" | "remade"> & { at: string; until: string };
 
 export type PlanFix = { on: boolean; quality: Quality; tier?: Tier };
 export type FixConfig = Record<FixId, PlanFix>;
@@ -178,6 +186,33 @@ const counted = (it: Item) => !it.draft && !it.archived;
 const ordered = (fs: FixId[]) => fixOrder.flatMap((f) => fs.filter((x) => x === f));
 
 /** A listing's assets: what it started with, plus fixes (live only, or live + pending). */
+/** Amazon's version of a listing right now, stamped with today's date (and the 30-day window for rolling back). */
+const snapshot = (it: Item): Snapshot => {
+  const day = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return { live: it.live, lv: it.lv, liveTier: it.liveTier, liveDrop: it.liveDrop, remade: it.remade, at: day(Date.now()), until: day(Date.now() + 30 * 86_400_000) };
+};
+/**
+ * Roll back: Amazon goes back to the version before the latest publish. Nothing is lost: what that publish sent comes
+ * back into Dresma as changes waiting for review, made exactly as they were (same variant), so it can be published again.
+ */
+export const rolledBack = (it: Item): Item => {
+  const p = it.prev!;
+  const back = it.live.filter((f) => !p.live.includes(f));
+  return {
+    ...it,
+    live: p.live,
+    lv: p.lv,
+    liveTier: p.liveTier,
+    liveDrop: p.liveDrop,
+    remade: p.remade,
+    fixed: [...new Set([...it.fixed, ...back])],
+    prev: undefined,
+    status: "review",
+  };
+};
+/** Can be rolled back now: published from Dresma before, and nothing else is happening to it. */
+export const canRollBack = (it?: Item) => !!it?.prev && !it.designer.length && !(it.revising?.length ?? 0) && ["live", "review", "approved"].includes(it.status);
+
 /**
  * Can go to Amazon now: approved, and not frozen by our team's work. While Pro touch or a requested change is in
  * progress the listing waits, so it's published once with everything, not twice (2026-12-06).
@@ -194,7 +229,7 @@ export function assetsOf(s: State, id: string, pending: boolean): Assets {
   // Without this, a run that landed below the benchmark replayed the same flaw forever ("Improve quality" did nothing).
   const tries: Partial<Record<FixId, number>> = {};
   const attempt = (f: FixId) => (tries[f] = (tries[f] ?? -1) + 1);
-  for (const f of ordered(it.live)) a = applyFix(a, f, it.tier, genLoss(it.index, it.lv + r(f) + attempt(f), f, q(f)));
+  for (const f of ordered(it.live)) a = applyFix(a, f, it.liveTier ?? it.tier, genLoss(it.index, it.lv + r(f) + attempt(f), f, q(f)));
   if (pending) for (const f of ordered(it.fixed)) a = applyFix(a, f, it.tier, genLoss(it.index, it.variant + r(f) + attempt(f), f, q(f)));
   // A recreated infographic or A+ is made at the benchmark: an original that fell short no longer costs points
   // (in Dresma straight away; on Amazon once it's published)
@@ -339,6 +374,8 @@ function useFlowValue() {
   const helpers = useMemo(() => {
     const product = (id: string) => byId[id];
     const liveScore = (id: string) => liveOf(state, id);
+    /** The live score after a roll back, for the confirmation. */
+    const rollBackScore = (id: string) => liveOf({ ...state, items: { ...state.items, [id]: rolledBack(state.items[id]) } }, id);
     const pendingScore = (id: string) => pendingOf(state, id);
     const startAssets = (id: string) => state.start[id];
     const liveAssets = (id: string) => assetsOf(state, id, false);
@@ -432,6 +469,8 @@ function useFlowValue() {
     return {
       product,
       liveScore,
+      rollBackScore,
+      canRollBack: (id: string) => canRollBack(state.items[id]),
       pendingScore,
       startAssets,
       liveAssets,
@@ -727,6 +766,9 @@ function useFlowValue() {
                   status: it.designer.length ? "designer" : "live",
                   draft: false,
                   live: [...it.live, ...it.fixed],
+                  liveTier: it.tier,
+                  // A draft's first publish has no earlier version on Amazon to go back to
+                  prev: it.draft ? undefined : snapshot(it),
                   liveDrop: it.drop,
                   lv: it.variant,
                   fixed: [],
@@ -762,10 +804,20 @@ function useFlowValue() {
           return { ...s, items: { ...s.items, [id]: { ...it, resolved } } };
         }),
       /** Every issue fixed: send the listing back to Amazon, which accepts it. */
+      /** Put Amazon back to the version before the latest publish (see rolledBack). */
+      rollBack: (id: string, name: string) =>
+        setState((s) => {
+          const it = s.items[id];
+          if (!canRollBack(it)) return s;
+          const next = { ...s, items: { ...s.items, [id]: rolledBack(it) }, scheduled: s.scheduled.filter((x) => x !== id) };
+          next.log = [{ text: `Rolled back ${name} to the version before ${it.prev!.at}`, from: catalogueScore(s), to: catalogueScore(next) }, ...s.log];
+          return next;
+        }),
       resubmit: (id: string, name: string) =>
         setState((s) => {
           const it = s.items[id];
-          const items = { ...s.items, [id]: { ...it, resubmitted: true, status: (it.designer.length ? "designer" : "live") as Status, draft: false, live: [...it.live, ...it.fixed], liveDrop: it.drop, lv: it.variant, fixed: [] } };
+          const items = { ...s.items, [id]: { ...it, resubmitted: true, status: (it.designer.length ? "designer" : "live") as Status, draft: false, live: [...it.live, ...it.fixed],
+                  liveTier: it.tier, liveDrop: it.drop, lv: it.variant, fixed: [], prev: it.draft ? undefined : snapshot(it) } };
           const next = { ...s, items };
           next.log = [{ text: `Amazon accepted ${name} after your fix`, from: catalogueScore(s), to: catalogueScore(next) }, ...s.log];
           return next;

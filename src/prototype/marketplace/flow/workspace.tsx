@@ -172,6 +172,10 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   const approved = all.filter((i) => flow.canPublish(i.id)).length - scheduled.length;
   // Orders, revisions and extras our team is working on (all delivered with "Simulate delivery")
   const designer = all.filter((i) => i.designer.length > 0 || (i.revising?.length ?? 0) > 0 || !!i.extras?.order).length;
+  // Extras are files for ads and tests: they arrive next to the listing, aren't reviewed and don't change the score,
+  // so they're counted and described apart from Pro touch work (2026-12-06)
+  const proN = all.filter((i) => i.designer.length > 0 || (i.revising?.length ?? 0) > 0).length;
+  const extrasN = all.filter((i) => !!i.extras?.order).length;
   const errors = all.filter((i) => i.status === "error");
   const steps: React.ReactNode[] = [];
 
@@ -265,7 +269,10 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
         title={log[0].text}
         text={
           log[0].to === log[0].from
-            ? "Catalogue score unchanged: the new listings score close to your average."
+            ? // Only listings added (sync, upload) bring new ones in; a publish or a fix just moves too little to show (2026-12-06)
+              /^(Synced|Added|Imported)/.test(log[0].text)
+              ? "Catalogue score unchanged: the new listings score close to your average."
+              : "Catalogue score unchanged: too small a change to move the average across all your listings."
             : log[0].to > log[0].from
               ? "Catalogue score went up."
               : "Catalogue score went down: new or edited listings score below your average. See the recommendations to lift them."
@@ -281,8 +288,20 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
 
   if (designer > 0) {
     steps.push(
-      <Step key="designer" tone="pro" icon={<Clock />} title={`${designer} listing${designer > 1 ? "s" : ""} with Pro touch`} text="Our team delivers within 48 hours, then the work joins your review. Pro touch always meets the score benchmark.">
-        <Button onClick={() => { flow.deliverDesigners(); notify({ message: "Pro touch delivered and waiting for your review." }); }}>
+      <Step
+        key="designer"
+        tone="pro"
+        icon={<Clock />}
+        title={[proN > 0 && `${proN} listing${proN > 1 ? "s" : ""} with Pro touch`, extrasN > 0 && `${proN > 0 ? "extras" : "Extras"} on the way for ${extrasN} listing${extrasN > 1 ? "s" : ""}`].filter(Boolean).join(", ")}
+        text={
+          proN > 0 && extrasN > 0
+            ? "Our team delivers within 48 hours. Pro touch work joins your review; extras arrive next to the listing, with nothing to review."
+            : proN > 0
+              ? "Our team delivers within 48 hours, then the work joins your review. Pro touch always meets the score benchmark."
+              : "Our team delivers within 48 hours. The files arrive next to each listing: nothing to review, and the score doesn't change."
+        }
+      >
+        <Button onClick={() => { flow.deliverDesigners(); notify({ message: proN > 0 ? "Pro touch delivered and waiting for your review." : "Extras delivered next to the listing." }); }}>
           Simulate delivery
         </Button>
       </Step>,

@@ -89,7 +89,7 @@ export function ExtrasOrder({ id, onClose }: { id: string; onClose: () => void }
                 notify({ message: `${n} credits added (simulated top-up).` });
               }}
             >
-              Add {Math.ceil(total - credits)} credits
+              Add {Math.ceil((total - credits) / 100) * 100} credits
             </Button>
           ) : (
             <Button

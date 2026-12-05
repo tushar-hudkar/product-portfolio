@@ -8,8 +8,8 @@ import { Modal } from "../core/components/overlay";
 import { useToast } from "../core/components/toast";
 import { useFlow } from "./store";
 import { Lift, MarketMark } from "./parts";
-import { Diff, fixClaim } from "./rejection";
-import { CLAIM_BULLET, riskyOpen } from "./rejections";
+import { Diff, fixClaim, ReportFile } from "./rejection";
+import { CLAIM_BULLET, issuesFor, riskyOpen } from "./rejections";
 
 /** Last check before anything touches Amazon: what changes, when, and how to undo it. */
 export function PublishModal({ onClose }: { onClose: () => void }) {
@@ -40,9 +40,16 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
   // else as it is on Amazon now. flow.projected assumed every pending change went live, so it over-promised when some
   // improved listings were still in review (30 → 75 shown, 66 real). Drafts join the average once published. (2026-12-05)
   const afterIds = Object.values(flow.state.items).filter((i) => !i.archived && (!i.draft || ids.includes(i.id)));
-  const afterScore = afterIds.length
-    ? Math.round(afterIds.reduce((a, i) => a + (ids.includes(i.id) ? flow.pendingScore(i.id) : flow.liveScore(i.id)), 0) / afterIds.length)
-    : flow.score;
+  // Listings Dresma already knows Amazon will reject (a new rule it can't fix alone, or a kept claim): said up front, and
+  // left out of the promise, which counts them at their Amazon score until they're fixed. Before, 74 was promised and
+  // 72 landed (2026-12-06).
+  const doomed = approved.filter((i) => !i.resubmitted && issuesFor(i.id).some((x) => !i.resolved?.[x.id])).map((i) => i.id);
+  const scoreWith = (goes: (id: string) => boolean) =>
+    afterIds.length ? Math.round(afterIds.reduce((a, i) => a + (goes(i.id) ? flow.pendingScore(i.id) : flow.liveScore(i.id)), 0) / afterIds.length) : flow.score;
+  const afterScore = scoreWith((id) => ids.includes(id) && !doomed.includes(id));
+  const fixedScore = scoreWith((id) => ids.includes(id));
+  // The claim step already has its own line ("keeps its claim"); these are the rest
+  const warned = doomed.filter((id) => !checks.includes(id));
   const imagesAdded = approved.reduce((a, i) => {
     const before = flow.liveAssets(i.id);
     const after = flow.pendingAssets(i.id);
@@ -61,8 +68,8 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
   if (checking !== null) {
     const id = checks[checking];
     const issue = riskyOpen(id, flow.state.items[id].resolved)[0] ?? riskyOpen(id)[0];
-    const choose = (how: "reword" | "proof") => {
-      fixClaim(flow, notify, id, how === "reword" ? { how } : { how, value: "lab-test-report.pdf" });
+    const choose = (how: "reword" | "proof", file?: string) => {
+      fixClaim(flow, notify, id, how === "reword" ? { how } : { how, value: file! });
       setKept((k) => k.filter((x) => x !== id));
       advance(checking);
     };
@@ -85,9 +92,14 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
             >
               Keep claim
             </button>
-            <Button icon={<FileUp />} onClick={() => choose("proof")}>
-              Attach lab report
-            </Button>
+            <ReportFile
+              onPick={(name) => choose("proof", name)}
+              render={(open) => (
+                <Button icon={<FileUp />} onClick={open}>
+                  Attach lab report
+                </Button>
+              )}
+            />
             <Button variant="primary" onClick={() => choose("reword")}>
               Use safe wording
             </Button>
@@ -160,7 +172,7 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
             <p key={id} className={res ? "pmb-claimline is-ok" : "pmb-claimline"}>
               {res ? <CircleCheck aria-hidden="true" /> : <TriangleAlert aria-hidden="true" />}
               <span>
-                {res ? (res.how === "reword" ? `Claim removed from ${name}` : `Lab test report attached for ${name}`) : `${name} keeps its claim. Amazon may reject it.`}
+                {res ? (res.how === "reword" ? `Claim removed from ${name}` : `Lab test report attached for ${name} (${res.value})`) : `${name} keeps its claim. Amazon may reject it.`}
               </span>
               <button
                 className="pmb-link"
@@ -174,6 +186,22 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
             </p>
           );
         })}
+        {warned.length > 0 && (
+          <div className="pmb-claimline pmb-doomed" role="note">
+            <TriangleAlert aria-hidden="true" />
+            <span>
+              {warned.length === 1 ? "1 listing is likely to be rejected" : `${warned.length} listings are likely to be rejected`} by Amazon&apos;s new rules:{" "}
+              {warned.map((id, i) => (
+                <span key={id}>
+                  {i > 0 && "; "}
+                  <strong>{flow.product(id).name}</strong> ({issuesFor(id).find((x) => !flow.state.items[id].resolved?.[x.id])!.problem.replace(/\.$/, "")})
+                </span>
+              ))}
+              . The rest go live. You can fix {warned.length === 1 ? "it" : "them"} in a minute when Amazon replies
+              {fixedScore > afterScore ? `, which takes the score to ${fixedScore}` : ""}.
+            </span>
+          </div>
+        )}
         <div className="pmb-when" role="radiogroup" aria-label="When to publish">
           <RadioRow name="when" checked={when === "now"} onChange={() => setWhen("now")}>
             <span className="pm-title-sm">Publish now</span>

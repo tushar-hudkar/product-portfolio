@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, BarChart3, CalendarClock, Check, CircleCheck, ChevronDown, ChevronRight, Camera, Clock, Gem, Lock, Pencil, Smartphone, Star, Plus, Upload } from "../core/components/icons";
+import { ArrowLeft, BarChart3, CalendarClock, RotateCcw, Check, CircleCheck, ChevronDown, ChevronRight, Camera, Clock, Gem, Lock, Pencil, Smartphone, Star, Plus, Upload } from "../core/components/icons";
 import { Button, cx, scoreBand } from "../core/components/ui";
 import { Segmented, Spinner, Switch, Tooltip } from "../core/components/controls";
 import { useToast } from "../core/components/toast";
-import { Popover } from "../core/components/overlay";
+import { Modal, Popover } from "../core/components/overlay";
 import { FixDrawer, listOf } from "./fix-drawer";
 import { ExtrasOrder, ExtrasStatus } from "./extras";
 import { ImageViewer, type ViewerItem } from "./viewer";
@@ -72,6 +72,7 @@ function EditorPage({ id }: { id: string }) {
   /** Pro touch order: open (true), or opened from one item (the video slot, Premium A+). */
   const [pkg, setPkg] = useState<boolean | FixId>(false);
   const [extras, setExtras] = useState(false);
+  const [rollback, setRollback] = useState(false);
   const [fixAll, setFixAll] = useState(false);
   const [photos, setPhotos] = useState(false);
   /** Large image viewer: which set is open (the gallery or A+) and at which image, or null. */
@@ -164,7 +165,7 @@ function EditorPage({ id }: { id: string }) {
   const live = flow.liveScore(id);
   const pending = flow.pendingScore(id);
   const locked = ["generating", "publishing"].includes(it.status);
-  /** Pro touch in progress: view only until delivery (approved changes can still be published). */
+  /** Pro touch in progress: view only until delivery; nothing on it is published until then. */
   const pro = flow.withPro(id);
   const frozen = locked || pro;
   const kit = kitOf(flow.brandOf(id));
@@ -562,6 +563,19 @@ function EditorPage({ id }: { id: string }) {
                 </span>
               )}
             </ListingScore>
+            {/* The publish dialog promises "roll back any listing for 30 days": this is where (2026-12-06) */}
+            {flow.canRollBack(id) && (
+              <p className="pm-caption pmb-rollback">
+                <RotateCcw aria-hidden="true" />
+                <span>
+                  Published {it.prev!.at}.{" "}
+                  <button className="pmb-link" onClick={() => setRollback(true)}>
+                    Roll back
+                  </button>{" "}
+                  until {it.prev!.until}
+                </span>
+              </p>
+            )}
           </div>
 
           {locked && <p className="pm-caption">This listing is being worked on in a batch, so edits are paused.</p>}
@@ -653,10 +667,12 @@ function EditorPage({ id }: { id: string }) {
           {it.status === "approved" && !flow.canPublish(id) && (
             <div className="pmb-rail__foot pmb-approved" role="status">
               <p className="pmb-approved__title">
-                <CircleCheck aria-hidden="true" /> Approved · publishes after Pro touch
+                <CircleCheck aria-hidden="true" /> Approved · publishes after {pro ? "Pro touch" : "the change comes back"}
               </p>
               <p className="pm-caption pmb-approved__text">
-                Your approved changes wait for our team&apos;s work, then everything goes live together in one publish.
+                {pro
+                  ? "Your approved changes wait for our team's work, then everything goes live together in one publish."
+                  : "Our team is changing one part. When it's back, review it and everything goes live together in one publish."}
               </p>
             </div>
           )}
@@ -677,6 +693,38 @@ function EditorPage({ id }: { id: string }) {
       </aside>
 
       {extras && <ExtrasOrder id={id} onClose={() => setExtras(false)} />}
+      {rollback && it.prev && (
+        <Modal
+          open
+          size="sm"
+          onClose={() => setRollback(false)}
+          title="Roll back this listing?"
+          description={p.name}
+          footer={
+            <>
+              <Button onClick={() => setRollback(false)}>Cancel</Button>
+              <Button
+                variant="primary"
+                icon={<RotateCcw />}
+                onClick={() => {
+                  flow.rollBack(id, p.name);
+                  setRollback(false);
+                  notify({ message: `${p.name} is back to the version before ${it.prev!.at} on Amazon. Your improvements wait in review.` });
+                }}
+              >
+                Roll back
+              </Button>
+            </>
+          }
+        >
+          <p className="pm-body">
+            Amazon goes back to the version from before {it.prev.at}: score <Lift from={live} to={flow.rollBackScore(id)} />.
+          </p>
+          <p className="pm-caption pmb-gap-8">
+            Nothing is lost. What you published comes back here as changes to review, so you can publish it again whenever you like.
+          </p>
+        </Modal>
+      )}
       {viewer && viewer.at >= 0 && (
         <ImageViewer
           items={viewer.set === "aplus" ? aplusImages(p.name).map((x) => ({ img: x.img, label: x.t })) : viewerItems}

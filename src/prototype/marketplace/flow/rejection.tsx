@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRight, Check, CircleAlert, CircleCheck, FileUp, TriangleAlert, Undo2 } from "../core/components/icons";
 import { Button, cx } from "../core/components/ui";
 import { Spinner } from "../core/components/controls";
@@ -9,6 +9,31 @@ import { kitOf, titlesFor } from "./data";
 import { CLAIM_BULLET, bannedTitleWords, checkComposition, issuesFor, titleWithIssues, type Issue, type Resolution } from "./rejections";
 import { useFlow } from "./store";
 import { DesktopNote, useIsMobile } from "./mobile";
+
+/**
+ * Attaching a lab test report picks a real file (PDF or image). Nothing is marked attached until one is chosen, and
+ * the file's name is what the listing shows (2026-12-06). Before, one click said "attached" with no file at all.
+ */
+export function ReportFile({ onPick, render }: { onPick: (name: string) => void; render: (open: () => void) => ReactNode }) {
+  const [input, setInput] = useState<HTMLInputElement | null>(null);
+  return (
+    <>
+      {render(() => input?.click())}
+      <input
+        ref={setInput}
+        type="file"
+        accept=".pdf,image/*"
+        hidden
+        className="pmb-reportfile"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onPick(f.name);
+          e.target.value = "";
+        }}
+      />
+    </>
+  );
+}
 
 /** Scroll the flagged spot on the product page into view and pulse it briefly. */
 export function showIssue(issueId: string) {
@@ -140,9 +165,14 @@ function Fix({ id, issue, onChange }: { id: string; issue: Issue; onChange: (r: 
           <Button size="sm" onClick={() => onChange({ how: "reword" })}>
             Use this wording
           </Button>
-          <button className="pmb-link" onClick={() => onChange({ how: "proof", value: "lab-test-report.pdf" })}>
-            <FileUp aria-hidden="true" /> I have a lab test report
-          </button>
+          <ReportFile
+            onPick={(name) => onChange({ how: "proof", value: name })}
+            render={(open) => (
+              <button className="pmb-link" onClick={open}>
+                <FileUp aria-hidden="true" /> I have a lab test report
+              </button>
+            )}
+          />
         </div>
       </div>
     );
@@ -349,9 +379,14 @@ export function ClaimCheck({ id, showName }: { id: string; showName?: boolean })
         <Button size="sm" onClick={() => set({ how: "reword" })}>
           Use safe wording
         </Button>
-        <button className="pmb-link" onClick={() => set({ how: "proof", value: "lab-test-report.pdf" })}>
-          <FileUp aria-hidden="true" /> I have a lab test report
-        </button>
+        <ReportFile
+          onPick={(name) => set({ how: "proof", value: name })}
+          render={(open) => (
+            <button className="pmb-link" onClick={open}>
+              <FileUp aria-hidden="true" /> I have a lab test report
+            </button>
+          )}
+        />
       </div>
     </section>
   );

@@ -2749,3 +2749,10 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pm.pmb-root.pm-theme .pmb-instrip__icon { width: 32px; height: 32px; }
 .pm.pmb-root.pm-theme .pmb-instrip__icon svg { width: 16px; height: 16px; }
 @media (max-width: 767px) { .pmb-root .pmb-step__act { padding-left: 48px; } }
+
+/* Roll back line under the listing score (2026-12-06) */
+.pmb-rollback { display: flex; align-items: flex-start; gap: 6px; margin-top: var(--pm-space-2); }
+.pmb-rollback svg { width: 14px; height: 14px; flex: none; margin-top: 3px; }
+/* Likely rejections, said before publishing (2026-12-06) */
+.pmb-doomed { align-items: flex-start; }
+.pmb-doomed svg { color: var(--pm-warning-fg); margin-top: 2px; }

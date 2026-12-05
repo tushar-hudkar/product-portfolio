@@ -6,7 +6,7 @@ import { Button, cx } from "../core/components/ui";
 import { Segmented, Spinner } from "../core/components/controls";
 import { useToast } from "../core/components/toast";
 import { CAP, coversKeyword, descriptionsFor, fixes, galleryOf, keywordsFor, kitOf, partLabel, partScore, parts, titlesFor } from "./data";
-import { riskyOpen, titleWithIssues } from "./rejections";
+import { issuesFor, riskyOpen, titleWithIssues } from "./rejections";
 import { ClaimCheck } from "./rejection";
 import { useFlow } from "./store";
 import { APlusPreview, aplusImages, FixIcon, ImageTile, Lift, StatusBadge, Thumb } from "./parts";
@@ -24,15 +24,19 @@ export function Review({ onPublish }: { onPublish: () => void }) {
   const all = Object.values(items);
   const lists: Record<Tab, string[]> = {
     review: all.filter((i) => i.status === "review").map((i) => i.id),
-    approved: all.filter((i) => i.status === "approved").map((i) => i.id),
+    // Frozen by our team's work: listed once, under With Pro touch, not also under Approved (2026-12-06)
+    approved: all.filter((i) => i.status === "approved" && flow.canPublish(i.id)).map((i) => i.id),
     designer: all.filter((i) => (i.designer.length && i.status !== "live") || (i.revising?.length ?? 0) > 0).map((i) => i.id),
   };
   // Approved but frozen by Pro touch: stays in the Approved tab, published after delivery (2026-12-06)
   const ready = lists.approved.filter((id) => flow.canPublish(id) && !flow.isScheduled(id));
-  const held = lists.approved.filter((id) => !flow.canPublish(id)).length;
+  const held = all.filter((i) => i.status === "approved" && !flow.canPublish(i.id)).length;
   // Same count as the publish dialog: only what this publish sends moves; the rest stays at its Amazon score
   const pool = all.filter((i) => !i.archived && (!i.draft || ready.includes(i.id)));
-  const after = pool.length ? Math.round(pool.reduce((t, i) => t + (ready.includes(i.id) ? flow.pendingScore(i.id) : flow.liveScore(i.id)), 0) / pool.length) : flow.score;
+  // Listings Amazon is known to reject count at their Amazon score, as in the publish dialog. A costly claim isn't
+  // counted against it yet: the dialog asks about it first, and most sellers fix it there (2026-12-06)
+  const goes = (i: (typeof all)[number]) => ready.includes(i.id) && (i.resubmitted || issuesFor(i.id).every((x) => i.resolved?.[x.id] || x.risk));
+  const after = pool.length ? Math.round(pool.reduce((t, i) => t + (goes(i) ? flow.pendingScore(i.id) : flow.liveScore(i.id)), 0) / pool.length) : flow.score;
   const queue = lists[tab];
   const current = queue.includes(flow.state.reviewId ?? "") ? flow.state.reviewId! : queue[0] ?? null;
   const pos = current ? queue.indexOf(current) : -1;
@@ -125,7 +129,10 @@ export function Review({ onPublish }: { onPublish: () => void }) {
         <span className="pmb-grow" />
         {current && (
           <span className="pm-caption pmb-keys pm-hide-sm">
-            <Keyboard aria-hidden="true" /> <kbd>A</kbd> approve <kbd>R</kbd> regenerate <kbd>E</kbd> edit <kbd>J</kbd>/<kbd>K</kbd> move
+            {/* Only the keys that work in this tab: approve is for To review, regenerate not while our team has it (2026-12-06) */}
+            <Keyboard aria-hidden="true" /> {tab === "review" && <><kbd>A</kbd> approve </>}
+            {tab !== "designer" && <><kbd>R</kbd> regenerate </>}
+            <kbd>E</kbd> {tab === "designer" ? "view" : "edit"} <kbd>J</kbd>/<kbd>K</kbd> move
           </span>
         )}
         {tab === "review" && highInQueue.length > 0 && highInQueue.length < lists.review.length && (
@@ -257,7 +264,7 @@ function Detail({
           <h2 className="pm-title-md">{p.name}</h2>
           <div className="pmb-detail__meta">
             <Lift from={flow.liveScore(id)} to={flow.pendingScore(id)} />
-            <StatusBadge status={it.status} scheduled={flow.isScheduled(it.id)} />
+            <StatusBadge status={it.status === "approved" && !flow.canPublish(it.id) ? "designer" : it.status} scheduled={flow.isScheduled(it.id)} />
             {[...new Set(it.fixed)].map((f) => (
               <span key={f} className="pmb-tag">
                 <FixIcon id={f} /> {fixes[f].action}

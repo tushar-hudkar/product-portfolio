@@ -721,9 +721,13 @@
 .pm.pmb-root.pm-theme .pmb-stagetools.is-menu-only .pmb-tool[aria-expanded="true"] { background: var(--pm-track); }
 
 /* Section-level links ("How scores work", recommendations Show/Hide) match "View insights":
-   14px, medium, ink. Smaller grey text read as fine print, but these open real content. (2026-12-05) */
+   medium, ink. Smaller grey text read as fine print, but these open real content. (2026-12-05)
+   Size: 13px, the same as the page's small controls (Add listings, Sync, the Listings tabs), so the
+   header actions read as one set. 14px made the links louder than the buttons next to them. (2026-12-06) */
 .pm.pmb-root.pm-theme .pmb-how-link,
-.pm.pmb-root.pm-theme .pmb-recs__chev { font-size: var(--pm-text-sm); color: var(--pm-text); }
+.pm.pmb-root.pm-theme .pmb-recs__chev { font-size: var(--pm-text-xs); color: var(--pm-text); }
+.pm.pmb-root.pm-theme .pmb-instrip__reveal,
+.pm.pmb-root.pm-theme .pmb-filters__btn { font-size: var(--pm-text-xs); }
 .pm.pmb-root.pm-theme .pmb-how-link svg { width: 16px; height: 16px; }
 .pm.pmb-root.pm-theme .pmb-recs__chev svg { width: 16px; height: 16px; }
 
@@ -770,7 +774,7 @@
 /* Drawer category link: hover gets the same soft fill as the status badges, not white (2026-12-05) */
 .pm-theme .pmb-peek__meta.is-link:not(.is-warn):hover { background: var(--v3-100); }
 
-/* "Score by part" is a heading (16px semibold ink), one step above its "How scores work" link (14px medium)
+/* "Score by part" is a heading (16px semibold ink), one step above its "How scores work" link (13px medium)
    and the group labels under it. The info icon on "How scores work" is gone everywhere: the link text says it. (2026-12-05) */
 .pm.pmb-root.pm-theme .pmb-parts-h { margin: 0; font-size: var(--pm-text-lg); font-weight: 500; line-height: 1.4; color: var(--pm-text); letter-spacing: 0; text-transform: none; }
 .pm.pmb-root.pm-theme button.pmb-parts-h { display: inline-flex; align-items: center; gap: 6px; }
