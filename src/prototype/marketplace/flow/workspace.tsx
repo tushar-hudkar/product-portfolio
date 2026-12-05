@@ -201,7 +201,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
             : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} each need a quick fix before they go live. The rest are live.`
         }
       >
-        <Button size="sm" variant="primary" onClick={() => flow.openEditor(first.id)}>
+        <Button variant="primary" onClick={() => flow.openEditor(first.id)}>
           {one ? "Fix it" : "Start fixing"}
         </Button>
       </Step>,
@@ -211,7 +211,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   if (review > 0 && run !== "running") {
     steps.push(
       <Step key="review" tone="warn" icon={<Check />} title={`${review} listing${review > 1 ? "s" : ""} ready for your review`} text="Compare before and after, then approve what should go to Amazon.">
-        <Button size="sm" variant="primary" iconAfter={<ArrowRight />} onClick={() => { flow.dismissRun(); flow.setStage("review"); }}>
+        <Button variant="primary" iconAfter={<ArrowRight />} onClick={() => { flow.dismissRun(); flow.setStage("review"); }}>
           Review changes
         </Button>
       </Step>,
@@ -221,7 +221,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   if (approved > 0 && publish !== "running") {
     steps.push(
       <Step key="pub" tone="ok" icon={<Rocket />} title={`${approved} approved, ready to publish`} text="Nothing changes on Amazon until you publish.">
-        <Button size="sm" variant={review ? "secondary" : "primary"} onClick={onPublish}>
+        <Button variant={review ? "secondary" : "primary"} onClick={onPublish}>
           Publish to Amazon
         </Button>
       </Step>,
@@ -265,7 +265,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   if (designer > 0) {
     steps.push(
       <Step key="designer" tone="pro" icon={<Clock />} title={`${designer} listing${designer > 1 ? "s" : ""} with Pro touch`} text="Our team delivers within 48 hours, then the work joins your review. Pro touch always meets the score benchmark.">
-        <Button size="sm" onClick={() => { flow.deliverDesigners(); notify({ message: "Pro touch delivered and waiting for your review." }); }}>
+        <Button onClick={() => { flow.deliverDesigners(); notify({ message: "Pro touch delivered and waiting for your review." }); }}>
           Simulate delivery
         </Button>
       </Step>,
@@ -276,7 +276,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   if (flow.state.syncs === 0 && !steps.length && all.some((i) => i.live.length > 0)) {
     steps.push(
       <Step key="sync" tone="info" icon={<RefreshCw />} title="Seller Central has changes since your import" text="Some listings were edited on Amazon and new ones were added.">
-        <Button size="sm" onClick={onSync}>
+        <Button onClick={onSync}>
           See changes
         </Button>
       </Step>,

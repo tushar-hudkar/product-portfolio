@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, ChevronDown } from "./icons";
 import { cx } from "./ui";
 
@@ -141,8 +141,44 @@ export function Select({
 
 /* ── Tooltip (CSS-only, shows on hover and keyboard focus) ── */
 export function Tooltip({ content, children, side = "top" }: { content: ReactNode; children: ReactNode; side?: "top" | "bottom" }) {
+  // Flip to the other side when the bubble wouldn't fit inside the scrolling area (or the window), so a tooltip near
+  // the top or bottom edge is never cut off. Measured on hover/focus, before it shows. (2026-12-05)
+  const [shown, setShown] = useState(side);
+  const place = (e: { currentTarget: HTMLSpanElement }) => {
+    const tip = e.currentTarget;
+    const bubble = tip.querySelector<HTMLElement>(".pm-tip__bubble");
+    if (!bubble) return;
+    let box: DOMRect | { top: number; bottom: number } = { top: 0, bottom: window.innerHeight };
+    for (let el = tip.parentElement; el && el !== document.body; el = el.parentElement) {
+      // Only real scroll areas: a small "overflow: hidden" wrapper (text ellipsis) isn't the edge that cuts it off
+      if (/(auto|scroll)/.test(getComputedStyle(el).overflowY)) {
+        box = el.getBoundingClientRect();
+        break;
+      }
+    }
+    const r = tip.getBoundingClientRect();
+    const need = bubble.offsetHeight + 12;
+    const above = r.top - Math.max(box.top, 0);
+    const below = Math.min(box.bottom, window.innerHeight) - r.bottom;
+    setShown(side === "top" ? (above < need && below > above ? "bottom" : "top") : below < need && above > below ? "top" : "bottom");
+    // Sideways: nudge the bubble back inside the nearest clipping box (a drawer, a panel, the window) with the
+    // separate `translate` property, which adds to whatever transform each placement already uses.
+    bubble.style.translate = "";
+    let left = 8;
+    let right = window.innerWidth - 8;
+    for (let el = tip.parentElement; el && el !== document.body; el = el.parentElement) {
+      if (el.clientWidth >= 200 && /(auto|scroll|hidden|clip)/.test(getComputedStyle(el).overflowX)) {
+        const b = el.getBoundingClientRect();
+        left = Math.max(left, b.left + 8);
+        right = Math.min(right, b.right - 8);
+      }
+    }
+    const br = bubble.getBoundingClientRect();
+    const shift = br.left < left ? left - br.left : br.right > right ? right - br.right : 0;
+    if (shift) bubble.style.translate = `${Math.round(shift)}px 0`;
+  };
   return (
-    <span className={cx("pm-tip", `pm-tip--${side}`)}>
+    <span className={cx("pm-tip", `pm-tip--${shown}`)} onMouseEnter={place} onFocus={place}>
       {children}
       <span role="tooltip" className="pm-tip__bubble">
         {content}

@@ -33,6 +33,13 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
   }
 
   const created = approved.filter((i) => i.draft).length;
+  // The score after publishing counts only what this publish sends: approved listings at their new score, everything
+  // else as it is on Amazon now. flow.projected assumed every pending change went live, so it over-promised when some
+  // improved listings were still in review (30 → 75 shown, 66 real). Drafts join the average once published. (2026-12-05)
+  const afterIds = Object.values(flow.state.items).filter((i) => !i.archived && (!i.draft || i.status === "approved"));
+  const afterScore = afterIds.length
+    ? Math.round(afterIds.reduce((a, i) => a + (i.status === "approved" ? flow.pendingScore(i.id) : flow.liveScore(i.id)), 0) / afterIds.length)
+    : flow.score;
   const imagesAdded = approved.reduce((a, i) => {
     const before = flow.liveAssets(i.id);
     const after = flow.pendingAssets(i.id);
@@ -127,7 +134,7 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
       <div className="pmb-pubm">
         <div className="pmb-pubm__score">
           <span className="pm-caption">Catalogue score after publishing</span>
-          <Lift from={flow.score} to={flow.projected} />
+          <Lift from={flow.score} to={afterScore} />
         </div>
         <ul className="pmb-changes">
           {changes.map((c) => (

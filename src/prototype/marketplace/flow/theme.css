@@ -433,8 +433,11 @@
   border: 1px solid var(--pm-border);
   border-radius: var(--pm-radius-lg);
   background: var(--pm-surface);
-  overflow: hidden;
+  /* No overflow: hidden: it clipped the "reaches a higher band" tooltip (2026-12-05). Rows round their own corners. */
+  overflow: visible;
 }
+.pm-theme :is(.pmb-recs__list, .pmb-recs__pro > ul) > .pmb-rec:first-child { border-top-left-radius: calc(var(--pm-radius-lg) - 1px); border-top-right-radius: calc(var(--pm-radius-lg) - 1px); }
+.pm-theme :is(.pmb-recs__list, .pmb-recs__pro > ul) > .pmb-rec:last-child { border-bottom-left-radius: calc(var(--pm-radius-lg) - 1px); border-bottom-right-radius: calc(var(--pm-radius-lg) - 1px); }
 .pm-theme .pmb-recs__list > .pmb-rec,
 .pm-theme .pmb-recs__pro > ul > .pmb-rec,
 .pm-theme .pmb-rec.is-top {
@@ -751,3 +754,8 @@
 .pm.pmb-root.pm-theme .pmb-rail__note { display: flex; align-items: flex-start; gap: 8px; }
 .pm.pmb-root.pm-theme .pmb-rail__noteicon { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .pm.pmb-root.pm-theme .pmb-rail__noteicon.is-you { color: var(--pm-text-secondary); }
+
+/* Bulk Pro dialog: offer the other Pro item for listings that need both (one order per listing at a time). */
+.pm.pmb-root.pm-theme .pmb-bulkpro__also,
+.pm-theme .pmb-bulkpro__also { display: grid; gap: 4px; margin-top: var(--pm-space-4); padding: 12px 14px; background: var(--v3-75); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); }
+.pm-theme .pmb-bulkpro__also > .pm-caption { margin: 0 0 0 28px; }

@@ -68,6 +68,9 @@ export function Catalogue() {
   }, [reveal]);
   const [band, setBand] = useState<Band | null>(null);
   const [issue, setIssue] = useState<"any" | FixId>("any");
+  /** A recommendation row's exact listings, with its own chip label, so "See listings" always shows the row's count.
+   *  The generic issue filter also counted Pro-only and locked listings ("Build A+ content" 21 vs the row's 20). */
+  const [pick, setPick] = useState<{ ids: string[]; label: string } | null>(null);
   const [cat, setCat] = useState("All categories");
   const [brandSel, setBrandSel] = useState("All brands");
   const [q, setQ] = useState("");
@@ -100,6 +103,7 @@ export function Catalogue() {
     if (view === "progress" && !inProgress.includes(it.status)) return false;
     if (view === "drafts" && !it.draft) return false;
     if (band && (scoreBand(s) !== band || it.draft)) return false;
+    if (pick && !pick.ids.includes(p.id)) return false;
     if (issue !== "any" && !(issue === "angle" ? flow.needsPhotos(p.id) : [...flow.openIssues(p.id), ...flow.proIssues(p.id)].includes(issue))) return false;
     if (cat !== "All categories" && `${it.category.main} › ${it.category.sub}` !== cat) return false;
     if (brandOn !== "All brands" && kitOf(flow.brandOf(p.id)).name !== brandOn) return false;
@@ -119,9 +123,10 @@ export function Catalogue() {
   const bandGone =
     band !== null && !products.some((p) => items[p.id] && !items[p.id].draft && !items[p.id].archived && scoreBand(flow.liveScore(p.id)) === band);
 
-  const showListings = (opts: { issue?: FixId; band?: Band }) => {
+  const showListings = (opts: { issue?: FixId; band?: Band; pick?: { ids: string[]; label: string } }) => {
     setView("all");
     setIssue(opts.issue ?? "any");
+    setPick(opts.pick ?? null);
     setBand(opts.band ?? null);
     setCat("All categories");
     setBrandSel("All brands");
@@ -146,7 +151,7 @@ export function Catalogue() {
   const allSel = rows.length > 0 && rows.every((r) => selected.includes(r.id));
   const someSel = rows.some((r) => selected.includes(r.id));
   const selectable = selected.filter((id) => flow.fixable(id));
-  const filtered = view !== "all" || band || issue !== "any" || cat !== "All categories" || brandOn !== "All brands" || q;
+  const filtered = view !== "all" || band || issue !== "any" || pick || cat !== "All categories" || brandOn !== "All brands" || q;
 
   if (!ready) return null;
 
@@ -155,7 +160,7 @@ export function Catalogue() {
       {/* Insights sits above Listing health: health is about the score and goes once listings reach the benchmark */}
       <InsightsStrip />
       <Health reveal={reveal} active={band} onBand={(b) => (band === b ? setBand(null) : showListings({ band: b }))} drafts={drafts} />
-      <Recommendations onFix={setFix} onPro={setBulkPro} onPhotos={setPhotos} onShow={(f) => showListings({ issue: f })} />
+      <Recommendations onFix={setFix} onPro={setBulkPro} onPhotos={setPhotos} onShow={(f, pick) => showListings(pick ? { pick } : { issue: f })} />
 
       {/* Listings */}
       <section ref={tableRef} className="pm-card pmb-table" aria-labelledby="list-t">
@@ -192,7 +197,7 @@ export function Catalogue() {
           />
         </div>
         {view !== "all" && <p className="pm-caption pmb-viewhint">{viewHint[view]}</p>}
-        {(band || issue !== "any" || brandOn !== "All brands" || cat !== "All categories") && (
+        {(band || issue !== "any" || pick || brandOn !== "All brands" || cat !== "All categories") && (
           <div className="pmb-filterchips">
             {brandOn !== "All brands" && (
               <button className="pmb-fchip" onClick={() => setBrandSel("All brands")}>
@@ -214,6 +219,11 @@ export function Catalogue() {
             {issue !== "any" && (
               <button className="pmb-fchip" onClick={() => setIssue("any")}>
                 {fixes[issue].action} <X aria-hidden="true" />
+              </button>
+            )}
+            {pick && (
+              <button className="pmb-fchip" onClick={() => setPick(null)}>
+                {pick.label} <X aria-hidden="true" />
               </button>
             )}
             <span className="pm-caption" aria-live="polite">
@@ -560,7 +570,7 @@ function Recommendations({
   onFix: (r: FixRequest) => void;
   onPro: (r: { f: FixId; ids: string[] }) => void;
   onPhotos: (ids: string[]) => void;
-  onShow: (f: FixId) => void;
+  onShow: (f: FixId, pick?: { ids: string[]; label: string }) => void;
 }) {
   const flow = useFlow();
   const { items } = flow.state;
@@ -593,17 +603,30 @@ function Recommendations({
     [flow, items, total],
   );
   const everything = flow.products.filter((p) => flow.fixable(p.id)).map((p) => p.id);
-  const busy = flow.products.filter((p) => ["generating", "review", "approved", "designer", "publishing"].includes(items[p.id].status)).length;
+  // Only listings ListAI can't touch right now: being generated or published, or locked with Pro touch. Listings
+  // waiting for review CAN take more fixes (they're in the rows above), so they're not "excluded". (2026-12-05)
+  const busy = flow.products.filter((p) => items[p.id] && (["generating", "publishing"].includes(items[p.id].status) || flow.withPro(p.id))).length;
   // What only our team makes: a product video and Premium A+. Credits, so they're offered apart from the free AI fixes.
   const pros = (["video", "aplus"] as FixId[])
     .map((f) => {
       const ids = flow.products.filter((p) => canOrderPro(flow, p.id) && flow.proIssues(p.id).includes(f)).map((p) => p.id);
+      // Listings already with Pro touch for something else still need this, but can only order it after delivery
+      // (one Pro order per listing at a time). Keep them visible instead of letting the row vanish. (2026-12-05)
+      const later = flow.products
+        .filter((p) => {
+          const it = items[p.id];
+          if (!it || !flow.withPro(p.id) || it.designer.includes(f)) return false;
+          const a = flow.pendingAssets(p.id);
+          return f === "aplus" ? a.aplus === "basic" && gainOf(a, f, "premium") > 0 : gainOf(a, f) > 0;
+        })
+        .map((p) => p.id);
+      const due = later.length ? items[later[0]].pro?.due : undefined;
       const pts = ids.map((id) => gainOf(flow.pendingAssets(id), f, f === "aplus" ? "premium" : "basic"));
       const lo = Math.min(...pts);
       const hi = Math.max(...pts);
-      return { f, ids, range: lo === hi ? `+${hi}` : `+${lo} to +${hi}`, credits: ids.reduce((a, id) => a + proCredits(flow.pendingAssets(id), f), 0) };
+      return { f, ids, later, due, range: lo === hi ? `+${hi}` : `+${lo} to +${hi}`, credits: ids.reduce((a, id) => a + proCredits(flow.pendingAssets(id), f), 0) };
     })
-    .filter((r) => r.ids.length);
+    .filter((r) => r.ids.length || r.later.length);
   // Product angles: only the seller has these photos, so they're asked for, not offered as an AI fix.
   const photoIds = flow.products.filter((p) => ["new", "live", "review", "approved"].includes(items[p.id].status) && flow.needsPhotos(p.id)).map((p) => p.id);
   const photoNote = photoIds.length > 0 && (
@@ -622,7 +645,7 @@ function Recommendations({
         <p className="pm-caption">Upload a folder (matched by SKU or ASIN in the file name), or shoot them with Do My Shoot.</p>
       </div>
       <div className="pmb-rec__act">
-        <Button size="sm" variant="ghost" className="pmb-reveal" onClick={() => onShow("angle")}>
+        <Button size="sm" variant="ghost" className="pmb-reveal" onClick={() => onShow("angle", { ids: photoIds, label: "Add product angles" })}>
           See listings
         </Button>
         {!mobile && (
@@ -647,8 +670,16 @@ function Recommendations({
             </span>
             <div className="pmb-rec__body">
               <p className="pm-title-sm">
-                {r.f === "video" ? "Add a product video" : "Upgrade to Premium A+"} on {r.ids.length} listing{r.ids.length > 1 ? "s" : ""}
+                {r.f === "video" ? "Add a product video" : "Upgrade to Premium A+"} on {(r.ids.length || r.later.length)} listing{(r.ids.length || r.later.length) > 1 ? "s" : ""}
               </p>
+              {r.ids.length === 0 ? (
+                <p className="pm-caption pm-inline-icon pmb-rec__later">
+                  <Clock aria-hidden="true" />
+                  <span>
+                    With Pro touch for {r.f === "video" ? "Premium A+" : "a video"} now. You can order this once it&rsquo;s delivered{r.due ? `, by ${r.due}` : ""}.
+                  </span>
+                </p>
+              ) : (
               <ul className="pmb-rec__impact">
                 <li>
                   <strong>{r.range}</strong> pts{r.ids.length > 1 ? " each" : ""}
@@ -656,14 +687,16 @@ function Recommendations({
                 <li>
                   <strong>{r.credits}</strong> credits · 48 hours
                 </li>
+                {r.later.length > 0 && <li>+{r.later.length} more after their current Pro touch</li>}
               </ul>
+              )}
             </div>
             {/* Same as every group: its own action always shown, "See listings" on hover or focus (always on touch) */}
             <div className="pmb-rec__act">
-              <Button size="sm" variant="ghost" className="pmb-reveal" onClick={() => onShow(r.f)}>
+              <Button size="sm" variant="ghost" className={cx(r.ids.length > 0 && "pmb-reveal")} onClick={() => onShow(r.f, { ids: r.ids.length ? r.ids : r.later, label: `${r.f === "video" ? "Add a product video" : "Upgrade to Premium A+"} · Pro touch` })}>
                 See listings
               </Button>
-              {!mobile && (
+              {!mobile && r.ids.length > 0 && (
                 <Button size="sm" icon={<Gem />} onClick={() => onPro({ f: r.f, ids: r.ids })}>
                   Send {r.ids.length} for Pro touch
                 </Button>
@@ -813,7 +846,7 @@ function Recommendations({
               </ul>
             </div>
             <div className="pmb-rec__act">
-              <Button size="sm" variant="ghost" className="pmb-reveal" onClick={() => onShow(r.f)}>
+              <Button size="sm" variant="ghost" className="pmb-reveal" onClick={() => onShow(r.f, { ids: r.ids, label: r.label })}>
                 See listings
               </Button>
               {!mobile && (
@@ -1030,14 +1063,22 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
   const notify = useToast();
   const [showAll, setShowAll] = useState(false);
   const credits = flow.shell.state.credits;
-  const per = ids.map((id) => ({ id, cr: proCredits(flow.pendingAssets(id), f) }));
+  // A listing takes one Pro touch order at a time (it locks until delivery). So when some of these listings also
+  // need the other Pro item, offer it here; otherwise that recommendation would silently vanish for 48 hours. (2026-12-05)
+  const other: FixId = f === "video" ? "aplus" : "video";
+  const otherWhat = other === "video" ? "a product video" : "Premium A+";
+  const alsoIds = ids.filter((id) => flow.proIssues(id).includes(other));
+  const [withOther, setWithOther] = useState(false);
+  const otherCr = (id: string) => (withOther && alsoIds.includes(id) ? proCredits(flow.pendingAssets(id), other) : 0);
+  const per = ids.map((id) => ({ id, cr: proCredits(flow.pendingAssets(id), f) + otherCr(id), both: withOther && alsoIds.includes(id) }));
   const total = per.reduce((a, x) => a + x.cr, 0);
+  const otherTotal = alsoIds.reduce((a, id) => a + proCredits(flow.pendingAssets(id), other), 0);
   const waiting = ids.filter((id) => flow.state.items[id].status === "review");
   const what = f === "video" ? "a product video" : "Premium A+";
   const mobile = useIsMobile();
   const send = () => {
     flow.orderPro(
-      per.map((x) => ({ id: x.id, fs: [f], credits: x.cr })),
+      per.map((x) => ({ id: x.id, fs: x.both ? [f, other] : [f], credits: x.cr })),
       "premium",
     );
     const due = new Date(Date.now() + 2 * 86_400_000).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
@@ -1088,7 +1129,10 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
         {(showAll ? per : per.slice(0, 4)).map((x) => (
           <li key={x.id}>
             <Thumb size={32} name={flow.product(x.id).name} />
-            <span className="pm-title-sm pmb-ellipsis">{flow.product(x.id).name}</span>
+            <span className="pm-title-sm pmb-ellipsis">
+              {flow.product(x.id).name}
+              {x.both && <span className="pm-caption"> · + {otherWhat}</span>}
+            </span>
             <span className="pm-caption">{x.cr} cr</span>
           </li>
         ))}
@@ -1097,6 +1141,16 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
         <button className="pmb-link pmb-recs__more" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
           {showAll ? "Show fewer" : `Show all ${ids.length}`} <ChevronDown className={cx(showAll && "is-flip-y")} aria-hidden="true" />
         </button>
+      )}
+      {alsoIds.length > 0 && (
+        <div className="pmb-bulkpro__also">
+          <Checkbox
+            checked={withOther}
+            onChange={setWithOther}
+            label={`Also add ${otherWhat} to ${alsoIds.length === ids.length ? (ids.length > 1 ? "all of these" : "this listing") : `${alsoIds.length} of these`} · +${otherTotal} credits`}
+          />
+          <p className="pm-caption">Each listing takes one Pro touch order at a time, so add it now or after this delivery.</p>
+        </div>
       )}
       <div className="pmb-bulkpro__notes">
         {waiting.length > 0 && (
