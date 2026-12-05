@@ -1,0 +1,608 @@
+/*
+ * Look and feel: "calm workbench, premium finish" (since 2026-12-02)
+ * ------------------------------------------------------------------
+ * The prototype's visual layer. It loads last, after the core styles and flow.css, and sets the type,
+ * colour and component finish. Everything is scoped to .pm-theme.
+ *
+ * Direction
+ * - Warm stone neutrals in place of cool zinc: long checking sessions, less glare.
+ * - The app frame is warm off-white; listing content sits on pure white, as it does on Amazon.
+ * - Ink (near-black) carries every action and the keyboard focus ring. Colour only ever means something.
+ * - ListAI keeps a deep, quieter violet, used for marks and small text, never as a wash or a filled button.
+ * - Hairlines and white space instead of cards inside cards. Shadows only on things that float.
+ * - Instrument Sans, equal-width digits everywhere, so scores and points line up.
+ * - Small corners (4–8px), square-shouldered buttons, no pills except dots and avatars.
+ *
+ * Contrast (checked 2026-12-02, on white / warm canvas): text 17.4 / 16.1, secondary 7.8 / 7.2,
+ * tertiary 5.6 / 5.2, ListAI text 9.0, status text on its soft fill 5.7–7.4, control borders 3.5.
+ */
+
+/* ── Tokens ─────────────────────────────────────────────── */
+.pm.pmb-root.pm-theme {
+  /* Neutrals: warm stone */
+  --v3-0: #ffffff;
+  --v3-25: #fbfaf8;
+  --v3-50: #f7f6f3;
+  --v3-75: #f3f2ee;
+  --v3-100: #efede8;
+  --v3-150: #e9e6df;
+  --v3-200: #e6e3dc;
+  --v3-300: #cfcac0;
+  --v3-400: #8f897e;
+  --v3-500: #6b675f;
+  --v3-600: #55524b;
+  --v3-800: #2e2c29;
+  --v3-900: #1b1a18;
+
+  --pm-neutral-0: var(--v3-0);
+  --pm-neutral-25: var(--v3-25);
+  --pm-neutral-50: var(--v3-50);
+  --pm-neutral-100: var(--v3-100);
+  --pm-neutral-200: var(--v3-200);
+  --pm-neutral-300: var(--v3-300);
+  --pm-neutral-400: var(--v3-400);
+  --pm-neutral-500: var(--v3-500);
+  --pm-neutral-600: var(--v3-600);
+  --pm-neutral-800: var(--v3-800);
+  --pm-neutral-900: var(--v3-900);
+  --pm-neutral-950: var(--v3-900);
+
+  --pm-canvas: var(--v3-50);
+  --pm-surface: var(--v3-0);
+  --pm-surface-subtle: var(--v3-75);
+  --pm-surface-hover: var(--v3-75);
+  --pm-surface-active: var(--v3-150);
+  --pm-border: var(--v3-200);
+  --pm-border-strong: var(--v3-300);
+  /* Borders of things you operate (checkbox, input, radio) need 3:1 against white */
+  --v3-control: var(--v3-400);
+
+  --pm-text: var(--v3-900);
+  --pm-text-secondary: var(--v3-600);
+  --pm-text-tertiary: var(--v3-500);
+  --pm-text-disabled: #a19c92;
+  --pm-text-inverse: #ffffff;
+
+  --pm-action: var(--v3-900);
+  --pm-action-hover: var(--v3-800);
+  --pm-focus: var(--v3-900);
+
+  /* ListAI: quieter, deeper violet; marks and small text only */
+  --pm-violet-50: #f2f0fa;
+  --pm-violet-100: #e4e0f3;
+  --pm-violet-500: #5847c7;
+  --pm-violet-600: #47389f;
+  --pm-ai: #5847c7;
+  --pm-ai-strong: #47389f;
+  --pm-ai-soft: #f2f0fa;
+  --pm-ai-soft-2: #e4e0f3;
+
+  /* Status: a touch deeper and less saturated so they sit on warm neutrals */
+  --pm-success: #2f8a55;
+  --pm-success-fg: #1d6b3e;
+  --pm-success-soft: #eaf4ed;
+  --pm-warning: #c98a1c;
+  --pm-warning-fg: #8a5300;
+  --pm-warning-soft: #fbf3e2;
+  --pm-danger: #c9483b;
+  --pm-danger-fg: #a8322a;
+  --pm-danger-soft: #fbeeec;
+  --pm-info: #2457b8;
+  --pm-info-fg: #1d4a9e;
+  --pm-info-soft: #edf2fb;
+  --pm-credit: #c2611f;
+  --pm-credit-soft: #fbf0e6;
+
+  --pm-score-low: var(--pm-danger);
+  --pm-score-mid: var(--pm-warning);
+  --pm-score-high: var(--pm-success);
+
+  /* Pro touch keeps the user's pink */
+  --pmb-pro: #eb2e83;
+  --pmb-pro-text: #c8196a;
+  --pmb-pro-strong: #b0155d;
+  --pmb-pro-soft: #fdf0f6;
+
+  /* Type */
+  --pm-font: var(--pm-font-ui), ui-sans-serif, system-ui, sans-serif;
+  /* Letter spacing: never negative; small text gets a little air (see "Breathing room for small text" below) */
+
+  /* Shape and depth */
+  --pm-radius-sm: 4px;
+  --pm-radius-md: 6px;
+  --pm-radius-lg: 8px;
+  --pm-radius-xl: 12px;
+  --pm-shadow-xs: none;
+  --pm-shadow-sm: 0 1px 2px rgb(27 26 24 / 0.05);
+  --pm-shadow-md: 0 1px 2px rgb(27 26 24 / 0.05), 0 6px 16px -4px rgb(27 26 24 / 0.1);
+  --pm-shadow-lg: 0 2px 6px rgb(27 26 24 / 0.06), 0 24px 48px -12px rgb(27 26 24 / 0.2);
+
+  /* Motion: short and quiet */
+  --pm-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --pm-duration-fast: 120ms;
+  --pm-duration: 180ms;
+
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keyboard focus: an ink ring with a white gap, visible on every surface (light and coloured) */
+.pm-theme :focus-visible {
+  outline: 2px solid var(--pm-focus);
+  outline-offset: 2px;
+}
+/* Selected text: a clear soft blue with ink text (13:1), recognisable as a selection on white and on warm fields */
+.pm-theme ::selection { background: #cfdffb; color: var(--pm-text); }
+
+/* ── Type ──────────────────────────────────────────────── */
+.pm-theme .pm-title-lg { font-size: 1.625rem; font-weight: 600; line-height: 1.2; }
+.pm-theme .pm-title-md { font-size: 1.0625rem; font-weight: 600; }
+.pm-theme .pm-title-sm { font-weight: 500; } /* 600 until 2026-12-05; see "Type: one size up" */
+/* Overlines read as quiet labels in sentence case, not shouty capitals */
+.pm-theme .pm-overline {
+  font-size: var(--pm-text-xs);
+  font-weight: 500;
+  text-transform: none;
+  color: var(--pm-text-secondary);
+}
+
+/* ── Buttons: square-shouldered, ink first ─────────────── */
+.pm-theme .pm-btn {
+  border-radius: var(--pm-radius-md);
+  font-weight: 500;
+  transition: background-color var(--pm-duration-fast) var(--pm-ease), border-color var(--pm-duration-fast) var(--pm-ease),
+    color var(--pm-duration-fast) var(--pm-ease), box-shadow var(--pm-duration-fast) var(--pm-ease);
+}
+
+
+.pm-theme .pm-btn--primary,
+.pm-theme .pm-btn--ai {
+  background: var(--pm-action);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(27 26 24 / 0.16);
+}
+.pm-theme .pm-btn--primary:where(:hover:not(:disabled)),
+.pm-theme .pm-btn--ai:where(:hover:not(:disabled)) { background: var(--pm-action-hover); }
+.pm-theme .pm-btn--primary:where(:active:not(:disabled)),
+.pm-theme .pm-btn--ai:where(:active:not(:disabled)) { background: #000; box-shadow: none; }
+.pm-theme .pm-btn--secondary {
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  border: 1px solid var(--pm-border-strong);
+  box-shadow: 0 1px 1px rgb(27 26 24 / 0.04);
+}
+.pm-theme .pm-btn--secondary:where(:hover:not(:disabled)) { background: var(--v3-25); border-color: var(--v3-400); }
+.pm-theme .pm-btn--secondary:where(:active:not(:disabled)) { background: var(--v3-75); box-shadow: none; }
+.pm-theme .pm-btn--ghost { color: var(--pm-text-secondary); }
+.pm-theme .pm-btn--ghost:where(:hover:not(:disabled)) { background: var(--v3-100); color: var(--pm-text); }
+.pm-theme .pm-btn:disabled { opacity: 1; background: var(--v3-100); color: var(--pm-text-disabled); border-color: transparent; box-shadow: none; }
+.pm-theme .pm-icon-btn { border-radius: var(--pm-radius-md); color: var(--pm-text-secondary); }
+.pm-theme .pm-icon-btn:where(:hover) { background: var(--v3-100); color: var(--pm-text); }
+
+/* Text links: ink with a fine underline that firms up on hover */
+.pm-theme .pmb-link {
+  color: var(--pm-text);
+  text-decoration: underline;
+  text-decoration-color: var(--v3-300);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.pm-theme .pmb-link:where(:hover:not(:disabled)) { text-decoration-color: currentColor; }
+
+/* ── Inputs, checkboxes, segmented control ─────────────── */
+.pm-theme :where(.pm-input, .pmb-search, .pmb-filters__btn) {
+  border-radius: var(--pm-radius-md);
+  border-color: var(--pm-border-strong);
+  background: var(--pm-surface);
+}
+.pm-theme :where(.pm-input, .pmb-search, .pmb-filters__btn):where(:hover) { border-color: var(--v3-400); }
+.pm-theme .pm-input:where(:focus),
+.pm-theme .pmb-search:where(:focus-within) {
+  border-color: var(--pm-text);
+  box-shadow: 0 0 0 3px rgb(27 26 24 / 0.08);
+  outline: none;
+}
+.pm-theme .pm-check__box {
+  border-radius: 4px;
+  border: 1.5px solid var(--v3-control);
+  background: var(--pm-surface);
+}
+.pm-theme .pm-check:where(:hover) .pm-check__box { border-color: var(--pm-text); }
+.pm-theme .pm-check input:where(:checked) + .pm-check__box,
+.pm-theme .pm-check input:where(:indeterminate) + .pm-check__box { background: var(--pm-action); border-color: var(--pm-action); }
+.pm-theme .pm-check__box svg { width: 12px; height: 12px; }
+
+.pm-theme .pm-seg { background: var(--v3-100); border-radius: var(--pm-radius-md); padding: 2px; gap: 2px; }
+.pm-theme .pm-seg__item { border-radius: 4px; color: var(--pm-text-secondary); font-weight: 500; }
+.pm-theme .pm-seg__item:where(:hover:not(.is-active):not(:disabled)) { color: var(--pm-text); }
+.pm-theme .pm-seg__item.is-active { background: var(--pm-surface); color: var(--pm-text); box-shadow: 0 1px 2px rgb(27 26 24 / 0.1), 0 0 0 1px rgb(27 26 24 / 0.04); }
+
+/* ── Badges and chips: small, square, quiet ────────────── */
+.pm-theme .pm-badge { border-radius: var(--pm-radius-sm); font-weight: 500; padding-inline: 6px; }
+.pm-theme .pm-badge__dot { width: 6px; height: 6px; }
+.pm-theme .pmb-chip { border-radius: var(--pm-radius-sm); background: var(--pm-surface); border-color: var(--pm-border); color: var(--pm-text-secondary); }
+.pm-theme .pmb-conn { border-radius: var(--pm-radius-sm); }
+
+/* Tooltips: ink, small corners */
+.pm-theme .pm-tip__bubble { background: var(--v3-900); border-radius: var(--pm-radius-md); }
+
+/* ── Cards: one level only, hairline, no lift ──────────── */
+.pm-theme .pm-card { border-radius: var(--pm-radius-lg); box-shadow: none; }
+
+/* ── Header and sidebar ────────────────────────────────── */
+.pm-theme :where(.pm-header) { background: var(--v3-50); border-bottom-color: var(--pm-border); box-shadow: none; }
+.pm-theme :where(.pm-sidebar) { background: var(--v3-50); border-right-color: var(--pm-border); }
+.pm-theme .pm-avatar { background: var(--v3-150); color: var(--pm-text); }
+.pm-theme .pm-progress { height: 4px; background: var(--v3-150); }
+.pm-theme .pm-progress__bar { background: var(--pm-text); }
+
+/* ── Listings page ─────────────────────────────────────── */
+/* Insights: a white panel with a blue mark, instead of a blue wash across the page */
+.pm-theme .pmb-instrip { background: var(--pm-surface); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg); }
+.pm-theme .pmb-instrip__icon { width: 36px; height: 36px; background: var(--pm-info-soft); color: var(--pm-info); border-radius: var(--pm-radius-md); }
+.pm-theme .pmb-instrip__icon svg { width: 18px; height: 18px; }
+
+/* Listing health: one card, two halves split by a hairline (no cards inside the card) */
+.pm-theme .pmb-health { padding: 0; gap: 0; }
+.pm-theme .pmb-health__head { padding: 20px 24px; border-bottom: 1px solid var(--pm-border); }
+.pm-theme .pmb-health__main,
+.pm-theme .pmb-health__score { border: 0; border-radius: 0; padding: 20px 24px 24px; }
+.pm-theme .pmb-health__score { border-left: 1px solid var(--pm-border); }
+
+/* Score bands: soft tint with a firm base line, count in the band's text colour. Calm, still proportional.
+   Text on tint: red 5.9:1, amber 5.7:1, green 5.8:1. */
+.pm-theme .pmb-bands { height: 36px; gap: 4px; border-radius: 0; overflow: visible; }
+.pm-theme .pmb-bands__seg { border-radius: var(--pm-radius-sm); font-size: var(--pm-text-md); font-weight: 600; box-shadow: inset 0 -3px 0 var(--seg); }
+.pm-theme .pmb-bands__seg.is-low { --seg: var(--pm-score-low); background: var(--pm-danger-soft); color: var(--pm-danger-fg); }
+.pm-theme .pmb-bands__seg.is-mid { --seg: var(--pm-score-mid); background: var(--pm-warning-soft); color: var(--pm-warning-fg); }
+.pm-theme .pmb-bands__seg.is-high { --seg: var(--pm-score-high); background: var(--pm-success-soft); color: var(--pm-success-fg); }
+.pm-theme .pmb-bands__seg:hover { filter: none; box-shadow: inset 0 -4px 0 var(--seg), inset 0 0 0 1px var(--seg); }
+.pm-theme .pmb-bands__seg:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+.pm-theme .pmb-bands__legend li::before { width: 8px; height: 8px; border-radius: 50%; }
+
+/* Recommendations: sentence-case label, quieter rows */
+.pm-theme .pmb-rec { border-radius: var(--pm-radius-md); }
+.pm-theme .pmb-rec.is-top { background: var(--v3-25); border-color: var(--pm-border); }
+.pm-theme .pmb-rec__icon { background: var(--v3-75); color: var(--pm-text); border-radius: var(--pm-radius-md); }
+
+/* Table: white header with a hairline, sentence case; warm hover; selected rows in a neutral tint */
+.pm-theme .pmb-row--head,
+.pm-theme .pmb-row--head:hover {
+  background: var(--pm-surface);
+  text-transform: none;
+  font-weight: 500;
+  color: var(--pm-text-secondary);
+}
+.pm-theme .pmb-row:hover { background: var(--v3-25); }
+.pm-theme .pmb-row.is-selected { background: var(--v3-75); }
+.pm-theme .pmb-thumb { border-radius: var(--pm-radius-sm); border-color: var(--pm-border); background: #fff; }
+.pm-theme .pmb-scorecell__bar { height: 4px; background: var(--v3-150); }
+.pm-theme .pmb-table__bar { padding: 16px 20px; }
+.pm-theme .pmb-bulk { background: var(--v3-900); border-radius: var(--pm-radius-lg); }
+/* Under 1024px the two halves stack: the divider moves to the top */
+@media (max-width: 1023px) {
+  .pm-theme .pmb-health__score { border-left: 0; border-top: 1px solid var(--pm-border); }
+}
+@media (max-width: 639px) {
+  .pm-theme .pmb-health { padding: 0; }
+  .pm-theme .pmb-health__head,
+  .pm-theme .pmb-health__main,
+  .pm-theme .pmb-health__score { padding: 16px; }
+}
+
+/* ── Leftovers from the old styles (found by a full scan of every hard-coded colour, gradient and pill) ── */
+/* Pills become small squared labels. Dots, avatars, radios, switches, spinners, bars and count bubbles stay round. */
+.pm-theme .pm-pro, .pm-theme .pm-credits, .pm-theme .pm-account, .pm-theme .pmb-pill, .pm-theme .pmb-draft, .pm-theme .pmb-fchip, .pm-theme .pmb-brandchip, .pm-theme .pmb-account__status, .pm-theme .pmb-pkg2__freebadge, .pm-theme .pmb-varchip, .pm-theme .pmb-ins__tag, .pm-theme .pmb-fltchip, .pm-theme .pmb-tag, .pm-theme .pmb-kwchip, .pm-theme .pmb-made__label, .pm-theme .pmb-tile.is-new::after, .pm-theme .pmb-flash, .pm-theme .pmb-chipbtn, .pm-theme .pmb-slot__origin { border-radius: var(--pm-radius-sm); }
+.pm-theme .pm-credits__add { border-radius: var(--pm-radius-sm); }
+/* Floating toolbars over images: squared like the rest */
+.pm-theme .pmb-tool, .pm-theme .pmb-stagetools, .pm-theme .pmb-itemmenu .pmb-tool--info, .pm-theme .pmb-stage__zoom, .pm-theme .pmb-lb__close, .pm-theme .pmb-lb__nav, .pm-theme .pmb-bulk__clear { border-radius: var(--pm-radius-md); }
+
+/* Credit orange, deepened so "Free" and credit amounts pass AA as text (5.0:1 on white, 4.6:1 on canvas) */
+.pm.pmb-root.pm-theme { --pm-credit: #b4531a; }
+
+/* Home: no violet/peach glow behind the welcome; a clean white panel */
+.pm-theme .pm-welcome { background: var(--pm-surface); }
+/* Sidebar "custom workflow" card: warm neutral, not a violet-to-peach gradient */
+.pm-theme .pm-promo { background: var(--pm-surface); border: 1px solid var(--pm-border); }
+.pm-theme .pm-promo:hover { background: var(--v3-25); border-color: var(--pm-border-strong); }
+.pm-theme .pm-promo > svg { color: var(--pm-text); }
+/* AI tool previews: flat, quiet tints instead of pastel gradients (one is no longer violet) */
+.pm-theme .pm-tool__preview.is-lifestyle { background: #f3eee6; }
+.pm-theme .pm-tool__preview.is-on-model { background: #eef0f2; }
+.pm-theme .pm-tool__preview.is-infographics { background: #ebf1ec; }
+.pm-theme .pm-tool__preview.is-videos { background: #f0eee9; }
+.pm-theme .pm-tool__preview.is-a-plus { background: #f5efe2; }
+.pm-theme .pm-tool__preview.is-retouching { background: #f1f0ec; }
+
+/* Blue guidance panels (connect page, Insights preview): white with a blue mark, like the Insights strip */
+.pm-theme .pmb-side { background: var(--pm-surface); border: 1px solid var(--pm-border); }
+.pm-theme .pmb-side__icon { background: var(--pm-info-soft); color: var(--pm-info); }
+.pm-theme .pmb-brandchip.pmb-insbtn { background: var(--pm-info-soft); border-color: #d6e1f5; color: var(--pm-info-fg); }
+.pm-theme .pmb-brandchip.pmb-insbtn:hover { background: #e2eaf8; }
+
+/* "Made by ListAI" image placeholder: neutral, not a violet glow */
+.pm-theme .pmb-made { background: var(--v3-75); }
+/* Generated-tile badge and the designer score: ink, not violet fills */
+.pm-theme .pmb-tile.is-new { border-color: var(--pm-text); box-shadow: none; }
+.pm-theme .pmb-tile.is-new::after { background: var(--pm-text); }
+
+/* Floating surfaces (popovers, menus, floating panels): one clear, consistent lift, so a white pop-up never
+   melts into the white page behind it */
+.pm.pmb-root.pm-theme { --v3-float: 0 0 0 1px rgb(27 26 24 / 0.06), 0 2px 4px rgb(27 26 24 / 0.05), 0 12px 28px -6px rgb(27 26 24 / 0.16); }
+.pm-theme .pm-popover,
+.pm-theme .pm-floating { border-color: var(--pm-border); box-shadow: var(--v3-float); border-radius: var(--pm-radius-lg); }
+
+/* ── ListAI, less violet (user: "avoid the purple colour domination") ──────────────────
+   Violet is now only the ListAI signature: its sparkle/logo marks, icon accents, and the small hatch that shows
+   what ListAI can still add. Everything ListAI-related that was violet text or a violet tint is now ink on warm
+   neutral, so a screen full of fixes no longer turns purple. */
+.pm.pmb-root.pm-theme {
+  --pm-ai-strong: var(--v3-900);
+  --pm-ai-soft: var(--v3-75);
+  --pm-ai-soft-2: var(--v3-150);
+}
+.pm-theme .pmb-ai-text { color: var(--pm-text); }
+.pm-theme .pmb-bd.is-compact .pmb-bd__row > .pm-btn:where(:hover:not(:disabled)) { color: var(--pm-text); text-decoration: underline; text-underline-offset: 3px; }
+.pm-theme .pmb-link.pmb-ai-link:where(:hover:not(:disabled)) { color: var(--pm-text); }
+/* Potential score: a quiet ink hatch instead of a lavender block */
+.pm-theme .pmb-lscore__reach { background: repeating-linear-gradient(135deg, rgb(27 26 24 / 0.22) 0 2px, transparent 2px 5px); opacity: 1; }
+.pm-theme .pmb-scorecell__bar .is-next { background: repeating-linear-gradient(135deg, var(--pm-ai) 0 2px, transparent 2px 5px); }
+
+/* Small labels in sentence case everywhere (the A+ artwork keeps its spaced brand line: that's content, not UI) */
+.pm-theme .pmb-brandf__label {
+  text-transform: none;
+  font-size: var(--pm-text-xs);
+  font-weight: 500;
+  color: var(--pm-text-secondary);
+}
+.pm-theme .pmb-pkg2__freebadge { text-transform: none; font-weight: 600; padding: 2px 8px; }
+
+/* ══ Layout redesign, screen by screen (2026-12-02) ══════════════════════════════════════════ */
+
+/* ── Quick view + editor rail: "Score by part" ──
+   Was five grey tiles stacked with gaps. Now one white list with hairline dividers (the same pattern the
+   "done" group already used), so the parts read as one table you scan down, not five separate boxes. */
+.pm-theme .pmb-bd.is-compact .pmb-bd__list {
+  gap: 0;
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius-lg);
+  background: var(--pm-surface);
+  overflow: hidden;
+}
+.pm-theme .pmb-bd.is-compact .pmb-bd__row {
+  background: none;
+  border-radius: 0;
+  padding: 12px 14px;
+}
+.pm-theme .pmb-bd.is-compact .pmb-bd__row + .pmb-bd__row { border-top: 1px solid var(--pm-border); }
+.pm-theme .pmb-bd.is-compact .pmb-bd__row > .pm-btn { right: 14px; bottom: 12px; }
+.pm-theme .pmb-bd.is-compact .pmb-bd__group.is-done .pmb-bd__list { padding: 4px 0; }
+.pm-theme .pmb-bd.is-compact .pmb-bd__group.is-done .pmb-bd__row + .pmb-bd__row { border-top: 0; }
+.pm-theme .pmb-bd__group + .pmb-bd__group { margin-top: 20px; }
+.pm-theme .pmb-bd__gh { min-height: 28px; }
+
+/* ── Fix panel ──
+   The options sit in the same bordered list as "Score by part", so every list of choices in a panel looks
+   alike. A chosen option gets a faint warm tint, so the selection reads at a glance, not only from the tick.
+   Auto-approve is a white bordered row like the rest, not a grey slab. */
+.pm-theme .pmb-fixes { border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg); background: var(--pm-surface); overflow: hidden; }
+.pm-theme .pmb-fix { padding-inline: 14px; }
+.pm-theme .pmb-fix:not(.is-off) { background: var(--v3-25); }
+.pm-theme .pmb-fix__icon { background: var(--v3-75); border-radius: var(--pm-radius-md); }
+.pm-theme .pmb-autoapp { background: var(--pm-surface); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg); }
+
+/* ── Editor ──
+   Listing content (category, title, description, bullets, details, search terms) sits on pure white with a
+   hairline, as it will on Amazon, instead of grey boxes. Grey is kept for tools and controls, so "this is the
+   listing" and "this is the tool" read apart. Flagged fields keep their red border (more specific rule). */
+.pm-theme :where(.pmb-field__value, .pmb-catfield__row, .pmb-bullets, .pmb-specs) {
+  background: var(--pm-surface);
+  border-color: var(--pm-border);
+  border-radius: var(--pm-radius-lg);
+}
+.pm-theme .pmb-catfield:not(.is-framed):not(.is-row) .pmb-catfield__row,
+.pm-theme ol.pmb-bullets { background: var(--pm-surface); }
+
+/* ── Recommendations ──
+   Three groups (ListAI fixes, your photos, Pro touch) were three different shapes: separate cards, a grey panel
+   with a card inside, a pink panel with cards inside. Now all three are a header line and one divided list.
+   Each group keeps its identity in its header (ListAI mark, "Your photos", Pro touch pink), not in a background. */
+.pm-theme .pmb-recs__list,
+.pm-theme .pmb-recs__pro > ul {
+  gap: 0;
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius-lg);
+  background: var(--pm-surface);
+  overflow: hidden;
+}
+.pm-theme .pmb-recs__list > .pmb-rec,
+.pm-theme .pmb-recs__pro > ul > .pmb-rec,
+.pm-theme .pmb-rec.is-top {
+  border: 0;
+  border-radius: 0;
+  background: var(--pm-surface);
+}
+.pm-theme .pmb-recs__list > .pmb-rec + .pmb-rec,
+.pm-theme .pmb-recs__pro > ul > .pmb-rec + .pmb-rec { border-top: 1px solid var(--pm-border); }
+.pm-theme .pmb-recs__group--photos,
+.pm-theme .pmb-recs__pro { background: none; padding: 0; border-radius: 0; }
+.pm-theme .pmb-recs__group + .pmb-recs__group--photos,
+.pm-theme .pmb-recs__group + .pmb-recs__pro,
+.pm-theme .pmb-recs__body > .pmb-recs__pro,
+.pm-theme .pmb-recs > .pmb-recs__pro { margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--pm-border); }
+.pm-theme .pmb-recs__photos { border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg); background: var(--pm-surface); }
+.pm-theme .pmb-recs__photos .pmb-rec__icon,
+.pm-theme .pmb-rec__icon { background: var(--v3-75); }
+
+/* ── Review ──
+   Dashed lines now mean one thing only: "empty, add something" (slots, drop zones, missing details).
+   Plain dividers (before | after, score change rows) are solid hairlines like everywhere else. */
+.pm-theme .pmb-compare__col:first-child { border-right: 1px solid var(--pm-border); }
+.pm-theme .pmb-scorechg li { border-bottom: 1px solid var(--pm-border); padding: 8px 0; }
+@media (max-width: 767px) {
+  .pm-theme .pmb-compare__col:first-child { border-right: 0; border-bottom: 1px solid var(--pm-border); }
+}
+.pm-theme .pm-health__gaps li { border-bottom-style: solid; }
+
+/* ── Pro touch package ──
+   The included retouching row was a green slab; now a white bordered row, and the green "Free" badge carries
+   the good news on its own. The notes column is white with its hairline divider, not a grey half of the dialog,
+   so the dialog reads as one surface split in two, not two different materials. */
+.pm-theme .pmb-pkg2__free { background: var(--pm-surface); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg); }
+.pm-theme .pmb-pkg2__free .pmb-pkg2__icon.is-free { background: var(--v3-75); }
+.pm-theme .pmb-pkg2__notes { background: var(--v3-25); }
+.pm-theme .pmb-pkg2__icon { background: var(--v3-75); border-radius: var(--pm-radius-md); }
+
+/* ── Insights panel ──
+   Four grey stat tiles become one metric grid: a single bordered block split by hairlines (1px gaps over the
+   border colour), white cells, numbers large and level. Reads as one set of figures, like a finance summary. */
+.pm-theme .pmb-ins__stats {
+  gap: 1px;
+  background: var(--pm-border);
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius-lg);
+  overflow: hidden;
+}
+.pm-theme .pmb-ins__stat { background: var(--pm-surface); border-radius: 0; padding: 14px 16px; }
+.pm-theme .pmb-ins__tag { border-radius: var(--pm-radius-sm); }
+
+/* Review queue on phones scrolls sideways: its screen-reader-only labels were positioned against the page, so
+   they stretched the whole page sideways. The strip is now their positioning box, so its own scroll contains them.
+   (Same bug exists in the original; left there to keep it frozen.) */
+.pm-theme .pmb-queue { position: relative; }
+
+/* Two editor tooltips spilled past the screen edge on tablets (centred on an icon near the edge): the
+   "Searches shoppers type" tip ran 49px off the right (and added sideways scroll), the main-image tip 24px off
+   the left. Up to 1024px they anchor to their icon's edge instead of centring. */
+@media (max-width: 1023px) {
+  .pm-theme .pmb-kwbox__head .pm-tip__bubble { left: auto; right: -6px; transform: translate(0, 4px); }
+  .pm-theme .pmb-kwbox__head .pm-tip:hover .pm-tip__bubble,
+  .pm-theme .pmb-kwbox__head .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+  .pm-theme .pmb-stagetools .pm-tip__bubble { left: -6px; right: auto; transform: translate(0, 4px); }
+  .pm-theme .pmb-stagetools .pm-tip:hover .pm-tip__bubble,
+  .pm-theme .pmb-stagetools .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+}
+
+/* Stacked dialogs (2026-12-03): each overlay is its own stacking context, so a sticky footer inside one dialog
+   (e.g. Pro touch "Send for Pro touch") can never paint over a dialog opened on top of it (e.g. brand Details). */
+.pm-theme .pm-overlay { isolation: isolate; }
+
+/* Connected account card on phone (2026-12-03): the text column shrank to a sliver beside the "Connected" badge
+   (the email broke into "preeti@ / maayka. / co.in"). The text now takes the full row and the badge drops below it. */
+@media (max-width: 480px) {
+  .pm-theme .pmb-account { align-items: flex-start; }
+  .pm-theme .pmb-account__text { flex: 1 1 calc(100% - 56px); }
+  .pm-theme .pmb-account__text .pm-title-sm { overflow-wrap: normal; word-break: normal; }
+}
+
+/* Health card projection line on phone (2026-12-03): "33 once 1 improved listing goes live" was cut off with no way to
+   read the rest. It wraps under its icon instead. */
+@media (max-width: 480px) {
+  .pm-theme .pmb-health__line { align-items: flex-start; }
+  .pm-theme .pmb-health__linetext { white-space: normal; overflow: visible; text-overflow: clip; }
+}
+
+/* ── Product page header on the app canvas (2026-12-03) ─────────────────────────────────────
+   The header sits on warm grey like the listings page header. The content stays full width on white (no card, so the
+   image keeps its size), split from the score rail by the hairline, as before. A card version was tried and dropped:
+   its gutters took 64px from the content and shrank the product image. */
+.pm-theme .pmb-ed__head { background: var(--pm-canvas); }
+
+/* Image slot labels (2026-12-03): "Infographic" (52px) was cut to "Infogr…" in a 47px slot. Each label may use half
+   the 8px gap on both sides, so the full word shows; the neighbouring labels are short enough not to touch it. */
+.pm-theme .pmb-slot__label { margin: 0 -4px; overflow: visible; text-overflow: clip; }
+
+/* ── Side panels on warm grey (2026-12-03) ───────────────────────────────────────────────────
+   The listings quick-view panel and the product page score rail are tools, so they sit on the warm grey canvas,
+   like the header and the left navigation; the listing itself stays on white. Inside them, the "subtle" fill
+   (badges, small boxes) turns white so it still stands apart, and hover steps one shade darker to stay visible. */
+.pm-theme .pm-drawer,
+.pm-theme .pmb-ed__rail {
+  background: var(--pm-canvas);
+  --pm-surface-subtle: var(--pm-surface);
+  --pm-surface-hover: var(--v3-100);
+  --pm-ai-soft: var(--pm-surface);
+}
+.pm-theme .pm-drawer__foot,
+.pm-theme .pmb-rail__foot { background: var(--pm-canvas); }
+
+/* ── Breathing room for small text (2026-12-05) ──────────────────────────────────────────────
+   Instrument Sans is a narrow face drawn with tight spacing, so small UI text (12–14px) felt crowded.
+   Text at 14px and below gets +0.014em (about 0.17–0.2px per letter); 15px gets 0.1px; 16px and up keeps the
+   font's own spacing. The value is worked out per element from its own size, so no list of selectors is needed,
+   and it can never go negative. */
+.pm-theme,
+.pm-theme *,
+.pm-theme *::before,
+.pm-theme *::after {
+  letter-spacing: max(0px, min(0.014em, (16px - 1em) * 0.1));
+}
+
+/* ── Type: one size up for the smallest text, lighter titles (2026-12-05) ────────────────────
+   Instrument Sans is narrow, so 12px and 10px text and semi-bold titles felt cramped.
+   Sizes: the 12px step becomes 13px (secondary lines, captions, small buttons, labels); 10px tags and labels
+   become 11px. Left as they were: the Amazon search-result mock-up (it imitates Amazon's own type) and counts
+   inside fixed-size circles.
+   Weights: titles (product names, recommendation and field titles) and links go from 600 to 500, whose open
+   shapes read less cramped. Scores, "+pts" figures, credits and tiny tags stay 600: they are emphasis. */
+.pm.pmb-root.pm-theme { --pm-text-xs: 0.8125rem; }
+.pm.pmb-root.pm-theme .pmb-tile.is-new::after { font-size: 11px; }
+.pm.pmb-root.pm-theme :is(.pmb-link, .pmb-how-link, .pmb-recs__chev, .pmb-stage__zoom) { font-weight: 500; }
+/* Score-part hints ("Retouch 1 more product image +1") wrap to a second line instead of ending in "…", so the
+   full instruction is always readable, not only on hover. The points figure stays on the last line, after the text. */
+.pm.pmb-root.pm-theme .pmb-bd__adv.is-line { white-space: normal; display: block; }
+.pm.pmb-root.pm-theme .pmb-bd__advtext { overflow: visible; text-overflow: clip; }
+.pm.pmb-root.pm-theme .pmb-bd__adv.is-line > :not(.pmb-bd__advtext) { white-space: nowrap; margin-left: 4px; }
+
+/* Infographic in the "View larger" lightbox (v3, 2026-12-05)
+   The lightbox frame centres its content, and the drawn infographic inherited that, so titles
+   sat centred over their left-aligned descriptions. The drawn sheet is a fixed image: left-aligned
+   everywhere, like it reads on the stage. The "New" pill marks a fresh tile in the gallery; inside
+   the viewer it floated over the picture and covered the 56px thumbnails, so the large view drops
+   it (the thumbnail still says it) and the thumbnail shows a small dot instead of the word. */
+.pm.pmb-root.pm-theme .pmb-feat { text-align: left; }
+.pm.pmb-root.pm-theme .pmb-lb__frame .pmb-tile.is-new::after { display: none; }
+.pm.pmb-root.pm-theme .pmb-lb__thumb .pmb-tile.is-new::after {
+  content: ""; left: auto; top: auto; right: 3px; bottom: 3px; width: 8px; height: 8px; padding: 0;
+  border: 1.5px solid #fff; box-sizing: content-box;
+}
+
+/* The drawn infographic scales like a picture (v3, 2026-12-05)
+   Its text had px floors and caps (e.g. clamp(7px, 4.6cqw, 14px)), so it stopped growing at
+   about 300px wide: in the 620px lightbox the words stayed stage-sized and the sheet looked spread
+   out, and on a phone (about 300px) they stayed large and the last callout was cut off.
+   Every size is now a share of the sheet's width, matched to the stage at 1280 (412px wide),
+   so the stage looks the same and every other size is the same picture, bigger or smaller.
+   Thumbnails (96px and under) keep the floors and their title-only version. The UI's small-text
+   letter spacing doesn't apply: this is the seller's image, not app text. */
+.pm.pmb-root.pm-theme .pmb-feat, .pm.pmb-root.pm-theme .pmb-feat * { letter-spacing: 0; }
+@container (min-width: 97px) {
+  .pm.pmb-root.pm-theme .pmb-feat__h { font-size: 5.34cqw; }
+  .pm.pmb-root.pm-theme .pmb-feat__row { font-size: 3.4cqw; }
+  .pm.pmb-root.pm-theme .pmb-feat__l { font-size: 2.67cqw; }
+  .pm.pmb-root.pm-theme .pmb-feat.is-dense .pmb-feat__l { font-size: 2.43cqw; }
+  .pm.pmb-root.pm-theme .pmb-feat__foot { font-size: 2.9cqw; }
+}
+
+/* Brand type in drawn images (v3, 2026-12-05)
+   Instrument Sans is ListAI's own typeface. An infographic ListAI draws is the seller's image,
+   so it uses the listing brand's type, not the platform's. Poppins is only a stand-in to make the prototype
+   feel real; it is not Maayka's typeface. */
+.pm.pmb-root.pm-theme .pmb-feat { font-family: var(--pmb-font-brand), system-ui, sans-serif; }
+
+/* Same rule for drawn A+ content (v3, 2026-12-05): an A+ module ListAI draws is listing content,
+   so it uses the listing brand's stand-in type (Poppins), not the platform's Instrument Sans, and
+   the UI's small-text letter spacing doesn't apply. */
+.pm.pmb-root.pm-theme .pmb-aplusmod { font-family: var(--pmb-font-brand), system-ui, sans-serif; }
+.pm.pmb-root.pm-theme .pmb-aplusmod, .pm.pmb-root.pm-theme .pmb-aplusmod * { letter-spacing: 0; }
+
+/* A+ tools sit over the banner photo, not the headline (v3, 2026-12-05)
+   The A+ tools (info + actions) sat top-right, over the module's text column. On touch screens they
+   are always shown, so at 375 they covered the end of the headline's first line. They now sit over
+   the banner photo, like the tools on the main image: top-left, or top-right when the module is
+   flipped (banner on the right). Their menu and tooltip open from the toolbar's left edge so they
+   stay inside the module. */
+.pm.pmb-root.pm-theme .pmb-aplusprev:has(.pmb-aplusmod:not(.is-swap)) > .pmb-stagetools { left: 12px; right: auto; }
+.pm.pmb-root.pm-theme .pmb-aplusprev:has(.pmb-aplusmod:not(.is-swap)) > .pmb-stagetools .pm-popover { left: 0; right: auto; }
+.pm.pmb-root.pm-theme .pmb-aplusprev:has(.pmb-aplusmod:not(.is-swap)) > .pmb-stagetools .pm-tip__bubble { left: -6px; right: auto; transform: translate(0, 4px); }
+.pm.pmb-root.pm-theme .pmb-aplusprev:has(.pmb-aplusmod:not(.is-swap)) > .pmb-stagetools :is(.pm-tip:hover, .pm-tip:focus-within) .pm-tip__bubble { transform: translate(0, 0); }

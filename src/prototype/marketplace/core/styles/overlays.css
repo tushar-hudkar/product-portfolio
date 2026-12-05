@@ -1,0 +1,467 @@
+/* Marketplace prototype — overlays (modal, drawer, popover) and form controls. */
+
+/* ── Layer & scrim ────────────────────────────── */
+.pm-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.pm-layer > * {
+  pointer-events: auto;
+}
+.pm-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: var(--pm-space-6);
+  background: rgb(17 17 19 / 0.4);
+  animation: pm-fade var(--pm-duration) var(--pm-ease);
+}
+.pm-overlay--drawer {
+  grid-template-rows: minmax(0, 1fr);
+  place-items: stretch end;
+  padding: 0;
+}
+/* One panel handing over to the next: backdrop and panel stay put, only the content moves (see Drawer) */
+.pm-overlay--drawer.is-handoff,
+.pm-overlay--drawer.is-handoff > .pm-drawer {
+  animation: none;
+}
+.pm-overlay--drawer.is-handoff > .pm-drawer {
+  overflow: hidden;
+}
+.pm-overlay--drawer.is-handoff > .pm-drawer > * {
+  animation: pm-swap-in 220ms var(--pm-ease) backwards;
+}
+.pm-overlay--drawer.is-handoff.is-back > .pm-drawer > * {
+  animation-name: pm-swap-back;
+}
+@keyframes pm-swap-in { from { opacity: 0; transform: translateX(16px); } }
+@keyframes pm-swap-back { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes pm-fade { from { opacity: 0; } }
+@keyframes pm-rise { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes pm-slide { from { transform: translateX(24px); opacity: 0.4; } }
+
+/* ── Modal ────────────────────────────────────── */
+.pm-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  background: var(--pm-surface);
+  border-radius: var(--pm-radius-xl);
+  box-shadow: var(--pm-shadow-lg);
+  animation: pm-rise var(--pm-duration) var(--pm-ease);
+  overflow: hidden;
+}
+.pm-modal--sm { max-width: 420px; }
+.pm-modal--md { max-width: 520px; }
+.pm-modal--lg { max-width: 720px; }
+.pm-modal--xl { max-width: 960px; }
+.pm-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pm-space-4);
+  padding: var(--pm-space-5) var(--pm-space-5) 0 var(--pm-space-6);
+}
+.pm-modal__head > div {
+  padding-top: 6px;
+}
+.pm-modal__desc {
+  margin-top: 4px;
+}
+.pm-modal__body {
+  padding: var(--pm-space-5) var(--pm-space-6) var(--pm-space-6);
+  overflow-y: auto;
+}
+.pm-modal__foot {
+  display: flex;
+  gap: var(--pm-space-3);
+  justify-content: flex-end;
+  padding: var(--pm-space-4) var(--pm-space-6);
+  border-top: 1px solid var(--pm-border);
+  background: var(--pm-surface-subtle);
+}
+.pm-modal__foot .pm-btn {
+  min-width: 112px;
+}
+
+/* ── Drawer ───────────────────────────────────── */
+.pm-drawer {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--pm-surface);
+  box-shadow: var(--pm-shadow-lg);
+  animation: pm-slide var(--pm-duration) var(--pm-ease);
+}
+.pm-drawer__head {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-space-3);
+  min-height: 64px;
+  padding: var(--pm-space-3) var(--pm-space-4) var(--pm-space-3) var(--pm-space-6);
+  border-bottom: 1px solid var(--pm-border);
+}
+.pm-drawer__titles {
+  flex: 1;
+  min-width: 0;
+}
+.pm-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--pm-space-5) var(--pm-space-6);
+}
+.pm-drawer__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-space-3);
+  padding: var(--pm-space-4) var(--pm-space-6);
+  border-top: 1px solid var(--pm-border);
+  background: var(--pm-surface-subtle);
+}
+
+/* ── Popover ──────────────────────────────────── */
+.pm-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 25;
+  min-width: 220px;
+  padding: var(--pm-space-2);
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius-lg);
+  box-shadow: var(--pm-shadow-md);
+  animation: pm-rise var(--pm-duration-fast) var(--pm-ease);
+}
+.pm-popover--end {
+  left: auto;
+  right: 0;
+}
+
+/* ── Form fields ──────────────────────────────── */
+.pm-field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--pm-text-xs);
+  font-weight: var(--pm-weight-medium);
+  color: var(--pm-text-secondary);
+}
+.pm-input,
+.pm-select select {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px var(--pm-space-3);
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius-md);
+  background: var(--pm-surface);
+  font: inherit;
+  font-size: var(--pm-text-sm);
+  color: var(--pm-text);
+  transition: border-color var(--pm-duration-fast) var(--pm-ease), box-shadow var(--pm-duration-fast) var(--pm-ease);
+}
+.pm-input:hover,
+.pm-select select:hover {
+  border-color: var(--pm-border-strong);
+}
+.pm-input:focus,
+.pm-select select:focus {
+  outline: none;
+  border-color: var(--pm-text);
+  box-shadow: 0 0 0 3px var(--pm-surface-active);
+}
+
+.pm-select {
+  display: block;
+}
+.pm-select__wrap {
+  position: relative;
+  display: block;
+}
+.pm-select select {
+  appearance: none;
+  padding-right: 34px;
+  cursor: pointer;
+}
+.pm-select__wrap svg {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--pm-text-tertiary);
+  pointer-events: none;
+}
+.pm-select--sm select {
+  min-height: 30px;
+  padding: 4px 28px 4px 10px;
+  font-size: var(--pm-text-xs);
+}
+.pm-select--sm .pm-select__wrap svg {
+  right: 8px;
+  width: 14px;
+  height: 14px;
+}
+
+/* ── Checkbox ─────────────────────────────────── */
+.pm-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pm-space-2);
+  font-size: var(--pm-text-sm);
+  cursor: pointer;
+}
+.pm-check input {
+  position: absolute;
+  opacity: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
+.pm-check__box {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1.5px solid var(--pm-border-strong);
+  border-radius: 5px;
+  background: var(--pm-surface);
+  color: var(--pm-text-inverse);
+  transition: background-color var(--pm-duration-fast) var(--pm-ease), border-color var(--pm-duration-fast) var(--pm-ease);
+}
+.pm-check__box svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.pm-check__dash {
+  width: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.pm-check input:checked + .pm-check__box,
+.pm-check input:indeterminate + .pm-check__box {
+  background: var(--pm-action);
+  border-color: var(--pm-action);
+}
+.pm-check input:focus-visible + .pm-check__box {
+  outline: 2px solid var(--pm-focus);
+  outline-offset: 2px;
+}
+.pm-check:hover .pm-check__box {
+  border-color: var(--pm-text-tertiary);
+}
+
+/* ── Radio row ────────────────────────────────── */
+.pm-radio-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--pm-space-3);
+  padding: var(--pm-space-3) var(--pm-space-4);
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius-md);
+  cursor: pointer;
+  transition: border-color var(--pm-duration-fast) var(--pm-ease), background-color var(--pm-duration-fast) var(--pm-ease);
+}
+.pm-radio-row + .pm-radio-row {
+  margin-top: var(--pm-space-2);
+}
+.pm-radio-row:hover {
+  border-color: var(--pm-border-strong);
+}
+.pm-radio-row.is-checked {
+  border-color: var(--pm-text);
+  background: var(--pm-surface-subtle);
+}
+.pm-radio-row__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--pm-space-3);
+}
+.pm-radio-row input {
+  position: absolute;
+  opacity: 0;
+}
+.pm-radio {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1.5px solid var(--pm-border-strong);
+  border-radius: var(--pm-radius-full);
+  transition: border var(--pm-duration-fast) var(--pm-ease);
+}
+.pm-radio-row.is-checked .pm-radio {
+  border: 5px solid var(--pm-action);
+}
+.pm-radio-row input:focus-visible ~ .pm-radio {
+  outline: 2px solid var(--pm-focus);
+  outline-offset: 2px;
+}
+
+/* ── Switch ───────────────────────────────────── */
+.pm-switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  flex: none;
+  border-radius: var(--pm-radius-full);
+  /* Off track at neutral-500: 4.8:1 on white, 4.5:1 on the grey surface, so the control meets AA's 3:1 non-text minimum; the white thumb stays 4.8:1 on it */
+  background: var(--pm-neutral-500);
+  transition: background-color var(--pm-duration) var(--pm-ease);
+}
+.pm-switch.is-on {
+  background: var(--pm-action);
+}
+.pm-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--pm-radius-full);
+  background: var(--pm-surface);
+  box-shadow: var(--pm-shadow-sm);
+  transition: transform var(--pm-duration) var(--pm-ease);
+}
+.pm-switch.is-on .pm-switch__thumb {
+  transform: translateX(14px);
+}
+
+/* ── Segmented ────────────────────────────────── */
+.pm-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--pm-radius-md);
+  background: var(--pm-surface-active);
+}
+.pm-seg__item {
+  height: 26px;
+  padding: 0 var(--pm-space-3);
+  border-radius: 8px;
+  font-size: var(--pm-text-xs);
+  font-weight: var(--pm-weight-medium);
+  color: var(--pm-text-secondary);
+}
+.pm-seg__item.is-active {
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  box-shadow: var(--pm-shadow-xs);
+}
+.pm-seg.is-disabled {
+  opacity: 0.45;
+}
+.pm-seg__item:disabled {
+  cursor: not-allowed;
+}
+
+/* ── Tooltip ──────────────────────────────────── */
+.pm-tip {
+  position: relative;
+  display: inline-flex;
+}
+.pm-tip__bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 15;
+  width: max-content;
+  max-width: 260px;
+  padding: var(--pm-space-2) var(--pm-space-3);
+  border-radius: var(--pm-radius-md);
+  background: var(--pm-neutral-950);
+  color: var(--pm-text-inverse);
+  font-size: var(--pm-text-xs);
+  font-weight: var(--pm-weight-regular);
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: var(--pm-shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity var(--pm-duration-fast) var(--pm-ease), transform var(--pm-duration-fast) var(--pm-ease), visibility 0s linear var(--pm-duration-fast);
+  pointer-events: none;
+}
+.pm-tip--bottom .pm-tip__bubble {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+.pm-tip:hover .pm-tip__bubble,
+.pm-tip:focus-within .pm-tip__bubble {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+.pm-tip__bubble strong {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: var(--pm-weight-semibold);
+}
+
+/* ── Skeleton & spinner ───────────────────────── */
+.pm-skel {
+  display: block;
+  background: linear-gradient(90deg, var(--pm-surface-active) 0%, var(--pm-surface-subtle) 50%, var(--pm-surface-active) 100%);
+  background-size: 200% 100%;
+  animation: pm-shimmer 1.4s linear infinite;
+}
+@keyframes pm-shimmer {
+  to { background-position: -200% 0; }
+}
+.pm-spinner {
+  display: inline-block;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--pm-radius-full);
+  animation: pm-spin 0.8s linear infinite;
+}
+@keyframes pm-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── AI button: the one place the AI accent fills a button ── */
+.pm-btn--ai {
+  background: var(--pm-ai);
+  color: var(--pm-text-inverse);
+}
+.pm-btn--ai:hover {
+  background: var(--pm-ai-strong);
+}
+.pm-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pm-pro {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: var(--pm-radius-full);
+  background: var(--pm-ai-soft-2);
+  color: var(--pm-ai-strong);
+  font-size: 0.6875rem;
+  font-weight: var(--pm-weight-semibold);
+}
+
+/* Tooltips are hover help; on touch screens and narrow widths they'd only get in the way. */
+@media (hover: none), (max-width: 639px) {
+  .pm-tip__bubble {
+    display: none;
+  }
+}

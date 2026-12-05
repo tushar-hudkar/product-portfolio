@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarketplacePrototypeB } from "@/prototype/marketplace-v2/prototype";
+import { MarketplacePrototype } from "@/prototype/marketplace/flow/prototype";
 
 export const metadata: Metadata = {
   title: "Marketplace Listing prototype",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 
 /** The Marketplace Listing prototype, full screen. It will later sit inside the case study. */
 export default function MarketplacePrototypePage() {
-  return <MarketplacePrototypeB className="pm-fullscreen" />;
+  return <MarketplacePrototype className="pm-fullscreen" />;
 }

@@ -33,9 +33,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
-  // The marketplace prototype used to have two flows; the one that remains lives at /prototype/marketplace.
+  // Earlier versions of the marketplace prototype lived at -v2 and -v3; the one version is /prototype/marketplace.
   async redirects() {
-    return [{ source: "/prototype/marketplace-v2", destination: "/prototype/marketplace", permanent: false }];
+    return ["v2", "v3"].map((v) => ({ source: `/prototype/marketplace-${v}`, destination: "/prototype/marketplace", permanent: false }));
   },
   // 85 for the About portrait (the default 75 softens skin and hair).
   images: { qualities: [75, 85] },
