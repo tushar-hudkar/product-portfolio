@@ -545,7 +545,7 @@ function EditorPage({ id }: { id: string }) {
             {pro && it.status !== "designer" && <StatusBadge status="designer" />}
           </div>
           <div className="pmb-rail__score">
-            <ListingScore value={pending} reach={canFixAll ? reach.free : undefined}>
+            <ListingScore value={pending} live={live} reach={canFixAll ? reach.free : undefined}>
               {/* "Live on Amazon" is left to the header's status pill; only a difference from Amazon is worth a line */}
               {pending !== live && (
                 <p className="pm-caption">

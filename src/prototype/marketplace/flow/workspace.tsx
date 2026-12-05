@@ -122,8 +122,8 @@ function WorkspaceHead({ onOpen }: { onOpen: (d: Dialog) => void }) {
           </span>
         </Button>
         <span className="pm-anchor">
-          {/* Outline, not black: the page's main actions live in its sections (Review, Publish, Apply all) */}
-          <Button variant="secondary" icon={<Plus />} iconAfter={<ChevronDown />} onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen}>
+          {/* Outline, not black: the page's main actions live in its sections (Review, Publish, Apply all). Small size at the user's request (2026-12-06) */}
+          <Button variant="secondary" size="sm" icon={<Plus />} iconAfter={<ChevronDown />} onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen}>
             Add listings
           </Button>
           <Popover open={addOpen} onClose={() => setAddOpen(false)} align="end" className="pmb-add-pop">

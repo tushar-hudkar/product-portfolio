@@ -171,9 +171,13 @@ export function StatusBadge({ status, scheduled }: { status: Status; scheduled?:
   );
 }
 
-/** Score as a number + thin bar; shows the projected score when it differs. */
+/**
+ * Score as a number + thin bar. Same rule as every score bar (2026-12-06): solid = what's on Amazon now, purple hatch
+ * = improvements made in Dresma that aren't live yet. Drawn out of CAP, like the listing score bar.
+ */
 export function ScoreCell({ value, next }: { value: number; next?: number }) {
   const up = next !== undefined && next > value;
+  const pct = (n: number) => `${Math.min(100, (n / CAP) * 100)}%`;
   return (
     <span className="pmb-scorecell">
       <span className={cx("pmb-scorecell__num", `is-${scoreBand(value)}`)}>
@@ -181,14 +185,14 @@ export function ScoreCell({ value, next }: { value: number; next?: number }) {
       </span>
       <span className="pmb-scorecell__bar" aria-hidden="true">
         <span
-          // Square right end when the purple reach continues from it, like the listing score bar
+          // Square right end when the purple continues from it, like the listing score bar
           className={cx(`is-${scoreBand(value)}`, up && "is-joined")}
-          style={{ width: `${value}%` }}
+          style={{ width: pct(value) }}
         />
         {up && (
           <span
             className="is-next"
-            style={{ left: `${value}%`, width: `${next! - value}%` }}
+            style={{ left: pct(value), width: `calc(${pct(next!)} - ${pct(value)})` }}
           />
         )}
       </span>
@@ -198,22 +202,37 @@ export function ScoreCell({ value, next }: { value: number; next?: number }) {
 }
 
 /**
- * One listing's score as a straight bar: the catalogue score keeps the ring (an average across listings),
- * a single listing reads as "how far along the scale" with the number, its band and, in purple, how far
- * ListAI can take it for free. The bar's full width is the benchmark (CAP), not 100.
+ * One listing's score as a straight bar: the catalogue score keeps the ring (an average across listings).
+ * The bar's full width is the benchmark (CAP), not 100.
+ *
+ * One rule for every score bar, the same as the listings table (2026-12-06):
+ * - solid, in the band colour = what's on Amazon now (`live`); for a draft, where it started
+ * - purple hatch = improvements made in Dresma that aren't live yet (approved, scheduled or still to review)
+ * - lighter purple hatch = what ListAI can still add for free
+ * The number on top is the listing's score in Dresma (what goes live on publish); the caption says what's live.
  */
 export function ListingScore({
   value,
+  live = value,
   reach,
   children,
 }: {
   value: number;
+  live?: number;
   reach?: number;
   children?: ReactNode;
 }) {
   const band = scoreBand(value);
   const pct = (n: number) => `${Math.min(100, (n / CAP) * 100)}%`;
-  const up = reach !== undefined && reach > value;
+  const waits = value > live;
+  const top = waits ? value : live;
+  const up = reach !== undefined && reach > top;
+  const span = (from: number, to: number) => ({ left: pct(from), width: `calc(${pct(to)} - ${pct(from)})` });
+  const label = [
+    `${value} out of ${CAP}`,
+    waits ? `${live} live on Amazon, ${value} once published` : "",
+    up ? `ListAI can reach ${reach} for free` : "",
+  ].filter(Boolean).join(". ");
   return (
     <div className="pmb-lscore">
       <div className="pmb-lscore__top">
@@ -225,25 +244,14 @@ export function ListingScore({
           score
         </span>
       </div>
-      <span
-        className="pmb-lscore__bar"
-        role="img"
-        aria-label={`${value} out of ${CAP}${up ? `, ListAI can reach ${reach} for free` : ""}`}
-      >
+      <span className="pmb-lscore__bar" role="img" aria-label={label}>
         <span
-          // Square right end when the purple "free reach" continues from it, so the two meet in a straight join
-          className={cx("pmb-lscore__fill", `is-${band}`, up && "is-joined")}
-          style={{ width: pct(value) }}
+          // Square right end when purple continues from it, so the two meet in a straight join
+          className={cx("pmb-lscore__fill", `is-${scoreBand(live)}`, (waits || up) && "is-joined")}
+          style={{ width: pct(live) }}
         />
-        {up && (
-          <span
-            className="pmb-lscore__reach"
-            style={{
-              left: pct(value),
-              width: `calc(${pct(reach!)} - ${pct(value)})`,
-            }}
-          />
-        )}
+        {waits && <span className={cx("pmb-lscore__wait", up && "is-joined")} style={span(live, value)} />}
+        {up && <span className="pmb-lscore__reach" style={span(top, reach!)} />}
       </span>
       {children}
     </div>

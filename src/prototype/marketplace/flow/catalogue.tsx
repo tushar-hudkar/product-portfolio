@@ -516,7 +516,7 @@ function Health({ reveal = false, active, onBand, drafts }: { reveal?: boolean; 
           </Tooltip>
         </h3>
         <div className="pmb-health__scorebody">
-          <TargetRing value={flow.score} target={target} reveal={reveal} />
+          <TargetRing value={flow.score} target={target} waiting={target === flow.projected && flow.projected > flow.score} reveal={reveal} />
           <div className="pmb-health__scoretext">
             <p className="pm-caption" title={full} aria-live="polite">
               {line}
@@ -531,7 +531,9 @@ function Health({ reveal = false, active, onBand, drafts }: { reveal?: boolean; 
 
 /** Score ring with the reachable score drawn as a purple hatched arc ahead of the current one, the same hatch as the
  *  listing score bar on the product page and the score bars in the listings table. */
-function TargetRing({ value, target, size = 72, stroke = 8, reveal = false }: { value: number; target: number; size?: number; stroke?: number; reveal?: boolean }) {
+// Same rule as the score bars (2026-12-06): full hatch = improvements made but not live yet, lighter hatch = what
+// ListAI could still add. `waiting` says which one the arc shows.
+function TargetRing({ value, target, waiting = false, size = 72, stroke = 8, reveal = false }: { value: number; target: number; waiting?: boolean; size?: number; stroke?: number; reveal?: boolean }) {
   const shown = useCountUp(value, reveal);
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -547,7 +549,7 @@ function TargetRing({ value, target, size = 72, stroke = 8, reveal = false }: { 
           </pattern>
         </defs>
         <circle className="pm-score__track" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} />
-        {target > value && <circle className="pmb-tring__target" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={at(target)} style={{ stroke: `url(#${hatch})` }} />}
+        {target > value && <circle className="pmb-tring__target" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={at(target)} style={{ stroke: `url(#${hatch})`, opacity: waiting ? 1 : 0.4 }} />}
         <circle className="pm-score__value" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={at(value)} />
       </svg>
       <div className="pm-score__label" aria-hidden="true">
@@ -1007,7 +1009,7 @@ function QuickView({
 
       {/* Then how good it is. A single listing gets a straight bar; the ring is kept for the catalogue score (an average) */}
       <div className="pmb-peek__score">
-        <ListingScore value={pending} reach={!pro && missing.length > 0 ? reach.free : undefined}>
+        <ListingScore value={pending} live={live} reach={!pro && missing.length > 0 ? reach.free : undefined}>
           {pending !== live && (
             <p className="pm-caption">
               {it.draft ? `Started at ${live} · goes on Amazon when you publish` : `Live on Amazon: ${live} · ${flow.isScheduled(it.id) ? "improvements go live at 2:00 AM" : "improvements waiting to publish"}`}

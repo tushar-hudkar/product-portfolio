@@ -365,7 +365,12 @@
 .pm-theme .pmb-ai-text { color: var(--pm-text); }
 .pm-theme .pmb-bd.is-compact .pmb-bd__row > .pm-btn:where(:hover:not(:disabled)) { color: var(--pm-text); text-decoration: underline; text-underline-offset: 3px; }
 /* Potential score: a quiet ink hatch instead of a lavender block */
-.pm-theme .pmb-lscore__reach { background: repeating-linear-gradient(135deg, var(--pm-ai) 0 2px, transparent 2px 5px); opacity: 1; }
+/* Score bars, one rule everywhere (2026-12-06): solid = live on Amazon, purple hatch = made in Dresma but not live yet
+   (same hatch as the listings table), lighter hatch = what ListAI can still add for free */
+.pm-theme .pmb-lscore__wait { background: repeating-linear-gradient(135deg, var(--pm-ai) 0 2px, transparent 2px 5px); border-radius: 0 99px 99px 0; }
+.pm-theme .pmb-lscore__reach { background: repeating-linear-gradient(135deg, var(--pm-ai) 0 2px, transparent 2px 5px); opacity: 0.4; }
+.pm.pmb-root.pm-theme .pmb-lscore__bar > .is-joined { border-radius: 99px 0 0 99px; }
+.pm.pmb-root.pm-theme .pmb-lscore__bar > .pmb-lscore__wait.is-joined { border-radius: 0; }
 .pm-theme .pmb-scorecell__bar .is-next { background: repeating-linear-gradient(135deg, var(--pm-ai) 0 2px, transparent 2px 5px); }
 
 /* Small labels in sentence case everywhere (the A+ artwork keeps its spaced brand line: that's content, not UI) */
