@@ -260,7 +260,7 @@ function EditorPage({ id }: { id: string }) {
         </strong>
         <span>
           Our team is working from this version, so editing is paused.
-          {it.status === "approved" ? " Your approved changes still go live with your next publish." : ""}
+          {it.status === "approved" ? " Your approved ListAI changes go live together with our team's work, in one publish after delivery." : ""}
         </span>
       </span>
     </p>
@@ -649,7 +649,18 @@ function EditorPage({ id }: { id: string }) {
               </p>
             </div>
           )}
-          {it.status === "approved" && !flow.isScheduled(id) && (
+          {/* Approved but frozen by Pro touch: says when it can go live instead of pointing to publish (2026-12-06) */}
+          {it.status === "approved" && !flow.canPublish(id) && (
+            <div className="pmb-rail__foot pmb-approved" role="status">
+              <p className="pmb-approved__title">
+                <CircleCheck aria-hidden="true" /> Approved · publishes after Pro touch
+              </p>
+              <p className="pm-caption pmb-approved__text">
+                Your approved changes wait for our team&apos;s work, then everything goes live together in one publish.
+              </p>
+            </div>
+          )}
+          {it.status === "approved" && flow.canPublish(id) && !flow.isScheduled(id) && (
             <div className="pmb-rail__foot pmb-approved" role="status">
               <p className="pmb-approved__title">
                 <CircleCheck aria-hidden="true" /> Approved · publish from Amazon Listing
@@ -753,7 +764,7 @@ function EditorHeader({ id, cta }: { id: string; cta?: ReactNode }) {
                       <Thumb size={28} name={flow.product(x).name} />
                       <span className="pmb-ed__optname">
                         <span className="pmb-ellipsis">{flow.product(x).name}</span>
-                        <span className="pm-caption">{xi.draft && xi.status === "new" ? "Draft" : flow.isScheduled(xi.id) ? "Scheduled · goes live at 2:00 AM" : statusText[xi.status]}</span>
+                        <span className="pm-caption">{xi.draft && xi.status === "new" ? "Draft" : flow.isScheduled(xi.id) ? "Scheduled · goes live at 2:00 AM" : xi.status === "approved" && !flow.canPublish(xi.id) ? "Approved · publishes after Pro touch is delivered" : statusText[xi.status]}</span>
                       </span>
                       <span className={cx("pmb-ed__optscore", `pmb-band-${scoreBand(flow.pendingScore(x))}`)}>{flow.pendingScore(x)}</span>
                     </button>

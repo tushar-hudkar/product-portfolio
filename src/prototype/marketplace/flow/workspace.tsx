@@ -114,8 +114,8 @@ function WorkspaceHead({ onOpen }: { onOpen: (d: Dialog) => void }) {
         </div>
       </div>
       <div className="pmb-head__actions">
-        {/* Full-size (36px, 14px): page-level actions sit at the same size as Search and Filters (v3, 2026-12-05) */}
-        <Button variant="ghost" icon={<RefreshCw />} onClick={() => onOpen("sync")}>
+        {/* Small (13px), the same size as Add listings next to it, at the user's request (2026-12-06) */}
+        <Button variant="ghost" size="sm" icon={<RefreshCw />} onClick={() => onOpen("sync")}>
           {/* One span, so the button's flex gap doesn't add to the space before "with" (v3, 2026-12-05) */}
           <span>
             Sync<span className="pm-hide-sm"> with Seller Central</span>
@@ -168,7 +168,8 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   const review = n("review");
   const scheduled = all.filter((i) => flow.isScheduled(i.id)).map((i) => i.id);
   // Approved and not yet scheduled: these go in the "ready to publish" step
-  const approved = n("approved") - scheduled.length;
+  // Frozen by Pro touch: approved, but not ready to publish until our team delivers (2026-12-06)
+  const approved = all.filter((i) => flow.canPublish(i.id)).length - scheduled.length;
   // Orders, revisions and extras our team is working on (all delivered with "Simulate delivery")
   const designer = all.filter((i) => i.designer.length > 0 || (i.revising?.length ?? 0) > 0 || !!i.extras?.order).length;
   const errors = all.filter((i) => i.status === "error");

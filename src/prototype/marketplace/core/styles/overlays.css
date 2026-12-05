@@ -17,8 +17,13 @@
   grid-template-rows: minmax(0, 1fr);
   place-items: center;
   padding: var(--pm-space-6);
-  background: rgb(17 17 19 / 0.4);
+  background: var(--pm-scrim);
   animation: pm-fade var(--pm-duration) var(--pm-ease);
+}
+/* A popup opened over another (e.g. How scores work from a side panel): only the top backdrop shows, so the page is
+   never dimmed twice and the panel underneath is dimmed by the same 40% as everything else (2026-12-06) */
+.pm-overlay:has(~ .pm-overlay) {
+  background: transparent;
 }
 .pm-overlay--drawer {
   grid-template-rows: minmax(0, 1fr);

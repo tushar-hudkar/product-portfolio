@@ -2739,3 +2739,13 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-root .pmb-link.pmb-recs__more { display: inline-flex; align-items: center; gap: 4px; }
 .pmb-fixwho__all svg, .pmb-recs__more svg { width: 14px; height: 14px; flex: none; }
 .pmb-fixwho__all svg.is-flip-y { transform: rotate(180deg); }
+
+/* Next steps and Insights share one icon column (2026-12-06): a 32px icon starting 19px in from the card's outer
+   edge (steps: 3px accent border + 16px; Insights: 1px border + 18px), then 16px to the text, so every card's icon
+   and heading line up down the page */
+.pmb-root .pmb-step { gap: var(--pm-space-4); }
+.pmb-root .pmb-step__icon { width: 32px; height: 32px; }
+.pm.pmb-root.pm-theme .pmb-instrip { padding-left: 18px; gap: var(--pm-space-4); }
+.pm.pmb-root.pm-theme .pmb-instrip__icon { width: 32px; height: 32px; }
+.pm.pmb-root.pm-theme .pmb-instrip__icon svg { width: 16px; height: 16px; }
+@media (max-width: 767px) { .pmb-root .pmb-step__act { padding-left: 48px; } }

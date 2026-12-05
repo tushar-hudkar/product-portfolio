@@ -17,7 +17,8 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
   const [when, setWhen] = useState<"now" | "tonight">("now");
   // Listings already scheduled for tonight aren't in this publish (they go from their own banner)
-  const approved = Object.values(flow.state.items).filter((i) => i.status === "approved" && !flow.isScheduled(i.id));
+  // Frozen by Pro touch: not in this publish; it goes live with our team's work after delivery (2026-12-06)
+  const approved = Object.values(flow.state.items).filter((i) => flow.canPublish(i.id) && !flow.isScheduled(i.id));
   const ids = approved.map((i) => i.id);
   // Listings with a costly claim still open when the modal opened; they stay listed (as fixed) once the seller acts.
   const [checks] = useState(() => approved.filter((i) => riskyOpen(i.id, i.resolved).length > 0).map((i) => i.id));

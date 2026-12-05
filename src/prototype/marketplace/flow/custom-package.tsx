@@ -87,7 +87,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
   const a = flow.pendingAssets(id);
   const credits = flow.shell.state.credits;
   // ListAI changes waiting for review are approved first: our team works from the approved version,
-  // and those changes can go live with the next publish while the team works.
+  // and the listing is frozen until delivery: ListAI's and our team's work go live together, in one publish (2026-12-06).
   const [step, setStep] = useState<"approve" | "package" | "done">(() => (it.status === "review" ? "approve" : "package"));
   const [pack, setPack] = useState<Pack>(() => recommended(a, focus));
   /** Expert delivery: 48 hours from now. */
@@ -184,7 +184,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
         }
       >
         <p className="pm-body">This listing has ListAI changes waiting for your review. Our team works from the approved version.</p>
-        <p className="pm-caption pmb-gap-8">Approved changes still go live with your next publish while Pro touch is in progress, so your score doesn&apos;t wait 48 hours.</p>
+        <p className="pm-caption pmb-gap-8">The listing then waits for our team: your approved changes and the Pro touch work go live together, in one publish after delivery. That&apos;s one update on Amazon instead of two.</p>
       </Modal>
 
       <Modal open={step === "package"} onClose={onClose} size="xl" hideClose className="pmb-pkg2">

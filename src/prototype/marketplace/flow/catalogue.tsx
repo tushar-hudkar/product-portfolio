@@ -1012,7 +1012,7 @@ function QuickView({
         <ListingScore value={pending} live={live} reach={!pro && missing.length > 0 ? reach.free : undefined}>
           {pending !== live && (
             <p className="pm-caption">
-              {it.draft ? `Started at ${live} · goes on Amazon when you publish` : `Live on Amazon: ${live} · ${flow.isScheduled(it.id) ? "improvements go live at 2:00 AM" : "improvements waiting to publish"}`}
+              {it.draft ? `Started at ${live} · goes on Amazon when you publish` : `Live on Amazon: ${live} · ${flow.isScheduled(it.id) ? "improvements go live at 2:00 AM" : pro ? "improvements publish after delivery" : "improvements waiting to publish"}`}
             </p>
           )}
           {pro ? (
@@ -1071,7 +1071,7 @@ const proCredits = (a: Assets, f: FixId) => creditsFor(a, f, "designer", f === "
 /**
  * One item (a product video, or Premium A+) for many listings, each with our team's standard brief.
  * Detailed packages stay per listing. Every listing locks until delivery; ListAI changes still waiting
- * for review are approved first, so they can go live with the next publish while the team works.
+ * for review are approved first; the listing is frozen until delivery and published once with everything (2026-12-06).
  */
 function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => void }) {
   const flow = useFlow();
@@ -1172,7 +1172,7 @@ function BulkPro({ f, ids, onClose }: { f: FixId; ids: string[]; onClose: () => 
           <p className="pm-caption pm-inline-icon">
             <CircleCheck aria-hidden="true" />
             <span>
-              {waiting.length} of these {waiting.length > 1 ? "have" : "has"} ListAI changes waiting for review. Sending approves them, so they go live with your next publish while our team works.{" "}
+              {waiting.length} of these {waiting.length > 1 ? "have" : "has"} ListAI changes waiting for review. Sending approves them; they go live together with our team&apos;s work, in one publish after delivery.{" "}
               <button
                 className="pmb-link"
                 onClick={() => {

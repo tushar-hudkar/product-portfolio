@@ -45,7 +45,7 @@ export type Item = {
   /** Edits the seller asked for, by gallery slot or copy field ("warmer light", "replaced with your photo", "edited by you"). */
   edits?: Record<string, string>;
   /** The open Pro touch order: credits used, when it was placed and when it's due. */
-  pro?: { credits: number; at: number; due: string };
+  pro?: { credits: number; at: number; due: string; tier?: Tier };
   /** When our team last delivered Pro touch work: revisions are open for 7 days from here. */
   proDeliveredAt?: number;
   /** Revision rounds used per Pro-made part (2 free per part, within the 7 days). */
@@ -178,6 +178,12 @@ const counted = (it: Item) => !it.draft && !it.archived;
 const ordered = (fs: FixId[]) => fixOrder.flatMap((f) => fs.filter((x) => x === f));
 
 /** A listing's assets: what it started with, plus fixes (live only, or live + pending). */
+/**
+ * Can go to Amazon now: approved, and not frozen by our team's work. While Pro touch or a requested change is in
+ * progress the listing waits, so it's published once with everything, not twice (2026-12-06).
+ */
+export const publishable = (it?: Item) => !!it && it.status === "approved" && !it.designer.length && !(it.revising?.length ?? 0);
+
 export function assetsOf(s: State, id: string, pending: boolean): Assets {
   const it = s.items[id];
   let a = s.start[id];
@@ -339,10 +345,12 @@ function useFlowValue() {
     const pendingAssets = (id: string) => assetsOf(state, id, true);
     const openIssues = (id: string) => openOf(state, id);
     const proIssues = (id: string) => proOf(state, id);
-    /** Locked while Pro touch is in progress: view only; approved changes can still be published. */
+    /** Locked while Pro touch is in progress: view only, and not published until the work is delivered and reviewed. */
     const withPro = (id: string) => (state.items[id]?.designer.length ?? 0) > 0;
+    /** Approved, not frozen by Pro touch: can be published or scheduled now. */
+    const canPublish = (id: string) => publishable(state.items[id]);
     /** Approved and waiting for tonight's 2:00 AM publish. */
-    const isScheduled = (id: string) => state.items[id]?.status === "approved" && state.scheduled.includes(id);
+    const isScheduled = (id: string) => publishable(state.items[id]) && state.scheduled.includes(id);
     /** Best score with free AI, and with Pro touch on top (video + Premium A+). */
     /** Best score with free AI; then adding the seller's own angle photos; then Pro touch on top (video + Premium A+). */
     const reachOf = (id: string) => {
@@ -432,6 +440,7 @@ function useFlowValue() {
       proIssues,
       withPro,
       isScheduled,
+      canPublish,
       reachOf,
       needsPhotos,
       fixable,
@@ -516,6 +525,7 @@ function useFlowValue() {
           return {
             ...it,
             ...(order ? withFixes(it, it.designer) : {}),
+            tier: order && it.pro?.tier ? it.pro.tier : it.tier,
             expert: order ? [...new Set([...it.expert, ...it.designer])] : it.expert,
             designer: [],
             pro: undefined,
@@ -539,7 +549,8 @@ function useFlowValue() {
         }),
       /**
        * Pro touch for one or more listings. Each listing locks until delivery: our team works from this exact version.
-       * ListAI changes still waiting for review are approved first, so they can go live with the next publish while the team works.
+       * ListAI changes still waiting for review are approved first. The listing is frozen until delivery: nothing on it is
+       * published or scheduled, so ListAI's and our team's work go live together in one publish (2026-12-06).
        */
       orderPro: (orders: { id: string; fs: FixId[]; credits: number }[], tier: Tier) => {
         spend(orders.reduce((a, o) => a + o.credits, 0));
@@ -549,7 +560,8 @@ function useFlowValue() {
           const o = orders.find((x) => x.id === it.id);
           if (!o) return null;
           const status: Status = it.status === "review" || it.status === "approved" ? "approved" : "designer";
-          return { ...it, designer: [...it.designer, ...o.fs], tier: o.fs.includes("aplus") ? tier : it.tier, pro: { credits: o.credits, at, due }, status };
+          // The ordered A+ tier waits in `pro` and applies on delivery, so the score never counts work not yet made
+          return { ...it, designer: [...it.designer, ...o.fs], pro: { credits: o.credits, at, due, tier: o.fs.includes("aplus") ? tier : undefined }, status };
         });
       },
       /** Cancel before our team starts (within the first hour): full refund, and the listing unlocks. */
@@ -687,7 +699,7 @@ function useFlowValue() {
           const items = { ...s.items };
           const ids: string[] = [];
           for (const id in items)
-            if (items[id].status === "approved" && (!only || only.includes(id))) {
+            if (publishable(items[id]) && (!only || only.includes(id))) {
               items[id] = { ...items[id], status: "publishing" };
               ids.push(id);
             }
@@ -810,8 +822,8 @@ function useFlowValue() {
 
   // A scheduled listing that's edited goes back to review and leaves the schedule; approving it again doesn't
   // quietly put it back on tonight's run (adjusted during render, like the first import).
-  if (state.scheduled.some((id) => state.items[id]?.status !== "approved"))
-    setState((s) => ({ ...s, scheduled: s.scheduled.filter((id) => s.items[id]?.status === "approved") }));
+  if (state.scheduled.some((id) => !publishable(state.items[id])))
+    setState((s) => ({ ...s, scheduled: s.scheduled.filter((id) => publishable(s.items[id])) }));
 
   // Simulated background jobs: generation and publishing keep running wherever the user goes.
   const { tickRun, tickPublish } = actions;

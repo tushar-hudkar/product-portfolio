@@ -130,6 +130,8 @@
   --pm-shadow-sm: 0 1px 3px rgb(17 17 19 / 0.06), 0 1px 2px rgb(17 17 19 / 0.04);
   --pm-shadow-md: 0 8px 24px -8px rgb(17 17 19 / 0.12), 0 2px 4px rgb(17 17 19 / 0.04);
   --pm-shadow-lg: 0 20px 48px -12px rgb(17 17 19 / 0.22);
+  /* One backdrop behind every popup, drawer and the mobile menu (2026-12-06) */
+  --pm-scrim: rgb(17 17 19 / 0.4);
 
   --pm-ease: cubic-bezier(0.2, 0, 0, 1);
   --pm-duration-fast: 120ms;

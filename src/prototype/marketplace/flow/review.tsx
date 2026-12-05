@@ -27,6 +27,12 @@ export function Review({ onPublish }: { onPublish: () => void }) {
     approved: all.filter((i) => i.status === "approved").map((i) => i.id),
     designer: all.filter((i) => (i.designer.length && i.status !== "live") || (i.revising?.length ?? 0) > 0).map((i) => i.id),
   };
+  // Approved but frozen by Pro touch: stays in the Approved tab, published after delivery (2026-12-06)
+  const ready = lists.approved.filter((id) => flow.canPublish(id) && !flow.isScheduled(id));
+  const held = lists.approved.filter((id) => !flow.canPublish(id)).length;
+  // Same count as the publish dialog: only what this publish sends moves; the rest stays at its Amazon score
+  const pool = all.filter((i) => !i.archived && (!i.draft || ready.includes(i.id)));
+  const after = pool.length ? Math.round(pool.reduce((t, i) => t + (ready.includes(i.id) ? flow.pendingScore(i.id) : flow.liveScore(i.id)), 0) / pool.length) : flow.score;
   const queue = lists[tab];
   const current = queue.includes(flow.state.reviewId ?? "") ? flow.state.reviewId! : queue[0] ?? null;
   const pos = current ? queue.indexOf(current) : -1;
@@ -179,20 +185,21 @@ export function Review({ onPublish }: { onPublish: () => void }) {
               <Check aria-hidden="true" />
             </span>
             <h2 className="pm-title-md">Queue cleared</h2>
-            <p className="pm-caption">{lists.approved.length ? "Publish what you approved from the bar below." : "Nothing left to review here."}</p>
+            <p className="pm-caption">{ready.length ? "Publish what you approved from the bar below." : "Nothing left to review here."}</p>
           </section>
         )}
       </div>
 
-      {lists.approved.length > 0 && (
+      {ready.length > 0 && (
         <div className="pmb-pubbar" role="region" aria-label="Publish">
           <span className="pmb-pubbar__text">
-            <strong>{lists.approved.length}</strong> approved
-            <span className="pm-caption"> · Catalogue score <span className="pmb-ai-text">→ {flow.projected}</span> once live</span>
+            <strong>{ready.length}</strong> ready to publish
+            {held > 0 && <span className="pm-caption"> · {held} with Pro touch publish{held === 1 ? "es" : ""} after delivery</span>}
+            <span className="pm-caption"> · Catalogue score <span className="pmb-ai-text">→ {after}</span> after publishing</span>
           </span>
           <span className="pmb-grow" />
           <Button variant="primary" icon={<Rocket />} onClick={onPublish}>
-            Publish {lists.approved.length} to Amazon
+            Publish {ready.length} to Amazon
           </Button>
         </div>
       )}

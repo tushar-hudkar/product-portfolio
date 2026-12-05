@@ -359,7 +359,7 @@
     position: absolute;
     inset: var(--pm-header-h) 0 0 0;
     z-index: 1;
-    background: rgb(17 17 19 / 0.3);
+    background: var(--pm-scrim);
   }
   .pm-page {
     padding: var(--pm-space-6) var(--pm-space-4) var(--pm-space-10);
