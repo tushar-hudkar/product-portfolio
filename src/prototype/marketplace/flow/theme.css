@@ -452,7 +452,7 @@
 .pm-theme .pmb-recs__group + .pmb-recs__group--photos,
 .pm-theme .pmb-recs__group + .pmb-recs__pro,
 .pm-theme .pmb-recs__body > .pmb-recs__pro,
-.pm-theme .pmb-recs > .pmb-recs__pro { margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--pm-border); }
+.pm-theme .pmb-recs > .pmb-recs__pro { margin-top: 0; padding-top: 8px; border-top: 0; } /* no separators between groups: 24px total = 16px grid gap + 8px (2026-12-05) */
 .pm-theme .pmb-recs__photos { border: 1px solid var(--pm-border); border-radius: var(--pm-radius-lg); background: var(--pm-surface); }
 .pm-theme .pmb-recs__photos .pmb-rec__icon,
 .pm-theme .pmb-rec__icon { background: var(--v3-75); }
@@ -759,3 +759,13 @@
 .pm.pmb-root.pm-theme .pmb-bulkpro__also,
 .pm-theme .pmb-bulkpro__also { display: grid; gap: 4px; margin-top: var(--pm-space-4); padding: 12px 14px; background: var(--v3-75); border: 1px solid var(--pm-border); border-radius: var(--pm-radius-md); }
 .pm-theme .pmb-bulkpro__also > .pm-caption { margin: 0 0 0 28px; }
+
+/* "On Amazon" status uses the same soft fill as "With Pro touch" (2026-12-05) */
+.pm-theme .pmb-badge--onamazon { background: var(--v3-100); color: var(--pm-text-secondary); }
+/* Drawer category link: hover gets the same soft fill as the status badges, not white (2026-12-05) */
+.pm-theme .pmb-peek__meta.is-link:not(.is-warn):hover { background: var(--v3-100); }
+
+/* "Score by part" is a heading (16px semibold ink), one step above its "How scores work" link (14px medium)
+   and the group labels under it. The info icon on "How scores work" is gone everywhere: the link text says it. (2026-12-05) */
+.pm.pmb-root.pm-theme .pmb-parts-h { margin: 0; font-size: var(--pm-text-lg); font-weight: 500; line-height: 1.4; color: var(--pm-text); letter-spacing: 0; text-transform: none; }
+.pm.pmb-root.pm-theme button.pmb-parts-h { display: inline-flex; align-items: center; gap: 6px; }

@@ -1014,7 +1014,7 @@ function QuickView({
       <hr className="pmb-peek__sep" />
 
       <div className="pmb-peek__h">
-        <p className="pm-overline">Score by part</p>
+        <h3 className="pmb-parts-h">Score by part</h3>
         <HowScoring />
       </div>
       <ScoreBreakdown

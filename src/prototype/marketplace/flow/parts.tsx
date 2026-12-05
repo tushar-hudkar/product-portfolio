@@ -7,7 +7,6 @@ import {
   Brush,
   CircleCheck,
   Clock,
-  Info,
   LayoutTemplate,
   PanelsTopLeft,
   Play,
@@ -144,6 +143,14 @@ export function StatusBadge({ status }: { status: Status }) {
   if (status === "designer")
     return (
       <span className="pm-badge pmb-badge--pro">
+        <span className="pm-badge__dot" aria-hidden="true" />
+        {m.label}
+      </span>
+    );
+  // On Amazon: same soft fill as Pro touch (a tint that shows on white and in drawers), its own grey text
+  if (status === "new")
+    return (
+      <span className="pm-badge pmb-badge--onamazon">
         <span className="pm-badge__dot" aria-hidden="true" />
         {m.label}
       </span>
@@ -794,7 +801,7 @@ export function HowScoring() {
   return (
     <>
       <button className="pmb-link pmb-how-link" onClick={() => setOpen(true)}>
-        <Info aria-hidden="true" /> How scores work
+        How scores work
       </button>
       <Modal
         open={open}

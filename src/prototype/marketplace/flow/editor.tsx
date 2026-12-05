@@ -580,11 +580,11 @@ function EditorPage({ id }: { id: string }) {
           <div className="pmb-rail__parts">
             <div className="pmb-rail__how">
               {mobile ? (
-                <button className="pmb-rail__toggle pm-overline" aria-expanded={partsOpen} onClick={() => setPartsOpen((o) => !o)}>
+                <button className="pmb-rail__toggle pmb-parts-h" aria-expanded={partsOpen} onClick={() => setPartsOpen((o) => !o)}>
                   Score by part <ChevronDown aria-hidden="true" className={cx(partsOpen && "is-flip-y")} />
                 </button>
               ) : (
-                <p className="pm-overline">Score by part</p>
+                <h2 className="pmb-parts-h">Score by part</h2>
               )}
               <HowScoring />
             </div>
