@@ -20,21 +20,26 @@ export type MenuItem = {
 };
 
 /**
- * The two-icon pattern for any asset or copy field: an info icon (who made it, in a tooltip)
- * and one "…" menu with everything you can do to it. Keeps headers and images clean; the menu
- * shows only what's possible for this item. Shown on hover or keyboard focus by its container.
+ * The pattern for any asset or copy field: who made it, and one "…" menu with everything you can do to it.
+ * Copy fields show "who made it" as an info icon with a tooltip. Images and A+ (`infoInMenu`) show only the "…"
+ * menu, with "who made it" as the first line inside it: the thumbnail's own icon already marks ListAI's work, and
+ * an image needs as little on top of it as possible. The menu shows only what's possible for this item.
+ * Shown on hover or keyboard focus by its container.
  */
-export function ItemMenu({ label, info, items, className }: { label: string; info: string; items: MenuItem[]; className?: string }) {
+export function ItemMenu({ label, info, items, className, infoInMenu = false }: { label: string; info: string; items: MenuItem[]; className?: string; infoInMenu?: boolean }) {
   const [view, setView] = useState<false | "menu" | number>(false);
   const close = () => setView(false);
   const step = typeof view === "number" ? items[view] : null;
+  if (infoInMenu && items.length === 0) return null;
   return (
-    <span className={cx("pmb-itemmenu", className)}>
-      <Tooltip content={info} side="bottom">
-        <span className="pmb-tool pmb-tool--info" tabIndex={0} aria-label={info}>
-          <Info aria-hidden="true" />
-        </span>
-      </Tooltip>
+    <span className={cx("pmb-itemmenu", infoInMenu && "is-menu-only", className)}>
+      {!infoInMenu && (
+        <Tooltip content={info} side="bottom">
+          <span className="pmb-tool pmb-tool--info" tabIndex={0} aria-label={info}>
+            <Info aria-hidden="true" />
+          </span>
+        </Tooltip>
+      )}
       {items.length > 0 && (
         <span className="pm-anchor">
           <Tool label={`${label} actions`} icon={<MoreHorizontal />} expanded={view !== false} haspopup onClick={() => setView((v) => (v === false ? "menu" : false))} />
@@ -42,6 +47,8 @@ export function ItemMenu({ label, info, items, className }: { label: string; inf
             {step?.panel ? (
               step.panel(close)
             ) : (
+              <>
+              {infoInMenu && <p className="pmb-actmenu__info">{info}</p>}
               <ul className="pmb-actmenu__list" role="menu" aria-label={`${label} actions`}>
                 {items.map((m, i) => (
                   <li key={m.label} role="none">
@@ -63,6 +70,7 @@ export function ItemMenu({ label, info, items, className }: { label: string; inf
                   </li>
                 ))}
               </ul>
+              </>
             )}
           </Popover>
         </span>

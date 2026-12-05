@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, Camera, ChevronDown, ChevronRight, CircleCheck, Clock, Gem, Info, Lock, RefreshCw, Search, TrendingDown, TrendingUp, Upload, X } from "../core/components/icons";
 import { Button, cx, scoreBand } from "../core/components/ui";
 import { Checkbox, Segmented, Tooltip } from "../core/components/controls";
@@ -516,17 +516,25 @@ function Health({ reveal = false, active, onBand, drafts }: { reveal?: boolean; 
   );
 }
 
-/** Score ring with the reachable score drawn as a light purple arc ahead of the current one. */
+/** Score ring with the reachable score drawn as a purple hatched arc ahead of the current one, the same hatch as the
+ *  listing score bar on the product page and the score bars in the listings table. */
 function TargetRing({ value, target, size = 72, stroke = 8, reveal = false }: { value: number; target: number; size?: number; stroke?: number; reveal?: boolean }) {
   const shown = useCountUp(value, reveal);
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const at = (v: number) => c * (1 - Math.min(v, CAP) / CAP);
+  const hatch = `pmb-hatch-${useId().replace(/:/g, "")}`;
   return (
     <div className={cx("pm-score", `pm-score--${scoreBand(value)}`, "pmb-tring")} style={{ width: size, height: size }} role="img" aria-label={`Catalogue score ${value} out of ${CAP}${target > value ? `, can reach ${target}` : ""}`}>
       <svg width={size} height={size} aria-hidden="true" style={{ "--c": c } as CSSProperties}>
+        <defs>
+          {/* 2px purple stripes, 3px gaps: matches the 135° hatch on the score bars */}
+          <pattern id={hatch} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="2" height="5" style={{ fill: "var(--pm-ai)" }} />
+          </pattern>
+        </defs>
         <circle className="pm-score__track" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} />
-        {target > value && <circle className="pmb-tring__target" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={at(target)} />}
+        {target > value && <circle className="pmb-tring__target" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={at(target)} style={{ stroke: `url(#${hatch})` }} />}
         <circle className="pm-score__value" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={at(value)} />
       </svg>
       <div className="pm-score__label" aria-hidden="true">
@@ -708,7 +716,7 @@ function Recommendations({
             {!open &&
               (recs.length ? (
                 <span className="pm-caption">
-                  <strong>{ways}</strong> way{ways > 1 ? "s" : ""} to improve · free ListAI fixes can take your catalogue to <strong>{reach}</strong>
+                  <strong>{ways}</strong> way{ways > 1 ? "s" : ""} to improve · free ListAI fixes can take your catalogue to <strong className="pmb-ai-text">{reach}</strong>
                   {proReach > reach && (
                     <>
                       , with Pro touch up to <strong>{proReach}</strong>
@@ -746,7 +754,7 @@ function Recommendations({
               <ListAIIcon /> <ListAI /> · free
             </span>
             <span className="pmb-recs__reach">
-              Catalogue can reach <strong>{reach}</strong>
+              Catalogue can reach <strong className="pmb-ai-text">{reach}</strong>
             </span>
           </p>
           <p className="pm-caption">
@@ -809,7 +817,7 @@ function Recommendations({
                 See listings
               </Button>
               {!mobile && (
-                <Button size="sm" variant="secondary" onClick={() => onFix({ ids: r.ids, fix: r.f, title: `${r.label} on ${r.ids.length} listing${r.ids.length > 1 ? "s" : ""}` })}>
+                <Button size="sm" variant="secondary" className="is-ai" onClick={() => onFix({ ids: r.ids, fix: r.f, title: `${r.label} on ${r.ids.length} listing${r.ids.length > 1 ? "s" : ""}` })}>
                   Fix {r.ids.length}
                 </Button>
               )}

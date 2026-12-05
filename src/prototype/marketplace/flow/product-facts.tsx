@@ -447,12 +447,16 @@ export function SearchTerms({ id, title, copyDone, keywords, locked }: { id: str
 /** Where the listing's content came from and who changed it last, so nothing changes without the seller knowing. */
 export function SyncLine({ origin, edited, unpublished }: { origin: string; edited: string; unpublished: boolean }) {
   return (
+    // A small tinted box with the sync icon, so the origin reads as one status block, not two loose lines (2026-12-05)
     <div className="pmb-rail__sync">
-      <p className="pm-caption">{origin}</p>
-      <p className="pm-caption">
-        {edited}
-        {unpublished ? " · not on Amazon yet" : ""}
-      </p>
+      <RefreshCw className="pmb-rail__syncicon" aria-hidden="true" />
+      <div className="pmb-rail__synctext">
+        <p className="pm-caption">{origin}</p>
+        <p className="pm-caption">
+          {edited}
+          {unpublished ? " · not on Amazon yet" : ""}
+        </p>
+      </div>
     </div>
   );
 }

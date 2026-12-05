@@ -181,7 +181,7 @@ export function HomeScreen({ onOpenListing, onHint }: Props) {
               </ul>
             </div>
 
-            <Button variant="primary" className="pm-health__cta" onClick={onOpenListing} iconAfter={<ArrowRight aria-hidden="true" />}>
+            <Button variant="ai" className="pm-health__cta" onClick={onOpenListing} iconAfter={<ArrowRight aria-hidden="true" />}>
               Improve {needsWork} listings in bulk
             </Button>
           </div>
@@ -221,9 +221,17 @@ export function HomeScreen({ onOpenListing, onHint }: Props) {
                           <span className="pm-caption">{p.progress}%</span>
                         </span>
                       ) : (
-                        <Badge tone={s.tone} dot>
-                          {s.label}
-                        </Badge>
+                        p.status === "protouch" ? (
+                          // Our team's work gets the neutral Pro badge, the same as on the listings page
+                          <span className="pm-badge pmb-badge--pro">
+                            <span className="pm-badge__dot" aria-hidden="true" />
+                            {s.label}
+                          </span>
+                        ) : (
+                          <Badge tone={s.tone} dot>
+                            {s.label}
+                          </Badge>
+                        )
                       )}
                     </span>
                     <span className="pm-caption pm-project__time">{p.updated}</span>

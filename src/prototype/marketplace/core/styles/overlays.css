@@ -400,8 +400,10 @@
   bottom: auto;
   top: calc(100% + 8px);
 }
+/* Shows on hover, and on keyboard focus only (:focus-visible). A mouse click focuses the button too, but that
+   mustn't pin the tooltip open: it hides as soon as the pointer leaves. */
 .pm-tip:hover .pm-tip__bubble,
-.pm-tip:focus-within .pm-tip__bubble {
+.pm-tip:has(:focus-visible) .pm-tip__bubble {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);

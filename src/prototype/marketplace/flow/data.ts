@@ -87,7 +87,9 @@ export function applyFix(a: Assets, f: FixId, tier: Tier = "basic", loss?: { pts
   if (f === "angle") n.angles = Math.max(3, a.angles);
   if (f === "retouch") n.retouch = Math.max(a.retouch, Math.min(2, a.angles + a.lifestyle));
   if (f === "title") n.text = 2;
-  if (f === "lifestyle") n.lifestyle = a.lifestyle < 2 && !a.loss.lifestyle ? a.lifestyle + 1 : Math.max(1, a.lifestyle);
+  // None yet: one ListAI run makes both views (to the 15-pt benchmark), like retouching does both images, so "Fix all"
+  // finishes the part. With one already there it adds the second; at two (or below quality) it redoes them. (2026-12-05)
+  if (f === "lifestyle") n.lifestyle = a.lifestyle === 0 ? 2 : a.lifestyle < 2 && !a.loss.lifestyle ? a.lifestyle + 1 : Math.max(1, a.lifestyle);
   if (f === "video") n.video = Math.max(1, a.video);
   if (f === "infographic") n.infographic = Math.max(1, a.infographic);
   if (f === "aplus") n.aplus = a.aplus === "premium" ? "premium" : tier;
@@ -102,6 +104,7 @@ export const gainOf = (a: Assets, f: FixId, tier: Tier = "basic") => scoreOf(app
 export function unitsOf(a: Assets, f: FixId) {
   if (f === "angle") return Math.max(1, 3 - a.angles);
   if (f === "retouch") return Math.max(1, 2 - a.retouch);
+  if (f === "lifestyle") return a.lifestyle === 0 ? 2 : 1;
   return 1;
 }
 
@@ -112,7 +115,7 @@ export function adviceFor(a: Assets, f: FixId, tier: Tier = "basic") {
   if (f === "angle") return a.angles >= 3 ? { label: "Reshoot angles to the benchmark", gain, why: q?.why } : { label: `Upload ${3 - a.angles === 1 ? "at least 1 more angle" : `${3 - a.angles} more angles`}`, gain };
   if (f === "retouch") return { label: a.retouch === 1 ? "Retouch 1 more product image" : "Retouch 2 product images", gain };
   if (f === "title") return a.text === 0 ? { label: "Write a title and description with keywords", gain } : a.text === 1 ? { label: "Improve title & description with keywords", gain } : { label: "Tighten the copy to the benchmark", gain, why: q?.why };
-  if (f === "lifestyle") return a.lifestyle === 0 ? { label: "Add at least 1 lifestyle view", gain } : a.lifestyle === 1 && !q ? { label: "Add a second lifestyle view", gain } : { label: "Improve lifestyle image quality", gain, why: q?.why };
+  if (f === "lifestyle") return a.lifestyle === 0 ? { label: "Add 2 lifestyle views", gain } : a.lifestyle === 1 && !q ? { label: "Add a second lifestyle view", gain } : { label: "Improve lifestyle image quality", gain, why: q?.why };
   if (f === "video") return a.video ? { label: "Improve video quality", gain, why: q?.why } : { label: "Add a product video", gain };
   if (f === "infographic") return a.infographic ? { label: "Improve the infographic", gain, why: q?.why } : { label: "Add an infographic", gain };
   return a.aplus === "none" ? { label: `Add A+ content (${tier === "premium" ? "Premium" : "Basic"})`, gain } : a.aplus === "basic" && !q ? { label: "Upgrade to Premium A+", gain } : { label: "Improve A+ modules", gain, why: q?.why };

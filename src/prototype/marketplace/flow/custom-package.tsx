@@ -298,7 +298,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
                 {" "}
                 ListAI can still improve {freeLeft.length} part{freeLeft.length > 1 ? "s" : ""} for free.{" "}
                 <button
-                  className="pmb-link"
+                  className="pmb-link pmb-ai-link"
                   onClick={() => {
                     onClose();
                     onFixFirst();

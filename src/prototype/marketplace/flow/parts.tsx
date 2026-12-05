@@ -140,7 +140,7 @@ const statusMeta: Record<Status, { label: string; tone: Tone }> = {
 
 export function StatusBadge({ status }: { status: Status }) {
   const m = statusMeta[status];
-  // With Pro touch: our team's work, so it wears Pro touch's pink (purple stays ListAI's)
+  // With Pro touch: our team's work, a neutral badge (purple stays ListAI's)
   if (status === "designer")
     return (
       <span className="pm-badge pmb-badge--pro">
@@ -165,7 +165,8 @@ export function ScoreCell({ value, next }: { value: number; next?: number }) {
       </span>
       <span className="pmb-scorecell__bar" aria-hidden="true">
         <span
-          className={cx(`is-${scoreBand(value)}`)}
+          // Square right end when the purple reach continues from it, like the listing score bar
+          className={cx(`is-${scoreBand(value)}`, up && "is-joined")}
           style={{ width: `${value}%` }}
         />
         {up && (
@@ -267,7 +268,6 @@ export function ImageTile({
     <figure
       className={cx(
         "pmb-tile",
-        img.generated && "is-new",
         img.contain && "is-contain",
         img.kind === "infographic" && "is-info",
         img.made && "is-made",
@@ -380,7 +380,7 @@ export function ReachLines({ value, reach, canFree }: { value: number; reach: { 
     return (
       <div className="pmb-lscore__lines">
         <p className="pm-caption">
-          ListAI can reach <Lift from={value} to={reach.free} /> for free
+          ListAI can reach <Lift from={value} to={reach.free} ai /> for free
         </p>
         {(reach.photos > reach.free || reach.pro > reach.photos) && (
           <p className="pm-caption">
@@ -402,12 +402,14 @@ export function ReachLines({ value, reach, canFree }: { value: number; reach: { 
 }
 
 /** Before → after score pill. */
-export function Lift({ from, to }: { from: number; to: number }) {
+/** Score change. `ai` marks a score ListAI can still reach (not yet done): the target takes ListAI purple,
+ *  like the hatched reach on the score bars, instead of its band colour. */
+export function Lift({ from, to, ai = false }: { from: number; to: number; ai?: boolean }) {
   return (
     <span className="pmb-lift">
       <span className={`is-${scoreBand(from)}`}>{from}</span>
       <span aria-hidden="true">→</span>
-      <span className={`is-${scoreBand(to)}`}>{to}</span>
+      <span className={ai ? "pmb-ai-text" : `is-${scoreBand(to)}`}>{to}</span>
       <span className="pm-sr-only">
         Score from {from} to {to}
       </span>
@@ -682,7 +684,7 @@ export function ScoreBreakdown({
               <span className="pmb-bd__advtext" title={adv.label}>
                 {adv.label}
               </span>
-              {/* Gains take their group's colour: purple ListAI, pink Pro touch, neutral for other product angles */}
+              {/* Gains take their group's colour: purple ListAI, ink for Pro touch and other product angles */}
               <span className={pro ? "pmb-pro-text" : photo ? "pmb-gain-plain" : "pmb-ai-text"}>+{adv.gain}</span>
             </span>
           ) : (
@@ -697,7 +699,7 @@ export function ScoreBreakdown({
           <Button
             size="sm"
             variant="secondary"
-            className={pro ? "is-pro" : photo ? "is-photo" : undefined}
+            className={pro ? "is-pro" : photo ? "is-photo" : "is-ai"}
             disabled={working}
             onClick={() => act(p.id)}
           >
@@ -764,7 +766,7 @@ export function ScoreBreakdown({
                 Only with 2+ parts: with one, the row's own button already does it. */}
             {ga && n >= 2 && (
               <Button
-                className={cx("pmb-bd__gcta", g.id === "pro" ? "is-pro-out" : undefined)}
+                className="pmb-bd__gcta"
                 variant={g.id === "ai" ? "ai" : "secondary"}
                 icon={g.id === "pro" ? <Gem /> : <ListAIIcon />}
                 onClick={ga.onClick}

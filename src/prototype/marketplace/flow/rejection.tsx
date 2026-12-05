@@ -70,7 +70,7 @@ export function RejectionPanel({ id }: { id: string }) {
         <span className="pm-caption" aria-live="polite">
           {done} of {issues.length} fixed
         </span>
-        <Button variant="primary" disabled={done < issues.length || sending} icon={sending ? <Spinner size={14} /> : undefined} onClick={resubmit}>
+        <Button variant="primary" disabled={done < issues.length} aria-busy={sending || undefined} icon={sending ? <Spinner size={14} /> : undefined} onClick={() => !sending && resubmit()}>
           {sending ? "Resubmitting…" : "Resubmit to Amazon"}
         </Button>
       </div>

@@ -76,7 +76,7 @@ export function ImportMoreModal({ onClose }: { onClose: () => void }) {
           <>
             <span className="pm-caption pmb-grow">Drafts stay out of your catalogue score until they&apos;re published.</span>
             <Button onClick={onClose}>Cancel</Button>
-            <Button variant="primary" disabled={!sel.length || running} icon={running ? <Spinner size={14} /> : undefined} onClick={() => setRunning(true)}>
+            <Button variant="primary" disabled={!sel.length} aria-busy={running || undefined} icon={running ? <Spinner size={14} /> : undefined} onClick={() => !running && setRunning(true)}>
               {running ? "Importing…" : `Import and score ${sel.length}`}
             </Button>
           </>
@@ -173,7 +173,7 @@ export function UploadPhotosModal({ onClose }: { onClose: () => void }) {
         phase === "files" ? (
           <>
             <Button onClick={onClose}>Cancel</Button>
-            <Button variant="primary" icon={<ListAIIcon />} onClick={() => setPhase("ai")}>
+            <Button variant="ai" icon={<ListAIIcon />} onClick={() => setPhase("ai")}>
               Create listing with ListAI
             </Button>
           </>

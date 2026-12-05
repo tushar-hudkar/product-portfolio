@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, BarChart3, Check, CircleCheck, ChevronDown, ChevronRight, Maximize2, Camera, Clock, Gem, Lock, Smartphone, Star, Plus, Upload } from "../core/components/icons";
+import { ArrowLeft, BarChart3, Check, CircleCheck, ChevronDown, ChevronRight, Camera, Clock, Gem, Lock, Pencil, Smartphone, Star, Plus, Upload } from "../core/components/icons";
 import { Button, cx, scoreBand } from "../core/components/ui";
 import { Segmented, Spinner, Switch, Tooltip } from "../core/components/controls";
 import { useToast } from "../core/components/toast";
@@ -193,6 +193,26 @@ function EditorPage({ id }: { id: string }) {
     it.source === "upload" ? `Created from your photos · ${p.date}` : it.source === "csv" ? `Added by bulk upload · ${p.date}` : it.draft ? `Draft from Seller Central · ${p.date}` : `Synced from Amazon.in · ${p.date}`;
   const unpublished = pending !== live || it.status === "review" || it.status === "approved";
 
+  // Above Approve: what changed and what's left, so Approve and "Fix all" read as two choices, not two competing
+  // buttons (2026-12-05). Built from the ListAI fixes not live yet (3+ parts → a count; the rows above say which),
+  // plus "your edits" when the seller typed changes.
+  const start = flow.startAssets(id);
+  const aiDone = [...new Set(it.fixed)].filter((f) => !it.live.includes(f) && !it.expert.includes(f) && f !== "angle" && f !== "video");
+  const doneText: Partial<Record<FixId, string>> = {
+    retouch: (() => { const n = Math.max(1, 2 - start.retouch); return `retouched ${n} product image${n === 1 ? "" : "s"}`; })(),
+    title: start.text === 0 ? "wrote your title and description" : "rewrote your title and description",
+    lifestyle: start.lifestyle === 0 ? "added 2 lifestyle images" : start.lifestyle === 1 ? "added a second lifestyle image" : "improved your lifestyle images",
+    infographic: start.infographic ? "improved your infographic" : "made an infographic",
+    aplus: start.aplus === "none" ? "built your A+ content" : "improved your A+ content",
+  };
+  const did = aiDone.map((f) => doneText[f]).filter(Boolean) as string[];
+  const rest = openAll.length > 0 && !frozen && !rejected ? ", or fix the rest first" : "";
+  const reviewNote = did.length
+    ? `ListAI ${did.length > 2 ? `fixed ${did.length} parts of this listing` : listOf(did)}${editedByYou ? ", plus your edits" : ""}. Check ${editedByYou ? "everything" : rest ? "them" : "the changes"}, then approve${rest}.`
+    : editedByYou
+      ? `Includes your edits. Check everything, then approve${rest}.`
+      : `Check the changes, then approve${rest}.`;
+
   // Approve keeps the seller on this listing (no jump to the next one). Where Approve was, the panel then explains
   // that approved listings are published together from Amazon Listing; the toast only confirms.
   const approve = () => {
@@ -204,13 +224,13 @@ function EditorPage({ id }: { id: string }) {
   const proCta =
     mobile || frozen || rejected ? null : canPro ? (
       <Tooltip side="bottom" content={`Our team makes what ListAI can't: a product video and Premium A+${reach.pro > pending ? `. Can reach ${reach.pro}` : ""}. Delivered at the benchmark within 48 hours; you review it first.`}>
-        <Button className="is-pro-out" icon={<Gem />} onClick={() => setPkg(true)}>
+        <Button className="pmb-ed__procta" icon={<Gem />} onClick={() => setPkg(true)}>
           Send for Pro touch
         </Button>
       </Tooltip>
     ) : (
       <Tooltip side="bottom" content={it.extras?.order ? `Extras on the way, ready by ${it.extras.order.due}. You can order more once they arrive.` : "Every part is at the benchmark. Extras are more assets from our team for ads, A/B tests and seasons; the score doesn't change."}>
-        <Button className="is-pro-out" icon={<Gem />} disabled={!!it.extras?.order} onClick={() => setExtras(true)}>
+        <Button className="pmb-ed__procta" icon={<Gem />} disabled={!!it.extras?.order} onClick={() => setExtras(true)}>
           Order extras
         </Button>
       </Tooltip>
@@ -269,17 +289,25 @@ function EditorPage({ id }: { id: string }) {
         {/* No heading: the images explain themselves; the empty slots carry their points */}
         <section className="pmb-block pmb-block--open" aria-label="Images and video">
           {/* Actions for the image in view appear on hover or keyboard focus (always on touch screens).
-              Clicking the image, or "View larger", opens the large viewer: available in every state, it changes nothing. */}
+              Clicking the image (or Enter on it) opens the large viewer: available in every state, it changes nothing. */}
           <div className="pmb-stage pmb-hoverzone">
             {current && (
-              <div className="pmb-stage__open" onClick={() => setViewer({ set: "gallery", at: viewerItems.findIndex((v) => v.img.key === current.key) })}>
+              // The image itself opens the large viewer (zoom-in cursor); keyboard: Enter or Space
+              <div
+                className="pmb-stage__open"
+                role="button"
+                tabIndex={0}
+                aria-label="View larger"
+                onClick={() => setViewer({ set: "gallery", at: viewerItems.findIndex((v) => v.img.key === current.key) })}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setViewer({ set: "gallery", at: viewerItems.findIndex((v) => v.img.key === current.key) });
+                  }
+                }}
+              >
                 <ImageTile key={`${current.key}-${it.variant}-${it.regen?.[current.kind === "main" ? "angle" : current.kind] ?? 0}-${it.edits?.[current.key] ?? ""}`} img={current} className="pmb-stage__img" />
               </div>
-            )}
-            {current && (
-              <button type="button" className="pmb-stage__zoom pmb-reveal" onClick={() => setViewer({ set: "gallery", at: viewerItems.findIndex((v) => v.img.key === current.key) })}>
-                <Maximize2 aria-hidden="true" /> View larger
-              </button>
             )}
             {current && <AssetActions id={id} img={current} frozen={frozen || rejected || mobile} onShow={setActive} />}
           </div>
@@ -380,6 +408,7 @@ function EditorPage({ id }: { id: string }) {
                     <p className="pm-caption">Amazon shows one A+ per listing: the new one replaces your original when you publish. To keep the original, delete the new version.</p>
                   </>
                 )}
+                {/* Like the main image: only the "…" menu, top-right inside the artwork (on hover); clicking any A+ image opens the viewer */}
                 <div className="pmb-aplusprev pmb-hoverzone">
                   {/* Each A+ image opens the large viewer too (banner + modules), as does "View larger" */}
                   <APlusPreview
@@ -392,9 +421,6 @@ function EditorPage({ id }: { id: string }) {
                     flip={aplusShowsNew ? (1 + (it.regen?.aplus ?? 0)) % 2 === 1 : aplusAi && (it.regen?.aplus ?? 0) % 2 === 1}
                   />
                   <APlusActions id={id} frozen={frozen || rejected || mobile} view={aplusView} onView={setAplusView} />
-                  <button type="button" className="pmb-stage__zoom pmb-reveal" onClick={() => setViewer({ set: "aplus", at: 0 })}>
-                    <Maximize2 aria-hidden="true" /> View larger
-                  </button>
                 </div>
                 {a.aplus === "basic" && !frozen && !rejected && !mobile && (
                   <Button size="sm" icon={<Gem />} onClick={() => setPkg("aplus")}>
@@ -586,6 +612,11 @@ function EditorPage({ id }: { id: string }) {
           {/* After ListAI's results arrive: accept them here, pinned to the bottom of the panel */}
           {it.status === "review" && (
             <div className="pmb-rail__foot">
+              <p className="pm-caption pmb-rail__note">
+                {/* ListAI mark only when the line is about ListAI's work; your own edits get a pencil instead */}
+                {did.length ? <ListAIIcon className="pmb-rail__noteicon" /> : editedByYou ? <Pencil className="pmb-rail__noteicon is-you" aria-hidden="true" /> : null}
+                <span>{reviewNote}</span>
+              </p>
               <Button variant="primary" icon={<Check />} onClick={approve}>
                 Approve
               </Button>

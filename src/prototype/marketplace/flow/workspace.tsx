@@ -113,7 +113,8 @@ function WorkspaceHead({ onOpen }: { onOpen: (d: Dialog) => void }) {
         </div>
       </div>
       <div className="pmb-head__actions">
-        <Button size="sm" variant="ghost" icon={<RefreshCw />} onClick={() => onOpen("sync")}>
+        {/* Full-size (36px, 14px): page-level actions sit at the same size as Search and Filters (v3, 2026-12-05) */}
+        <Button variant="ghost" icon={<RefreshCw />} onClick={() => onOpen("sync")}>
           {/* One span, so the button's flex gap doesn't add to the space before "with" (v3, 2026-12-05) */}
           <span>
             Sync<span className="pm-hide-sm"> with Seller Central</span>
@@ -121,7 +122,7 @@ function WorkspaceHead({ onOpen }: { onOpen: (d: Dialog) => void }) {
         </Button>
         <span className="pm-anchor">
           {/* Outline, not black: the page's main actions live in its sections (Review, Publish, Apply all) */}
-          <Button size="sm" variant="secondary" icon={<Plus />} iconAfter={<ChevronDown />} onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen}>
+          <Button variant="secondary" icon={<Plus />} iconAfter={<ChevronDown />} onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen}>
             Add listings
           </Button>
           <Popover open={addOpen} onClose={() => setAddOpen(false)} align="end" className="pmb-add-pop">
@@ -353,9 +354,10 @@ function IntegrationChecks({ compact, onlyMissing, minimal }: { compact?: boolea
             <Button
               size="sm"
               icon={granting ? <Spinner size={13} /> : undefined}
-              disabled={granting}
+              aria-busy={granting || undefined}
               title="Re-authorizes Dresma on Amazon to share your Brand Analytics search terms"
               onClick={() => {
+                if (granting) return;
                 setGranting(true);
                 setTimeout(() => {
                   flow.reauthorize();
@@ -365,7 +367,7 @@ function IntegrationChecks({ compact, onlyMissing, minimal }: { compact?: boolea
               }}
             >
               {/* The header popover is narrow: the row already says "Search terms", so the button only needs the verb. */}
-              {minimal ? (granting ? "Sharing" : "Share") : "Share search terms"}
+              {minimal ? (granting ? "Sharing" : "Share") : granting ? "Sharing search terms" : "Share search terms"}
             </Button>
           )}
         </li>

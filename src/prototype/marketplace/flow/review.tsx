@@ -329,7 +329,7 @@ function Detail({
               <span>
                 <strong>{fixes[f].action}</strong> landed {now.loss[f]!.pts} points under the benchmark: {now.loss[f]!.why.toLowerCase()}.
               </span>
-              <Button size="sm" icon={<RefreshCw />} disabled={busy} onClick={onRegenerate}>
+              <Button size="sm" className="is-ai" icon={<RefreshCw />} disabled={busy} onClick={onRegenerate}>
                 Regenerate
               </Button>
             </p>
@@ -382,7 +382,7 @@ function Detail({
           <Button icon={<Pencil />} className="pmb-hide-phone" onClick={() => flow.openEditor(id)}>
             Edit
           </Button>
-          <Button icon={<RefreshCw />} disabled={busy} onClick={onRegenerate}>
+          <Button className="is-ai" icon={<RefreshCw />} disabled={busy} onClick={onRegenerate}>
             Regenerate
           </Button>
           <span className="pmb-grow" />

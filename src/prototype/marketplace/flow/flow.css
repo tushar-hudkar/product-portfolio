@@ -245,11 +245,6 @@
 
 .pmb-tile { position: relative; margin: 0; aspect-ratio: 1; border-radius: var(--pm-radius-md); overflow: hidden; border: 1px solid var(--pm-border); background: var(--pm-surface-subtle); container-type: inline-size; }
 .pmb-tile > img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pmb-tile.is-new { border-color: var(--pm-ai); box-shadow: 0 0 0 1px var(--pm-ai-soft-2); }
-.pmb-tile.is-new::after {
-  content: "New"; position: absolute; left: 6px; top: 6px; padding: 1px 6px; border-radius: 99px;
-  background: var(--pm-ai); color: #fff; font-size: 10px; font-weight: var(--pm-weight-bold);
-}
 
 .pmb-diff { display: grid; gap: var(--pm-space-2); }
 .pmb-diff__old { font-size: var(--pm-text-sm); color: var(--pm-text-tertiary); text-decoration: line-through; text-decoration-color: var(--pm-danger); }
@@ -291,7 +286,6 @@
 .pmb-slot.is-loading { background: var(--pm-ai-soft); border-style: solid; border-color: var(--pm-ai-soft-2); cursor: progress; }
 .pmb-slot.is-filled { border: 0; padding: 0; }
 .pmb-slot.is-filled .pmb-tile { width: 100%; border-radius: var(--pm-radius-md); }
-.pmb-slot.is-filled .pmb-tile.is-new::after { display: none; }
 .pmb-slot.is-active { outline: 2px solid var(--pm-action); outline-offset: 2px; }
 .pmb-slot:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
 .pmb-slot__label { font-size: 10px; color: var(--pm-text-tertiary); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1134,13 +1128,6 @@
 .pmb-root .pm-quick__item.is-primary .pm-quick__desc { color: var(--pm-text-secondary); }
 .pmb-root .pm-quick__item.is-primary .pm-quick__arrow,
 .pmb-root .pm-quick__item.is-primary:hover .pm-quick__arrow { color: var(--pm-text); }
-.pmb-root .pm-health__cta.pm-btn--primary {
-  background: var(--pm-surface);
-  border: 1.5px solid var(--pm-text);
-  color: var(--pm-text);
-  box-shadow: none;
-}
-.pmb-root .pm-health__cta.pm-btn--primary:hover { background: var(--pm-surface-subtle); }
 .pmb-empty .pmb-ok { width: 28px; height: 28px; }
 .pmb-empty > .pm-caption { margin-top: -8px; text-align: center; }
 /* One line under the list tabs saying what the chosen view holds. */
@@ -1484,7 +1471,7 @@
 .pmb-tool--info:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
 .pmb-fieldtools { gap: 2px; }
 .pmb-fieldtools .pm-tip--bottom .pm-tip__bubble { left: auto; right: 0; transform: translate(0, 4px); }
-.pmb-fieldtools .pm-tip:hover .pm-tip__bubble, .pmb-fieldtools .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+.pmb-fieldtools .pm-tip:hover .pm-tip__bubble, .pmb-fieldtools .pm-tip:has(:focus-visible) .pm-tip__bubble { transform: translate(0, 0); }
 .pmb-root .pmb-fieldtools .pmb-assetedit.pmb-actmenu { width: 240px; padding: var(--pm-space-2); }
 .pmb-actmenu__list { list-style: none; margin: 0; padding: 0; display: grid; }
 .pmb-actmenu__list button {
@@ -1501,7 +1488,7 @@
 .pmb-itemmenu .pmb-tool--info { width: 32px; height: 32px; border-radius: 999px; }
 .pmb-fieldtools .pmb-tool--info { width: 28px; height: 28px; }
 .pmb-itemmenu .pm-tip--bottom .pm-tip__bubble { left: auto; right: 0; transform: translate(0, 4px); }
-.pmb-itemmenu .pm-tip:hover .pm-tip__bubble, .pmb-itemmenu .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+.pmb-itemmenu .pm-tip:hover .pm-tip__bubble, .pmb-itemmenu .pm-tip:has(:focus-visible) .pm-tip__bubble { transform: translate(0, 0); }
 .pmb-itemmenu .pm-anchor { position: static; }
 .pmb-root .pmb-itemmenu .pmb-assetedit.pmb-actmenu { width: 240px; padding: var(--pm-space-2); }
 
@@ -1539,7 +1526,7 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-catfield { display: grid; gap: var(--pm-space-2); width: 100%; }
 .pmb-catfield__head { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-3); }
 .pmb-catfield .pm-tip__bubble { left: auto; right: 0; transform: translate(0, 4px); max-width: 280px; }
-.pmb-catfield .pm-tip:hover .pm-tip__bubble, .pmb-catfield .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+.pmb-catfield .pm-tip:hover .pm-tip__bubble, .pmb-catfield .pm-tip:has(:focus-visible) .pm-tip__bubble { transform: translate(0, 0); }
 .pmb-catfield__row { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-3); }
 .pmb-root .pmb-catpick { width: 280px; padding: var(--pm-space-2); display: grid; gap: var(--pm-space-2); }
 .pmb-catpick__list { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow: auto; }
@@ -1808,19 +1795,17 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 /* …so the picker opens under it, from the right */
 .pmb-root .pmb-catfield__box .pmb-catpick { left: auto; right: 0; }
 
-/* ── Pro touch colour (#EB2E83, user's pick) ──────────────
+/* ── Pro touch colour: legacy pink fallbacks. theme.css overrides --pmb-pro* to ink/neutral (2026-12-05); never hardcode pink. ──
    #EB2E83 is 4.0:1 on white: fine for icons, borders and fills (3:1), short of AA for small text (4.5:1).
    Small text uses a deeper shade of the same pink (#C8196A, 5.5:1); filled buttons use it too, so white text passes. */
 .pm.pmb-root { --pmb-pro: #eb2e83; --pmb-pro-text: #c8196a; --pmb-pro-strong: #b0155d; --pmb-pro-soft: #fdeef5; }
 .pmb-root .pmi-gem { color: var(--pmb-pro); }
 .pmb-root .pm-pro { background: var(--pmb-pro-soft); color: var(--pmb-pro-text); }
-.pmb-root .pm-btn.is-pro, .pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn.is-pro { color: var(--pmb-pro-text); }
-.pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn.is-pro:hover:not(:disabled) { color: var(--pmb-pro-strong); }
 .pmb-root .pm-btn.is-photo, .pmb-root .pmb-bd.is-compact .pmb-bd__row > .pm-btn.is-photo { color: var(--pm-text); }
 .pmb-bd__gh.is-pro { color: var(--pmb-pro-text); }
 .pmb-root .pmb-recs__pro > .pm-overline { color: var(--pmb-pro-text); }
-.pmb-root .pm-btn.is-pro-cta { background: var(--pmb-pro-text); border-color: var(--pmb-pro-text); color: #fff; }
-.pmb-root .pm-btn.is-pro-cta:hover:not(:disabled) { background: var(--pmb-pro-strong); border-color: var(--pmb-pro-strong); }
+.pmb-root .pm-btn.is-pro-cta { background: var(--pm-action); border-color: var(--pm-action); color: #fff; }
+.pmb-root .pm-btn.is-pro-cta:hover:not(:disabled) { background: var(--pm-action-hover); border-color: var(--pm-action-hover); }
 .pmb-root .pm-btn.is-pro-cta .pmi-gem { color: inherit; }
 .pmb-root .pmb-slot.is-pro:hover { border-color: var(--pmb-pro); }
 
@@ -1878,8 +1863,6 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 
 /* ── Score by part: group actions full width, under their parts ── */
 .pmb-root .pmb-bd__gcta { width: 100%; justify-content: center; margin-top: var(--pm-space-1, 4px); }
-.pmb-root .pm-btn.pmb-bd__gcta.is-pro-out { color: var(--pmb-pro-text); border-color: var(--pmb-pro); }
-.pmb-root .pm-btn.pmb-bd__gcta.is-pro-out:hover:not(:disabled) { background: var(--pmb-pro-soft); }
 .pmb-root .pmb-bd__gh { justify-content: flex-start; gap: 6px; }
 
 /* ── Meets the benchmark: light rows with a green tick, so finished parts recede ── */
@@ -1969,7 +1952,7 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-root .pmb-peek__meta.is-link:hover .pmb-cat-tag:not(.is-unsure) { color: var(--pm-text); }
 .pmb-root .pmb-peek__meta.is-link:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
 .pmb-peek__status .pm-tip__bubble { left: auto; right: 0; transform: translate(0, 4px); max-width: 260px; white-space: normal; }
-.pmb-peek__status .pm-tip:hover .pm-tip__bubble, .pmb-peek__status .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+.pmb-peek__status .pm-tip:hover .pm-tip__bubble, .pmb-peek__status .pm-tip:has(:focus-visible) .pm-tip__bubble { transform: translate(0, 0); }
 /* Pro touch package: description spans the header (no 64ch cap), one sentence per line */
 .pmb-pkg2__head > div { flex: 1; min-width: 0; }
 .pmb-root .pmb-pkg2__what, .pmb-pkg2__what { max-width: none; display: grid; gap: 2px; }
@@ -2001,8 +1984,6 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-extras__status { display: grid; gap: var(--pm-space-2); margin-top: var(--pm-space-3); }
 .pmb-extras__status .pmb-link svg { width: 14px; height: 14px; }
 /* Pink outline button for Pro touch actions that aren't the main action */
-.pmb-root .pm-btn.is-pro-out { color: var(--pmb-pro-text); border-color: var(--pmb-pro); }
-.pmb-root .pm-btn.is-pro-out:hover:not(:disabled) { background: var(--pmb-pro-soft); }
 
 /* Fix drawer: auto-approve as a boxed row, like the listing chips */
 .pmb-autoapp__label { display: inline-flex; align-items: center; gap: 4px; }
@@ -2111,22 +2092,13 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 
 /* A+ preview opens the large viewer: zoom cursor on each image, "View larger" bottom-right on hover/focus */
 .pmb-aplusmod__open { cursor: zoom-in; }
-.pmb-aplusprev > .pmb-stage__zoom { right: 12px; bottom: 12px; }
 
 /* Premium A+ tile: the Pro touch diamond in pink before the name */
 .pmb-aplusbox__name { display: inline-flex; align-items: center; gap: 6px; }
-.pmb-aplusbox__gem { flex: none; width: 14px; height: 14px; color: #c8196a; }
+.pmb-aplusbox__gem { flex: none; width: 14px; height: 14px; color: var(--pmb-pro); }
 
-/* Main image opens the large viewer: zoom cursor on the image, "View larger" bottom-right on hover/focus */
+/* Main image opens the large viewer: zoom-in cursor on the image */
 .pmb-stage__open { cursor: zoom-in; }
-.pmb-stage__zoom {
-  position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
-  height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--pm-surface); box-shadow: var(--pm-shadow-md);
-  font: inherit; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-semibold); color: var(--pm-text); cursor: pointer;
-}
-.pmb-stage__zoom svg { width: 14px; height: 14px; }
-.pmb-stage__zoom:hover { background: var(--pm-surface-hover); }
-.pmb-stage__zoom:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
 
 /* Large image viewer: wide popup (up to 1200px), no title row, the image as big as the window allows */
 .pmb-root .pm-modal.pmb-lb, .pm-modal.pmb-lb { position: relative; max-width: min(1200px, 100%); }
@@ -2439,7 +2411,7 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 /* The header Pro touch tip sits at the window's right edge: align it to the button's right side, as other edge tips do,
    so the hidden bubble never pushes the page wider than the window (it caused a sideways scrollbar) */
 .pmb-ed__cta .pm-tip--bottom .pm-tip__bubble { left: auto; right: 0; transform: translate(0, 4px); }
-.pmb-ed__cta .pm-tip:hover .pm-tip__bubble, .pmb-ed__cta .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+.pmb-ed__cta .pm-tip:hover .pm-tip__bubble, .pmb-ed__cta .pm-tip:has(:focus-visible) .pm-tip__bubble { transform: translate(0, 0); }
 
 /* ── Listings toolbar: search + one Filters panel (2026-12-01) ──
    Replaces three browser dropdowns (brand, category, what's missing). Neutral like the table: black for the
@@ -2658,7 +2630,7 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-root .pmb-badge--pro .pm-badge__dot { background: var(--pmb-pro); }
 .pmb-root .pmb-rail__proorder > .pm-title-sm > svg { color: var(--pmb-pro); }
 /* Parts our team is making ("48h" thumbnails) in Pro touch's pink too */
-.pmb-root .pmb-slot.is-expert { border-color: #f6c6dc; background: var(--pmb-pro-soft); color: var(--pmb-pro-text); }
+.pmb-root .pmb-slot.is-expert { border-color: var(--pm-border); background: var(--pmb-pro-soft); color: var(--pmb-pro-text); }
 /* Next steps: "N listings with Pro touch" in Pro touch's pink */
 .pmb-root .pmb-step.is-pro { border-left-color: var(--pmb-pro); }
 .pmb-root .pmb-step.is-pro .pmb-step__icon { background: var(--pmb-pro-soft); color: var(--pmb-pro-text); }
@@ -2666,7 +2638,7 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 /* ── Product page top (2026-12-01): header + Pro touch status strip, sticky together, full width ── */
 .pmb-ed__top { grid-area: head; position: sticky; top: 0; z-index: 6; }
 .pmb-ed__top > .pmb-ed__head { position: static; }
-.pmb-edstatus { margin: 0; display: flex; align-items: flex-start; gap: var(--pm-space-3); padding: var(--pm-space-3) var(--pm-space-8); background: var(--pmb-pro-soft); border-bottom: 1px solid #f6c6dc; font-size: var(--pm-text-sm); color: var(--pm-text); }
+.pmb-edstatus { margin: 0; display: flex; align-items: flex-start; gap: var(--pm-space-3); padding: var(--pm-space-3) var(--pm-space-8); background: var(--pmb-pro-soft); border-bottom: 1px solid var(--pm-border); font-size: var(--pm-text-sm); color: var(--pm-text); }
 .pmb-edstatus > svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--pmb-pro); }
 .pmb-edstatus > span { display: grid; gap: 2px; }
 .pmb-edstatus strong { color: var(--pmb-pro-text); font-weight: var(--pm-weight-semibold); }
@@ -2720,7 +2692,7 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-root .pmb-instrip__link:hover { text-decoration-thickness: 1px; }
 
 /* Quick view: Pro touch strip pinned to the top of the panel body (2026-12-01), the product page's pink */
-.pmb-peekstrip { position: sticky; top: calc(-1 * var(--pm-space-5)); z-index: 3; margin: calc(-1 * var(--pm-space-5)) calc(-1 * var(--pm-space-6)) var(--pm-space-4); padding: var(--pm-space-3) var(--pm-space-6); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; background: var(--pmb-pro-soft); border-bottom: 1px solid #f6c6dc; font-size: var(--pm-text-sm); }
+.pmb-peekstrip { position: sticky; top: calc(-1 * var(--pm-space-5)); z-index: 3; margin: calc(-1 * var(--pm-space-5)) calc(-1 * var(--pm-space-6)) var(--pm-space-4); padding: var(--pm-space-3) var(--pm-space-6); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; background: var(--pmb-pro-soft); border-bottom: 1px solid var(--pm-border); font-size: var(--pm-text-sm); }
 .pmb-peekstrip__title { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--pm-weight-semibold); color: var(--pmb-pro-text); }
 .pmb-peekstrip__title > svg { width: 16px; height: 16px; flex: none; color: var(--pmb-pro); }
 .pmb-peekstrip .pm-tip { display: inline-flex; }
@@ -2736,7 +2708,7 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-root .pmb-peekstrip__info { width: 24px; height: 24px; display: inline-grid; place-items: center; }
 .pmb-root .pmb-peekstrip__info svg { width: 16px; height: 16px; }
 .pmb-root .pmb-peekstrip .pm-tip--bottom .pm-tip__bubble { left: auto; right: 0; transform: translate(0, 4px); width: 260px; white-space: normal; }
-.pmb-root .pmb-peekstrip .pm-tip:hover .pm-tip__bubble, .pmb-root .pmb-peekstrip .pm-tip:focus-within .pm-tip__bubble { transform: translate(0, 0); }
+.pmb-root .pmb-peekstrip .pm-tip:hover .pm-tip__bubble, .pmb-root .pmb-peekstrip .pm-tip:has(:focus-visible) .pm-tip__bubble { transform: translate(0, 0); }
 
 /* ── Fix panel (2026-12-01): same width as the quick view; full-width main button; one listing + "View all" ── */
 .pmb-root .pmb-fixfoot { grid-template-columns: minmax(0, 1fr); }

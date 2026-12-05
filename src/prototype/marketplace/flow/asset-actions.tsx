@@ -179,7 +179,7 @@ export function AssetActions({ id, img, frozen, onShow }: { id: string; img: Img
   return (
     <>
       {/* While our team revises it, this item only shows the revision (no edit or delete); the rest of the listing stays editable */}
-      <ItemMenu className="pmb-stagetools pmb-reveal" label={name} info={`${name} · ${isNew ? "Recreated by ListAI from your Amazon infographic" : originText[origin]}${edit ? ` · edited: ${edit.toLowerCase()}` : ""}`} items={frozen ? [] : flow.revisionOf(id, f).open ? [revisionItem(flow, notify, id, f, name)] : items} />
+      <ItemMenu infoInMenu className="pmb-stagetools pmb-reveal" label={name} info={`${name} · ${isNew ? "Recreated by ListAI from your Amazon infographic" : originText[origin]}${edit ? ` · edited: ${edit.toLowerCase()}` : ""}`} items={frozen ? [] : flow.revisionOf(id, f).open ? [revisionItem(flow, notify, id, f, name)] : items} />
       {textOpen && <InfographicTextEditor id={id} imgKey={img.key} onClose={() => setTextOpen(false)} />}
       {f === "angle" && (
         <input
@@ -220,7 +220,7 @@ export function APlusActions({ id, frozen, view, onView }: { id: string; frozen:
   const byPro = it.expert.includes("aplus");
   const imported = !madeByAi && !byPro && !remade;
   const pts = lossOf(a, "aplus");
-  if (frozen) return <ItemMenu className="pmb-stagetools pmb-reveal" label="A+ content" info="A+ content" items={[]} />;
+  if (frozen) return null;
 
   const remove = () => {
     if (showingOriginal) {
@@ -295,6 +295,7 @@ export function APlusActions({ id, frozen, view, onView }: { id: string; frozen:
   return (
     <>
       <ItemMenu
+        infoInMenu
         className="pmb-stagetools pmb-reveal"
         label="A+ content"
         info={`${info}${edit && (madeByAi || showingNew) ? ` · edited: ${edit.toLowerCase()}` : ""}`}
