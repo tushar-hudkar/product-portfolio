@@ -738,9 +738,11 @@
 /* Field labels sat at 14/500, nearly the same as the 14/400 text under them. 600 makes them headers. */
 .pm.pmb-root.pm-theme :is(.pmb-field__head, .pmb-catfield__head, .pmb-aplusbox__head) > .pm-title-sm,
 .pm.pmb-root.pm-theme .pmb-field__head > .pm-title-sm.pm-inline-icon { font-weight: var(--pm-weight-semibold); }
-/* "Change" (category) and "Show all 5" (recommendations) were the only 13px links. */
-.pm.pmb-root.pm-theme .pmb-catfield .pmb-link,
+/* "Show all 5" (recommendations) at 14px, like the body text around it. */
 .pm.pmb-root.pm-theme .pmb-recs__more { font-size: var(--pm-text-sm); }
+/* Category "Know more" and "Change" are 13px (2026-12-06, at the user's request), the same as "How scores work" and
+   the other section-level links, so they sit under the 14px semibold "Category" label instead of matching it. */
+.pm.pmb-root.pm-theme .pmb-catfield .pmb-link { font-size: var(--pm-text-xs); }
 /* Header controls share one height: brand chip and Insights match "Send for Pro touch" (36px). */
 .pm.pmb-root.pm-theme .pmb-ed__head .pmb-brandchip { height: 36px; min-height: 36px; }
 /* Thumbnail labels and slot gains: 10px was below a comfortable reading size. */
@@ -778,3 +780,26 @@
    and the group labels under it. The info icon on "How scores work" is gone everywhere: the link text says it. (2026-12-05) */
 .pm.pmb-root.pm-theme .pmb-parts-h { margin: 0; font-size: var(--pm-text-lg); font-weight: 500; line-height: 1.4; color: var(--pm-text); letter-spacing: 0; text-transform: none; }
 .pm.pmb-root.pm-theme button.pmb-parts-h { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Selection bar: ListAI (purple) is the main action; Pro touch is the alternative, so it's an outline on the dark bar,
+   not a white fill that outshone the purple (2026-12-06). Border is white at 55%, over 3:1 against the bar. Keyboard
+   focus on the bar is white, since the ink ring disappears on black. */
+.pm.pmb-root.pm-theme .pmb-bulk .pmb-bulk__pro { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 0.55); box-shadow: none; }
+.pm.pmb-root.pm-theme .pmb-bulk .pmb-bulk__pro:hover { background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.8); }
+.pm.pmb-root.pm-theme .pmb-bulk .pmb-bulk__pro:active { background: rgb(255 255 255 / 0.16); }
+.pm.pmb-root.pm-theme .pmb-bulk :focus-visible { outline-color: #fff; }
+
+/* Score bar track (2026-12-06): the old #dedad2 track was 1.3:1 against the grey side panel, so the empty part of the
+   bar, the room left to 97, almost disappeared. Now a lighter track with a light hairline edge (#c2bcb1), so the bar's
+   full length reads on grey and on white. The edge sits under the fills, so it only outlines the empty part. Chosen
+   lightest of four shades, at the user's request; the score is always written in text too ("10 / 97"). */
+.pm.pmb-root.pm-theme { --pm-track-score: #ebe7df; --pm-track-edge: #c2bcb1; }
+.pm.pmb-root.pm-theme .pmb-lscore__bar,
+.pm.pmb-root.pm-theme .pmb-scorecell__bar { background: var(--pm-track-score); box-shadow: inset 0 0 0 1px var(--pm-track-edge); }
+
+/* Score dropped in Dresma (2026-12-06): the solid part follows the number on top, and a thin ink tick marks where the
+   listing is on Amazon now. In the table, "→ 41" takes the band colour of where it's heading, not ListAI purple. */
+.pm.pmb-root.pm-theme .pmb-lscore__mark { position: absolute; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: var(--pm-text-secondary); }
+.pm.pmb-root.pm-theme .pmb-scorecell__next.is-down.is-low { color: var(--pm-danger-fg); }
+.pm.pmb-root.pm-theme .pmb-scorecell__next.is-down.is-mid { color: var(--pm-warning-fg); }
+.pm.pmb-root.pm-theme .pmb-scorecell__next.is-down.is-high { color: var(--pm-success-fg); }

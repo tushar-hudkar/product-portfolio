@@ -177,6 +177,8 @@ export function StatusBadge({ status, scheduled }: { status: Status; scheduled?:
  */
 export function ScoreCell({ value, next }: { value: number; next?: number }) {
   const up = next !== undefined && next > value;
+  // Dresma's version is lower than what's live: say where it's heading, in its band colour, not ListAI purple
+  const down = next !== undefined && next < value;
   const pct = (n: number) => `${Math.min(100, (n / CAP) * 100)}%`;
   return (
     <span className="pmb-scorecell">
@@ -197,6 +199,7 @@ export function ScoreCell({ value, next }: { value: number; next?: number }) {
         )}
       </span>
       {up && <span className="pmb-scorecell__next">→ {next}</span>}
+      {down && <span className={cx("pmb-scorecell__next", "is-down", `is-${scoreBand(next!)}`)}>→ {next}</span>}
     </span>
   );
 }
@@ -210,6 +213,8 @@ export function ScoreCell({ value, next }: { value: number; next?: number }) {
  * - purple hatch = improvements made in Dresma that aren't live yet (approved, scheduled or still to review)
  * - lighter purple hatch = what ListAI can still add for free
  * The number on top is the listing's score in Dresma (what goes live on publish); the caption says what's live.
+ * When Dresma's version is lower than Amazon's (images deleted, say), the solid part follows the number on top and a
+ * thin tick marks where the listing is on Amazon now, so the bar never disagrees with the number (2026-12-06).
  */
 export function ListingScore({
   value,
@@ -225,12 +230,15 @@ export function ListingScore({
   const band = scoreBand(value);
   const pct = (n: number) => `${Math.min(100, (n / CAP) * 100)}%`;
   const waits = value > live;
-  const top = waits ? value : live;
+  const drops = value < live;
+  // Up: solid = live, hatch from live to value. Down: solid = value, a tick at live. Reach always starts at value.
+  const base = drops ? value : live;
+  const top = value;
   const up = reach !== undefined && reach > top;
   const span = (from: number, to: number) => ({ left: pct(from), width: `calc(${pct(to)} - ${pct(from)})` });
   const label = [
     `${value} out of ${CAP}`,
-    waits ? `${live} live on Amazon, ${value} once published` : "",
+    waits || drops ? `${live} live on Amazon, ${value} once published` : "",
     up ? `ListAI can reach ${reach} for free` : "",
   ].filter(Boolean).join(". ");
   return (
@@ -247,11 +255,12 @@ export function ListingScore({
       <span className="pmb-lscore__bar" role="img" aria-label={label}>
         <span
           // Square right end when purple continues from it, so the two meet in a straight join
-          className={cx("pmb-lscore__fill", `is-${scoreBand(live)}`, (waits || up) && "is-joined")}
-          style={{ width: pct(live) }}
+          className={cx("pmb-lscore__fill", `is-${scoreBand(base)}`, (waits || up) && "is-joined")}
+          style={{ width: pct(base) }}
         />
         {waits && <span className={cx("pmb-lscore__wait", up && "is-joined")} style={span(live, value)} />}
         {up && <span className="pmb-lscore__reach" style={span(top, reach!)} />}
+        {drops && <span className="pmb-lscore__mark" style={{ left: `calc(${pct(live)} - 1px)` }} />}
       </span>
       {children}
     </div>

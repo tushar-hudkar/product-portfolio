@@ -361,6 +361,7 @@ export function Catalogue() {
           {proPicked.length > 0 && (
             <Button
               variant="secondary"
+              className="pmb-bulk__pro"
               icon={<Gem />}
               onClick={() => {
                 setBulkPro({ ids: proPicked });
