@@ -860,3 +860,13 @@
 .pm-toast.is-error { background: #b42318; }
 .pm-toast.is-warning { background: #a15c07; }
 .pm-toast:is(.is-success, .is-error, .is-warning) > svg { color: #fff; }
+
+/* Side panel footer (2026-12-07): "Open product page" and the Pro action (or "Order extras") share the row in equal
+   halves, lined up with the full-width "Fix all" button above; alone, the one button takes the full width */
+.pm.pmb-root.pm-theme .pmb-footlinks--halves { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--pm-space-3); }
+.pm.pmb-root.pm-theme .pmb-footlinks--halves > .pm-btn { width: 100%; justify-content: center; }
+.pm.pmb-root.pm-theme .pmb-footlinks--halves > .pmb-footlinks__tip { display: flex; }
+.pm.pmb-root.pm-theme .pmb-footlinks--halves > .pmb-footlinks__tip > .pm-btn { width: 100%; justify-content: center; }
+/* Dropdown lists float like the other menus (Sort, Filters): same hairline-plus-shadow lift (2026-12-07) */
+.pm-theme .pm-listbox { box-shadow: var(--v3-float); border-color: var(--pm-border); }
+.pm-theme .pm-listbox__opt.is-active { background: #f3f2ee; }

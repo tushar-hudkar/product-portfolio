@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, Coins, Download, Gem } from "../core/components/icons";
+import { Clock, Wallet, Download, Gem } from "../core/components/icons";
 import { Button } from "../core/components/ui";
 import { Select } from "../core/components/controls";
 import { Modal } from "../core/components/overlay";
@@ -78,7 +78,7 @@ export function ExtrasOrder({ id, onClose }: { id: string; onClose: () => void }
       footer={
         <div className="pmb-extras__foot">
           <span className="pm-caption pm-inline-icon">
-            <Coins aria-hidden="true" /> <strong>{total}</strong> credits · of {credits.toFixed(0)}
+            <Wallet className="pmb-credit-ico" aria-hidden="true" /> <strong>{total}</strong> credits · of {credits.toFixed(0)}
           </span>
           <span className="pmb-grow" />
           {total > credits ? (

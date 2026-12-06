@@ -160,7 +160,7 @@
   color: var(--pm-text-secondary);
 }
 .pm-input,
-.pm-select select {
+.pm-select__btn {
   width: 100%;
   min-height: 38px;
   padding: 8px var(--pm-space-3);
@@ -173,11 +173,11 @@
   transition: border-color var(--pm-duration-fast) var(--pm-ease), box-shadow var(--pm-duration-fast) var(--pm-ease);
 }
 .pm-input:hover,
-.pm-select select:hover {
+.pm-select__btn:hover {
   border-color: var(--pm-border-strong);
 }
 .pm-input:focus,
-.pm-select select:focus {
+.pm-select__btn:focus {
   outline: none;
   border-color: var(--pm-text);
   box-shadow: 0 0 0 3px var(--pm-surface-active);
@@ -190,7 +190,7 @@
   position: relative;
   display: block;
 }
-.pm-select select {
+.pm-select__btn {
   appearance: none;
   padding-right: 34px;
   cursor: pointer;
@@ -205,13 +205,68 @@
   color: var(--pm-text-tertiary);
   pointer-events: none;
 }
-.pm-select--sm select {
+.pm-select--sm .pm-select__btn {
   min-height: 30px;
   padding: 4px 28px 4px 10px;
   font-size: var(--pm-text-xs);
 }
 .pm-select--sm .pm-select__wrap svg {
   right: 8px;
+  width: 14px;
+  height: 14px;
+}
+
+/* Custom listbox (2026-12-07): the button reads like the old field; the list is a white floating menu */
+.pm-select__btn {
+  display: block;
+  text-align: left;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.pm-select__btn[aria-expanded="true"] {
+  border-color: var(--pm-text);
+  box-shadow: 0 0 0 3px var(--pm-surface-active);
+}
+.pm-listbox {
+  position: absolute;
+  z-index: 40;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius-md);
+  box-shadow: var(--pm-shadow-md);
+  font-size: var(--pm-text-sm);
+  color: var(--pm-text);
+}
+.pm-listbox--sm {
+  font-size: var(--pm-text-xs);
+}
+.pm-listbox__opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px 0 6px;
+  border-radius: var(--pm-radius-sm);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.pm-listbox__opt.is-active {
+  background: var(--pm-surface-hover);
+}
+.pm-listbox__opt.is-selected {
+  font-weight: var(--pm-weight-semibold);
+}
+.pm-listbox__tick {
+  display: inline-flex;
+  width: 16px;
+  flex: none;
+}
+.pm-listbox__tick svg {
   width: 14px;
   height: 14px;
 }

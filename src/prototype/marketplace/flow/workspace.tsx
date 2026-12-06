@@ -460,7 +460,8 @@ function Connect() {
   };
 
   return (
-    <div className="pmb-page">
+    <div className="pmb-connectpage">
+      <div className="pmb-page">
       <div className="pmb-head">
         <div>
           <h1 className="pm-title-lg">Amazon Listing</h1>
@@ -562,8 +563,12 @@ function Connect() {
             </>
           )}
         </section>
+      </div>
+      </div>
 
-        <div className="pmb-sidecol">
+      {/* Info rail: docked to the right on wide screens so the main area is free for the one task, connecting (2026-12-07) */}
+
+        <div className="pmb-sidecol pmb-rail">
         <aside className="pmb-side" aria-labelledby="pmb-side-title">
           <h2 id="pmb-side-title" className="pm-title-sm">
             What Amazon recommends, and how Dresma covers it
@@ -647,7 +652,6 @@ function Connect() {
           </p>
         </aside>
         </div>
-      </div>
 
       {helpOpen && (
         <Modal

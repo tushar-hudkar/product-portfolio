@@ -1305,3 +1305,8 @@ function BrandDetails({
     </Modal>
   );
 }
+
+/** What Pro touch adds, shown on hover or focus wherever "Send for Pro touch" is offered (product page header, side panel) */
+export function proTouchTip(reachPro: number, pending: number) {
+  return `Our team makes what ListAI can't: a product video and Premium A+${reachPro > pending ? `. Can reach ${reachPro}` : ""}. Delivered at the benchmark within 48 hours; you review it first.`;
+}

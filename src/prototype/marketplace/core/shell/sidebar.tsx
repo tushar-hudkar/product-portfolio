@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, ChevronDown, ExternalLink, ShieldCheck } from "../components/icons";
+import { ChevronDown, ExternalLink, ShieldCheck } from "../components/icons";
 import { cx } from "../components/ui";
 import { navGroups, type NavItem, type ScreenId } from "./nav";
 
@@ -94,13 +94,6 @@ export function Sidebar({ screen, open, collapsed, onNavigate }: Props) {
       </nav>
 
       <div className="pm-sidebar__foot">
-        <button className="pm-promo" onClick={() => onNavigate("custom-workflow", "Custom workflows")}>
-          <span>
-            <span className="pm-promo__title">Want a custom workflow?</span>
-            <span className="pm-promo__text">Automate and scale with experts</span>
-          </span>
-          <ArrowRight aria-hidden="true" />
-        </button>
         <button className="pm-sidebar__terms" onClick={() => onNavigate("terms", "Terms of Use")}>
           <ShieldCheck aria-hidden="true" />
           Terms of Use

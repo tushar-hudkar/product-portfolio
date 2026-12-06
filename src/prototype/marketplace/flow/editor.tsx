@@ -14,7 +14,7 @@ import { bulletsWithIssues, issuesFor, titleWithIssues } from "./rejections";
 import { aplusCredits, kitOf, partLabel, revisionWaits, bulletsFor, thinBullets, creditsFor, descriptionsFor, fixes, galleryOf, gainOf, keywordsFor, titlesFor, type FixId, type Img, type Tier } from "./data";
 import { adviceFor, applyFix as applyAsset, scoreOf } from "./data";
 import { useFlow } from "./store";
-import { APlusPreview, aplusImages, BrandField, HowScoring, ListAIIcon, ListingScore, ImageTile, Lift, ReachLines, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
+import { APlusPreview, aplusImages, BrandField, HowScoring, ListAIIcon, ListingScore, ImageTile, Lift, proTouchTip, ReachLines, ScoreBreakdown, StatusBadge, Thumb } from "./parts";
 import { highlight } from "./review";
 import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
@@ -236,7 +236,7 @@ function EditorPage({ id }: { id: string }) {
   // Pro touch from the header: always in view, with what it adds on hover or focus. Desktop only, like ordering.
   const proCta =
     mobile || frozen || rejected ? null : canPro ? (
-      <Tooltip side="bottom" content={`Our team makes what ListAI can't: a product video and Premium A+${reach.pro > pending ? `. Can reach ${reach.pro}` : ""}. Delivered at the benchmark within 48 hours; you review it first.`}>
+      <Tooltip side="bottom" content={proTouchTip(reach.pro, pending)}>
         <Button className="pmb-ed__procta" icon={<Gem />} onClick={() => setPkg(true)}>
           Send for Pro touch
         </Button>

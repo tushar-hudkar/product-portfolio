@@ -4,8 +4,8 @@ import type { LucideIcon } from "../components/icons";
 import {
   ArrowRight,
   Clapperboard,
-  Coins,
-  Images,
+  Wallet,
+  Workflow,
   LayoutPanelTop,
   Presentation,
   Download,
@@ -90,13 +90,15 @@ export function HomeScreen({ onOpenListing, onHint }: Props) {
             </span>
             <ArrowRight className="pm-quick__arrow" aria-hidden="true" />
           </button>
-          <button className="pm-quick__item" onClick={() => onHint("generate-images", "Generating images")}>
+          {/* Was "Generate product images" (the same tools are in the sidebar). The custom-workflow offer moved here
+              from the sidebar foot, so it's seen where work starts (2026-12-07). */}
+          <button className="pm-quick__item" onClick={() => onHint("custom-workflow", "Custom workflows")}>
             <span className="pm-quick__icon">
-              <Images aria-hidden="true" />
+              <Workflow aria-hidden="true" />
             </span>
             <span className="pm-quick__text">
-              <span className="pm-quick__title">Generate product images</span>
-              <span className="pm-quick__desc">Lifestyle, on-model and infographics</span>
+              <span className="pm-quick__title">Want a custom workflow?</span>
+              <span className="pm-quick__desc">Automate and scale with experts</span>
             </span>
             <ArrowRight className="pm-quick__arrow" aria-hidden="true" />
           </button>
@@ -133,7 +135,7 @@ export function HomeScreen({ onOpenListing, onHint }: Props) {
               <p className="pm-caption">
                 {catalog === "importing"
                   ? "This takes a moment. You can keep working."
-                  : "Connect Seller Central to get a score for every listing and see what's holding them back."}
+                  : "Connect Seller Central to score every listing and see what holds it back."}
               </p>
               <Button variant="primary" className="pm-health__cta" onClick={onOpenListing} iconAfter={<ArrowRight aria-hidden="true" />}>
                 {catalog === "importing" ? "View progress" : "Import from Amazon"}
@@ -268,7 +270,7 @@ export function HomeScreen({ onOpenListing, onHint }: Props) {
                     <span className="pm-title-sm">{t.name}</span>
                     <span className="pm-caption">{t.description}</span>
                     <span className="pm-tool__cost">
-                      <Coins aria-hidden="true" /> From {t.credits} {t.credits === 1 ? "credit" : "credits"}
+                      <Wallet aria-hidden="true" /> From {t.credits} {t.credits === 1 ? "credit" : "credits"}
                     </span>
                   </span>
                 </button>

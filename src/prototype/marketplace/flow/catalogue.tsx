@@ -8,7 +8,7 @@ import { Drawer, Modal, markDrawerBack } from "../core/components/overlay";
 import { useToast } from "../core/components/toast";
 import { actionFor, allCategories, applyFix, CAP, creditsFor, fixOrder, fixes, gainOf, kitOf, listingBrands, proTouchWhat, revisionWaits, scoreOf, titlesFor, type Assets, type FixId } from "./data";
 import { useFlow } from "./store";
-import { CategoryTag, ListAIIcon, ListingScore, FixIcon, HowScoring, IssueChips, ListAI, ReachLines, ScoreBreakdown, ScoreCell, StatusBadge, Thumb } from "./parts";
+import { CategoryTag, ListAIIcon, ListingScore, FixIcon, HowScoring, IssueChips, ListAI, proTouchTip, ReachLines, ScoreBreakdown, ScoreCell, StatusBadge, Thumb } from "./parts";
 import { FixDrawer, type FixRequest } from "./fix-drawer";
 import { ExtrasOrder } from "./extras";
 import { CustomPackage } from "./custom-package";
@@ -1027,22 +1027,25 @@ function QuickView({
       footer={
         <>
           {/* Two link-style actions: open the page, order the Pro parts. Fixing the free parts is the button under the ListAI group */}
-          <div className="pmb-footlinks">
+          <div className="pmb-footlinks pmb-footlinks--halves">
             {/* A proper button with a forward arrow: it takes you to the next place, the product page */}
             <Button iconAfter={<ArrowRight />} onClick={() => flow.openEditor(id)}>
               Open product page
             </Button>
             {canSendPro ? (
-              <button className="pmb-footlink is-pro" onClick={() => onPro("pro")}>
-                <Gem aria-hidden="true" /> Send for Pro
-              </button>
+              // Same button and words as the product page header, so Pro touch reads as one action wherever it's offered
+              <Tooltip className="pmb-footlinks__tip" content={proTouchTip(reach.pro, pending)}>
+                <Button className="pmb-ed__procta" icon={<Gem />} onClick={() => onPro("pro")}>
+                  Send for Pro touch
+                </Button>
+              </Tooltip>
             ) : (
               // Everything our team makes is already there: offer extras (more assets, no score change)
               orderable &&
               !mobile && (
-                <button className="pmb-footlink is-pro" onClick={onExtras}>
-                  <Gem aria-hidden="true" /> Order extras
-                </button>
+                <Button className="pmb-ed__procta" icon={<Gem />} onClick={onExtras}>
+                  Order extras
+                </Button>
               )
             )}
           </div>

@@ -18,7 +18,7 @@ export function LayerProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function useLayer() {
+export function useLayer() {
   return useContext(LayerContext);
 }
 
@@ -40,7 +40,8 @@ function useDialogBehaviour(open: boolean, onClose: () => void) {
       if (el?.getAttribute("aria-modal") === "true" && open.length > 1 && open[open.length - 1] !== el) return;
       if (e.key === "Escape") {
         // A pop-up open inside this dialog (e.g. the listings overlay in the fix panel) closes first, not the dialog
-        if (el?.querySelector(".pm-popover")) return;
+        // Same for an open dropdown list (it lives in the overlay layer, so it isn't inside the dialog)
+        if (el?.querySelector(".pm-popover") || document.querySelector(".pm-listbox")) return;
         e.stopPropagation();
         onClose();
       }

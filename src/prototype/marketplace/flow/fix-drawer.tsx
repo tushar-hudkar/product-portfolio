@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ChevronDown, CircleCheck, Coins, Info, Zap } from "../core/components/icons";
+import { ArrowLeft, ChevronDown, CircleCheck, Wallet, Info, Zap } from "../core/components/icons";
 import { Button, cx } from "../core/components/ui";
 import { Checkbox, Switch, Tooltip } from "../core/components/controls";
 import { Drawer, Popover } from "../core/components/overlay";
@@ -108,7 +108,7 @@ export function FixDrawer({
               <Zap aria-hidden="true" /> ListAI ~2 min
             </span>
             <span className="pm-inline-icon">
-              <Coins aria-hidden="true" /> Free, no credits used
+              <Wallet className="pmb-credit-ico" aria-hidden="true" /> Free, no credits used
             </span>
           </div>
           <Button variant="ai" disabled={nothing} onClick={run}>

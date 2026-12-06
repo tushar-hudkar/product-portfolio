@@ -1976,7 +1976,7 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-extras { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pm-space-2); }
 .pmb-extras__row { display: flex; align-items: center; justify-content: space-between; gap: var(--pm-space-4); padding: var(--pm-space-3) var(--pm-space-4); border-radius: var(--pm-radius-md); background: var(--pm-surface-subtle); }
 .pmb-extras__text { display: grid; gap: 4px; min-width: 0; }
-.pmb-extras__row .pm-select, .pmb-extras__row select { width: 72px; }
+.pmb-extras__row .pm-select, .pmb-extras__row .pm-select__btn { width: 72px; }
 .pmb-extras__notelabel { display: block; margin: var(--pm-space-6) 0 var(--pm-space-2); font-weight: var(--pm-weight-medium); color: var(--pm-text); }
 .pmb-extras__fine { margin-top: var(--pm-space-3); }
 .pmb-extras__foot { display: flex; align-items: center; gap: var(--pm-space-3); width: 100%; }
@@ -2772,3 +2772,37 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 .pmb-sort__title { margin: 0; padding: var(--pm-space-1) var(--pm-space-2) var(--pm-space-2); border-bottom: 1px solid var(--pm-border); }
 @media (max-width: 1100px) { .pmb-sort__cur { display: none; } }
 @media (max-width: 640px) { .pmb-root .pm-floating.pmb-sort__panel { width: auto; max-width: none; } }
+
+/* ── Connect page: main area + docked info rail (2026-12-07) ──
+   The connect card is the one task on this page, so it gets the main area, centred. The two info cards
+   ("What Amazon recommends…" and "After import: Insights") move to a rail docked to the right edge on
+   wide screens; each side scrolls on its own, so the reasons stay in view next to the card. Below 1280px
+   there isn't room for both, so the rail drops under the card (two up on tablets, stacked on phones). */
+.pmb-root .pmb-connectpage .pmb-connect { grid-template-columns: minmax(0, 1fr); }
+.pmb-connectpage > .pmb-page { padding-bottom: var(--pm-space-6); }
+.pmb-rail { max-width: var(--pm-content-max); margin: 0 auto; padding: 0 var(--pm-space-8) 96px; }
+@media (min-width: 768px) and (max-width: 1279px) { .pmb-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+@media (max-width: 1023px) { .pmb-rail { padding: 0 var(--pm-space-4) 96px; } }
+@media (min-width: 1280px) {
+  .pmb-connectpage { display: grid; grid-template-columns: minmax(0, 1fr) 360px; height: 100%; }
+  .pmb-connectpage > .pmb-page {
+    max-width: none; width: 100%; margin: 0; overflow-y: auto;
+    padding: var(--pm-space-8) var(--pm-space-8) 96px;
+    grid-template-columns: minmax(0, 880px); justify-content: center; align-content: start;
+  }
+  .pmb-rail {
+    max-width: none; margin: 0; overflow-y: auto; align-content: start;
+    padding: var(--pm-space-8) var(--pm-space-6);
+    border-left: 1px solid var(--pm-border);
+  }
+}
+@media (min-width: 1440px) { .pmb-connectpage { grid-template-columns: minmax(0, 1fr) 400px; } }
+/* In the docked rail the two info sections sit straight on the rail, no white boxes, split by one hairline:
+   the rail is already its own panel, so boxes inside it framed the content twice (2026-12-07). */
+@media (min-width: 1280px) {
+  .pm-theme .pmb-rail { gap: 0; }
+  .pm-theme .pmb-rail .pmb-side { background: none; border: 0; border-radius: 0; padding: 0; }
+  .pm-theme .pmb-rail .pmb-side + .pmb-side { border-top: 1px solid var(--pm-border); margin-top: var(--pm-space-8); padding-top: var(--pm-space-8); }
+}
+/* Credits always show the header's wallet, in copper, wherever an amount or a "no credits" note appears (2026-12-07) */
+.pmb-credit-ico { color: var(--pm-credit); flex: none; }

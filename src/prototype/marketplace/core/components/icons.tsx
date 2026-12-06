@@ -35,6 +35,7 @@ import {
   Clock as PClock,
   Coins as PCoins,
   Wallet as PWallet,
+  TreeStructure as PTreeStructure,
   Copy,
   Couch,
   Cube,
@@ -153,6 +154,7 @@ export const Clapperboard = make(FilmSlate, "clapperboard");
 export const Clock = make(PClock, "clock");
 export const Coins = make(PCoins, "coins");
 export const Wallet = make(PWallet, "wallet");
+export const Workflow = make(PTreeStructure, "workflow");
 export const CopyPlus = make(Copy, "copy-plus");
 export const Download = make(DownloadSimple, "download");
 export const ExternalLink = make(ArrowSquareOut, "external-link");

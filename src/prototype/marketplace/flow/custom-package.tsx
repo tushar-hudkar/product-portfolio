@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, CircleCheck, Clock, Coins, Gem, Lock, X } from "../core/components/icons";
+import { Check, CircleCheck, Clock, Wallet, Gem, Lock, X } from "../core/components/icons";
 import { Button, cx } from "../core/components/ui";
 import { Segmented, Select, Switch } from "../core/components/controls";
 import { Modal } from "../core/components/overlay";
@@ -320,7 +320,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
           <span className="pmb-pkg2__sum">
             <span className="pm-caption">Credits</span>
             <strong>
-              <Coins aria-hidden="true" /> {total}
+              <Wallet aria-hidden="true" /> {total}
             </strong>
             <span className="pm-caption">of {credits.toFixed(0)}</span>
           </span>
@@ -385,7 +385,9 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
             </div>
             <div>
               <dt>Credits used</dt>
-              <dd>{total}</dd>
+              <dd className="pm-inline-icon">
+                <Wallet className="pmb-credit-ico" aria-hidden="true" /> {total}
+              </dd>
             </div>
           </dl>
         </div>
