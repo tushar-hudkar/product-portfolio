@@ -267,6 +267,20 @@ export function ListingScore({
   );
 }
 
+/**
+ * A control that only exists because this is a prototype (it fast-forwards time or stands in for our team or a phone).
+ * It never looks like a product action: dashed outline, no fill, a play icon, so nobody mistakes it for a CTA a
+ * seller would see (2026-12-06; the "Prototype" tag was removed at the user's request).
+ */
+export function SimButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" className="pmb-sim" onClick={onClick}>
+      <Play aria-hidden="true" />
+      <span>{children}</span>
+    </button>
+  );
+}
+
 /** The listing's main photo. `name` picks the product (colour variants share the base photo). */
 export function Thumb({ size = 40, name }: { size?: number; name: string }) {
   return (

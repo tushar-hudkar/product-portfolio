@@ -803,3 +803,42 @@
 .pm.pmb-root.pm-theme .pmb-scorecell__next.is-down.is-low { color: var(--pm-danger-fg); }
 .pm.pmb-root.pm-theme .pmb-scorecell__next.is-down.is-mid { color: var(--pm-warning-fg); }
 .pm.pmb-root.pm-theme .pmb-scorecell__next.is-down.is-high { color: var(--pm-success-fg); }
+
+/* Prototype-only controls (Simulate 2:00 AM, Simulate delivery, photos arriving): dashed outline, no fill, a play
+   icon (the "Prototype" tag was removed at the user's request). Real actions are solid; these read as a demo switch, not a CTA (2026-12-06). */
+.pm.pmb-root.pm-theme .pmb-sim { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px dashed var(--pm-text-tertiary); border-radius: var(--pm-radius-md); background: transparent; color: var(--pm-text-secondary); font: inherit; font-size: var(--pm-text-xs); font-weight: var(--pm-weight-medium); cursor: pointer; white-space: nowrap; }
+.pm.pmb-root.pm-theme .pmb-sim:hover { background: var(--v3-100); color: var(--pm-text); }
+.pm.pmb-root.pm-theme .pmb-sim > svg { width: 13px; height: 13px; flex: none; }
+
+/* Listings toolbar: search, Filters and Sort sit at the view tabs' height (30px) instead of towering over them.
+   Filters and Sort are quiet text buttons at rest (icon + label, no box); the box comes back on hover, when the
+   panel is open, or when a filter is on, so state still shows. Search keeps its border (an input needs a visible
+   edge, WCAG 1.4.11) but is shorter and narrower. Phone keeps 36px icon buttons for touch. */
+@media (min-width: 768px) {
+  .pm.pmb-root.pm-theme .pmb-table__bar { gap: var(--pm-space-2); }
+  .pm.pmb-root.pm-theme .pmb-table__bar .pmb-search { height: 30px; width: 240px; min-width: 0; padding: 0 10px; }
+  .pm.pmb-root.pm-theme .pmb-table__bar .pmb-search input { font-size: var(--pm-text-xs); }
+  .pm.pmb-root.pm-theme .pmb-table__bar .pmb-search svg { width: 14px; height: 14px; }
+  .pm.pmb-root.pm-theme .pmb-table__bar .pmb-filters__btn { height: 30px; padding: 0 10px; gap: 6px; border-color: transparent; background: transparent; color: var(--pm-text-secondary); }
+  .pm.pmb-root.pm-theme .pmb-table__bar .pmb-filters__btn svg { width: 15px; height: 15px; }
+  .pm.pmb-root.pm-theme .pmb-table__bar .pmb-filters__btn:hover { background: var(--v3-100); border-color: transparent; color: var(--pm-text); }
+  .pm.pmb-root.pm-theme .pmb-table__bar .pmb-filters__btn[aria-expanded="true"],
+  .pm.pmb-root.pm-theme .pmb-table__bar .pmb-filters__btn.is-active { border-color: var(--pm-text); background: var(--pm-surface); color: var(--pm-text); }
+}
+
+/* Search opens from a quiet button: the field grows in place, the clear (×) appears once there's a query */
+.pmb-search__clear { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: -4px; border: 0; border-radius: 999px; background: transparent; color: var(--pm-text-secondary); cursor: pointer; flex: none; }
+.pmb-search__clear:hover { background: var(--v3-100); color: var(--pm-text); }
+.pmb-search__clear svg { width: 14px; height: 14px; }
+@media (min-width: 768px) {
+  .pm.pmb-root.pm-theme .pmb-table__bar .pmb-search { animation: pmb-search-in 160ms ease-out; }
+}
+@keyframes pmb-search-in { from { width: 90px; opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .pm.pmb-root.pm-theme .pmb-table__bar .pmb-search { animation: none; } }
+
+/* Success messages carry a green tick (the dark-surface green, 7:1 on the toast) instead of the info mark */
+.pm-toast > svg.is-success { color: #2fbf7f; }
+
+/* Score bands sit inside their tooltips: the wrapper takes the band's share of the bar, the band fills it */
+.pm.pmb-root.pm-theme .pmb-bands__tip { display: flex; min-width: 36px; transition: flex-grow var(--pm-duration) var(--pm-ease); }
+.pm.pmb-root.pm-theme .pmb-bands__tip > .pmb-bands__seg { flex: 1 1 auto; min-width: 0; }

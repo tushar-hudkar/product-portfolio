@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Info, X } from "./icons";
+import { CircleCheck, Info, X } from "./icons";
 
-type ToastData = { message: string; action?: { label: string; onClick: () => void } };
+type ToastData = { message: string; action?: { label: string; onClick: () => void }; tone?: "success" };
 
 const ToastContext = createContext<(t: ToastData) => void>(() => {});
 
@@ -91,7 +91,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               resume();
             }}
           >
-            <Info aria-hidden="true" />
+            {toast.tone === "success" ? <CircleCheck aria-hidden="true" className="is-success" /> : <Info aria-hidden="true" />}
             <span>{toast.message}</span>
             {toast.action && (
               <button

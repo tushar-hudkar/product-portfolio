@@ -15,7 +15,7 @@ import { CustomPackage } from "./custom-package";
 import { AddPhotos } from "./photos";
 import { DesktopNote, useIsMobile } from "./mobile";
 import { InsightsStrip } from "./insights-panel";
-import { ListFilters } from "./list-filters";
+import { ListFilters, SortMenu, type SortKey } from "./list-filters";
 
 type View = "all" | "work" | "progress" | "drafts";
 type Band = "low" | "mid" | "high";
@@ -30,6 +30,8 @@ const viewHint: Record<Exclude<View, "all">, string> = {
 
 /** Set by the import when it finishes, so the first catalogue view after it plays the score reveal once. */
 let revealNext = false;
+/** The listings sort, kept for the visit. */
+let sortChoice: SortKey = "attention";
 export const playScoreReveal = () => {
   revealNext = true;
 };
@@ -74,6 +76,19 @@ export function Catalogue() {
   const [cat, setCat] = useState("All categories");
   const [brandSel, setBrandSel] = useState("All brands");
   const [q, setQ] = useState("");
+  // Search rests as a quiet "Search" button like Filters and Sort, and opens into the field on click. It stays open
+  // while it holds a query; phone keeps the field always open (it's the main way to find a listing there).
+  const phone = useIsMobile();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchBtnRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchShown = phone || searchOpen || q !== "";
+  // The chosen sort stays for the visit (like the Insights reveal), so coming back from a listing keeps it
+  const [sort, setSortState] = useState<SortKey>(() => sortChoice);
+  const setSort = (s: SortKey) => {
+    sortChoice = s;
+    setSortState(s);
+  };
   const [selected, setSelected] = useState<string[]>([]);
   const [peek, setPeek] = useState<string | null>(null);
   const [fix, setFix] = useState<FixRequest | null>(null);
@@ -109,7 +124,27 @@ export function Catalogue() {
     if (brandOn !== "All brands" && kitOf(flow.brandOf(p.id)).name !== brandOn) return false;
     if (q && !`${p.name} ${p.asin} ${it.sku ?? ""}`.toLowerCase().includes(q.toLowerCase())) return false;
     return true;
-  }).sort((a, b) => Number(items[b.id].status === "error") - Number(items[a.id].status === "error"));
+  });
+  // Sorted by a snapshot taken when the page opens or the sort changes, not live: fixing a listing changes its score,
+  // and the row shouldn't jump away mid-task. New listings (imports, syncs) join at the end until the next re-sort.
+  const order = useMemo(() => {
+    const all = products.filter((p) => items[p.id]);
+    const name = (id: string) => flow.product(id).name;
+    const score = (id: string) => flow.liveScore(id);
+    const rank = (id: string) => (items[id].status === "error" ? 0 : items[id].draft ? 2 : 1);
+    const byName = (a: string, b: string) => name(a).localeCompare(name(b));
+    const ids = all.map((p) => p.id);
+    const cmp: Record<SortKey, (a: string, b: string) => number> = {
+      attention: (a, b) => rank(a) - rank(b) || score(a) - score(b) || byName(a, b),
+      low: (a, b) => Number(!!items[a].draft) - Number(!!items[b].draft) || score(a) - score(b) || byName(a, b),
+      high: (a, b) => Number(!!items[a].draft) - Number(!!items[b].draft) || score(b) - score(a) || byName(a, b),
+      name: byName,
+      amazon: () => 0,
+    };
+    return new Map([...ids].sort(cmp[sort]).map((id, i) => [id, i]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sort, ready]);
+  rows.sort((a, b) => (order.get(a.id) ?? 1e6) - (order.get(b.id) ?? 1e6));
   const drafts = products.filter((p) => items[p.id]?.draft).length;
   /** Filters panel: categories the catalogue has and brands, each counted within the other's current choice,
    *  so a count never promises listings the pair won't show. */
@@ -181,11 +216,37 @@ export function Catalogue() {
             ]}
           />
           <span className="pmb-grow" />
-          <label className="pmb-search">
-            <Search aria-hidden="true" />
-            <span className="pm-sr-only">Search listings</span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, ASIN or SKU" />
-          </label>
+          {searchShown ? (
+            <label className="pmb-search">
+              <Search aria-hidden="true" />
+              <span className="pm-sr-only">Search listings</span>
+              <input
+                ref={searchInputRef}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search name, ASIN or SKU"
+                autoFocus={searchOpen && !phone}
+                onBlur={() => setSearchOpen(false)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && !phone) {
+                    setQ("");
+                    setSearchOpen(false);
+                    requestAnimationFrame(() => searchBtnRef.current?.focus());
+                  }
+                }}
+              />
+              {q && (
+                <button type="button" className="pmb-search__clear" aria-label="Clear search" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQ(""); setSearchOpen(true); searchInputRef.current?.focus(); }}>
+                  <X aria-hidden="true" />
+                </button>
+              )}
+            </label>
+          ) : (
+            <button ref={searchBtnRef} type="button" className="pmb-filters__btn pmb-search__btn" onClick={() => setSearchOpen(true)}>
+              <Search aria-hidden="true" />
+              <span className="pmb-filters__label">Search</span>
+            </button>
+          )}
           {/* Brand and category live in one Filters panel; "what's missing" comes from the recommendations as a chip */}
           <ListFilters
             brands={multiBrand ? brandNames.map((n) => ({ value: n, count: imported.filter((p) => kitOf(flow.brandOf(p.id)).name === n && (cat === "All categories" || catOf(p.id) === cat)).length })) : []}
@@ -196,6 +257,7 @@ export function Catalogue() {
             onCategory={(c) => setCat(c ?? "All categories")}
             results={rows.length}
           />
+          <SortMenu value={sort} onChange={setSort} />
         </div>
         {view !== "all" && <p className="pm-caption pmb-viewhint">{viewHint[view]}</p>}
         {(band || issue !== "any" || pick || brandOn !== "All brands" || cat !== "All categories") && (
@@ -490,24 +552,32 @@ function Health({ reveal = false, active, onBand, drafts }: { reveal?: boolean; 
       <div className="pmb-health__main">
         <div className="pmb-health__top">
           <h3 className="pm-overline">Listings by score</h3>
-          {/* The bar already says how many score High; only the hint that it's clickable is needed */}
-          <span className="pmb-health__hint">Pick a band to see them</span>
         </div>
         {/* Bar in the score colours with each count on it; clicking a band filters the table */}
         <div className="pmb-bands" role="group" aria-label="Listings by score">
           {(["low", "mid", "high"] as Band[]).map((b) =>
             bands[b] ? (
-              <button
+              // Each band says on hover (or keyboard focus) that it opens those listings, instead of a standing
+              // "Pick a band to see them" line above the bar (2026-12-06)
+              <Tooltip
                 key={b}
-                className={cx("pmb-bands__seg", `is-${b}`)}
+                className="pmb-bands__tip"
                 style={{ flexGrow: bands[b] }}
-                onClick={() => onBand(b)}
-                aria-pressed={active === b}
-                aria-label={`${bands[b]} ${bandName[b]} listings`}
-                title={`${bands[b]} ${bandName[b]}`}
+                content={
+                  active === b
+                    ? `Showing these ${bands[b]} in the table. Click again to show all listings.`
+                    : `${bands[b]} ${bandName[b]} listing${bands[b] > 1 ? "s" : ""} (${b === "low" ? "0–30" : b === "mid" ? "31–70" : `71–${CAP}`}). Click to see them in the table.`
+                }
               >
-                <span aria-hidden="true">{shownBands[b]}</span>
-              </button>
+                <button
+                  className={cx("pmb-bands__seg", `is-${b}`)}
+                  onClick={() => onBand(b)}
+                  aria-pressed={active === b}
+                  aria-label={`${bands[b]} ${bandName[b]} listings`}
+                >
+                  <span aria-hidden="true">{shownBands[b]}</span>
+                </button>
+              </Tooltip>
             ) : null,
           )}
         </div>

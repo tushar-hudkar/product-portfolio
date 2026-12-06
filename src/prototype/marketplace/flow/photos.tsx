@@ -7,7 +7,7 @@ import { Modal } from "../core/components/overlay";
 import { useToast } from "../core/components/toast";
 import { useFlow } from "./store";
 import { DesktopNote, useIsMobile } from "./mobile";
-import { Thumb } from "./parts";
+import { SimButton, Thumb } from "./parts";
 
 /**
  * Product angles come only from the seller: AI never invents product views, because Amazon requires
@@ -91,11 +91,10 @@ export function AddPhotos({ ids, onClose }: { ids: string[]; onClose: () => void
           <p className="pm-body">
             A shoot for {pending.angles === 1 ? "1 angle" : `${pending.angles} angles`} is waiting in the Do My Shoot app on your phone. As soon as the photos are taken, they sync to this listing, get checked against Amazon&apos;s image rules and retouched for free.
           </p>
-          <p className="pm-caption pmb-photos__sim">
-            Prototype:{" "}
-            <button className="pmb-link" onClick={() => arrive()}>
+          <p className="pmb-photos__sim">
+            <SimButton onClick={() => arrive()}>
               Simulate the photos syncing from the app
-            </button>
+            </SimButton>
           </p>
           <Button
             onClick={() => {
@@ -133,11 +132,10 @@ export function AddPhotos({ ids, onClose }: { ids: string[]; onClose: () => void
           </Button>
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => e.target.files?.length && arrive(e.target.files.length)} />
           <p className="pm-caption">JPG or PNG, 1000px or more. Back, side and detail views work best. ListAI checks them against Amazon&apos;s image rules and retouches them for free.</p>
-          <p className="pm-caption pmb-photos__sim">
-            Prototype:{" "}
-            <button className="pmb-link" onClick={() => arrive()}>
+          <p className="pmb-photos__sim">
+            <SimButton onClick={() => arrive()}>
               Simulate {angleGap(one) === 1 ? "1 photo" : `${angleGap(one)} photos`} arriving
-            </button>
+            </SimButton>
           </p>
         </div>
       </Modal>
@@ -226,12 +224,11 @@ export function AddPhotos({ ids, onClose }: { ids: string[]; onClose: () => void
           </div>
         </section>
 
-        <p className="pm-caption pmb-photos__sim">
-          Prototype:{" "}
-          <button className="pmb-link" onClick={() => arrive()}>
-            {one ? `Simulate ${angleGap(one) === 1 ? "1 photo" : `${angleGap(one)} photos`} arriving` : `Simulate a folder for all ${ids.length} listings`}
-          </button>
-        </p>
+        <p className="pmb-photos__sim">
+            <SimButton onClick={() => arrive()}>
+              {one ? `Simulate ${angleGap(one) === 1 ? "1 photo" : `${angleGap(one)} photos`} arriving` : `Simulate a folder for all ${ids.length} listings`}
+            </SimButton>
+          </p>
       </div>
     </Modal>
   );

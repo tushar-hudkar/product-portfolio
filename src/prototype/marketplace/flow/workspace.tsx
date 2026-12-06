@@ -46,7 +46,7 @@ import { Editor } from "./editor";
 import { PublishModal } from "./publish";
 import { ImportMoreModal, UploadPhotosModal, BulkUploadModal } from "./add-listings";
 import { SyncModal } from "./sync";
-import { Lift, ListAI, ListAIIcon, MarketMark, Thumb } from "./parts";
+import { Lift, ListAI, ListAIIcon, MarketMark, SimButton, Thumb } from "./parts";
 import { catalog as maayka, catalogProducts, DRAFTS } from "./catalog";
 import { issuesFor } from "./rejections";
 
@@ -245,7 +245,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
           Cancel schedule
         </Button>
         <Button onClick={() => flow.startPublish(scheduled)}>Publish now</Button>
-        <Button onClick={() => flow.startPublish(scheduled)}>Simulate 2:00 AM</Button>
+        <SimButton onClick={() => flow.startPublish(scheduled)}>Simulate 2:00 AM</SimButton>
       </Step>,
     );
   }
@@ -253,7 +253,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
   if (publish === "running") {
     const done = publishIds.filter((id) => items[id].status !== "publishing").length;
     steps.push(
-      <Step key="publishing" tone="info" icon={<Spinner size={16} />} title={`Publishing ${publishIds.length} listings to Amazon`} text="Amazon usually shows changes within 15 minutes.">
+      <Step key="publishing" tone="info" icon={<Spinner size={16} />} title={`Publishing ${publishIds.length} listing${publishIds.length > 1 ? "s" : ""} to Amazon`} text="Amazon usually shows changes within 15 minutes.">
         <span className="pmb-step__count">{done}/{publishIds.length}</span>
         <Progress value={(done / publishIds.length) * 100} label="Publishing progress" />
       </Step>,
@@ -302,9 +302,9 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
               : "Our team delivers within 48 hours. The files arrive next to each listing: nothing to review, and the score doesn't change."
         }
       >
-        <Button onClick={() => { flow.deliverDesigners(); notify({ message: proN > 0 ? "Pro touch delivered and waiting for your review." : "Extras delivered next to the listing." }); }}>
+        <SimButton onClick={() => { flow.deliverDesigners(); notify({ message: proN > 0 ? "Pro touch delivered and waiting for your review." : "Extras delivered next to the listing." }); }}>
           Simulate delivery
-        </Button>
+        </SimButton>
       </Step>,
     );
   }

@@ -16,6 +16,7 @@ import { useToast } from "../core/components/toast";
 import { itemFor } from "./catalog";
 import { kitOf, partLabel, scoreOf, titlesFor } from "./data";
 import { useFlow } from "./store";
+import { buildReportPdf, saveFile } from "./report-pdf";
 import { change, DATA_UP_TO, inr, insightsFor, MONTHS, num, PREV_WINDOW, seasonAhead, WINDOW, type ListingInsights, type Period } from "./insights";
 
 type Flow = ReturnType<typeof useFlow>;
@@ -451,6 +452,36 @@ function ReportPreview({ id, onClose }: { id: string | null; onClose: () => void
   const revenue = ds.reduce((t, d) => t + d.now.revenue, 0);
   const sessions = ds.reduce((t, d) => t + d.now.sessions, 0);
   const one = id ? ds[0] : null;
+  const captionStart = `${WINDOW} · generated Nov 30, 2026 · `;
+  const caption = captionStart + (id ? flow.idLabel(id) : `${ids.length} live listings`);
+  const usp = `${sessions ? ((units / sessions) * 100).toFixed(1) : "0.0"}%`;
+  const toc = id
+    ? ["Last 30 days and Best Sellers Rank", "After ListAI's changes", "Price, stock and fees", "Search terms: clicks and sales share", "Customer voice and suggested fixes", "Forecast: stock, season, price"]
+    : ["Catalogue: last 30 days", "Score and unit session %", "Needs attention", "Season ahead", "After ListAI's changes", "Appendix: every listing"];
+  const highlights = one
+    ? `Highlights: ${one.stockOut ? `stock lasts ${one.stockOut[0]}–${one.stockOut[1]} days; ` : ""}rated ${one.rating.toFixed(1)} from ${num(one.reviews)}; searches for “${one.season.query}” ${one.season.rise[0] >= 0 ? "rise" : "fall"} in Dec–Jan.`
+    : null;
+  const sources = "Sources: Seller Central business reports, Brand Analytics, public Amazon.in prices. Estimates are marked and shown as ranges.";
+  // Download saves a real sample PDF of this page, marked as a sample, and says so in a success message
+  const download = () => {
+    const blob = buildReportPdf({
+      overline: "Maayka · Amazon.in · Insights",
+      title: name,
+      caption,
+      metrics: [
+        { label: "Revenue", value: inr(revenue) },
+        { label: "Units", value: num(units) },
+        { label: "Sessions", value: num(sessions) },
+        { label: "Unit session %", value: usp },
+      ],
+      contents: toc,
+      highlights: highlights ? highlights.replace(/^Highlights: /, "") : undefined,
+      sources,
+    });
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    saveFile(blob, `Maayka-${id ? slug : "catalogue"}-report-sample.pdf`);
+    notify({ tone: "success", message: "Report downloaded. This is a sample report made for the prototype." });
+  };
 
   return (
     <Modal
@@ -462,7 +493,7 @@ function ReportPreview({ id, onClose }: { id: string | null; onClose: () => void
       footer={
         <>
           <Button onClick={onClose}>Close</Button>
-          <Button variant="primary" icon={<Download />} onClick={() => notify({ message: "Downloading the PDF isn't part of this prototype." })}>
+          <Button variant="primary" icon={<Download />} onClick={download}>
             Download PDF
           </Button>
         </>
@@ -473,7 +504,8 @@ function ReportPreview({ id, onClose }: { id: string | null; onClose: () => void
           <p className="pm-overline">Maayka · Amazon.in · Insights</p>
           <h3 className="pm-title-md">{name}</h3>
           <p className="pm-caption">
-            {WINDOW} · generated Nov 30, 2026 · {id ? flow.idNode(id) : `${ids.length} live listings`}
+            {captionStart}
+            {id ? flow.idNode(id) : `${ids.length} live listings`}
           </p>
         </header>
         <div className="pmb-report__grid">
@@ -491,23 +523,16 @@ function ReportPreview({ id, onClose }: { id: string | null; onClose: () => void
           </div>
           <div>
             <span className="pm-caption">Unit session %</span>
-            <strong>{sessions ? ((units / sessions) * 100).toFixed(1) : "0.0"}%</strong>
+            <strong>{usp}</strong>
           </div>
         </div>
         <ol className="pmb-report__toc">
-          {(id
-            ? ["Last 30 days and Best Sellers Rank", "After ListAI's changes", "Price, stock and fees", "Search terms: clicks and sales share", "Customer voice and suggested fixes", "Forecast: stock, season, price"]
-            : ["Catalogue: last 30 days", "Score and unit session %", "Needs attention", "Season ahead", "After ListAI's changes", "Appendix: every listing"]
-          ).map((x) => (
+          {toc.map((x) => (
             <li key={x}>{x}</li>
           ))}
         </ol>
-        {one && (
-          <p className="pm-caption">
-            Highlights: {one.stockOut ? `stock lasts ${one.stockOut[0]}–${one.stockOut[1]} days; ` : ""}rated {one.rating.toFixed(1)} from {num(one.reviews)}; searches for “{one.season.query}” {one.season.rise[0] >= 0 ? "rise" : "fall"} in Dec–Jan.
-          </p>
-        )}
-        <p className="pm-caption pmb-report__foot">Sources: Seller Central business reports, Brand Analytics, public Amazon.in prices. Estimates are marked and shown as ranges.</p>
+        {highlights && <p className="pm-caption">{highlights}</p>}
+        <p className="pm-caption pmb-report__foot">{sources}</p>
       </article>
     </Modal>
   );

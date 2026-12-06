@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Check, ChevronDown } from "./icons";
 import { cx } from "./ui";
 
@@ -140,7 +140,7 @@ export function Select({
 }
 
 /* ── Tooltip (CSS-only, shows on hover and keyboard focus) ── */
-export function Tooltip({ content, children, side = "top" }: { content: ReactNode; children: ReactNode; side?: "top" | "bottom" }) {
+export function Tooltip({ content, children, side = "top", className, style }: { content: ReactNode; children: ReactNode; side?: "top" | "bottom"; className?: string; style?: CSSProperties }) {
   // Flip to the other side when the bubble wouldn't fit inside the scrolling area (or the window), so a tooltip near
   // the top or bottom edge is never cut off. Measured on hover/focus, before it shows. (2026-12-05)
   const [shown, setShown] = useState(side);
@@ -178,7 +178,7 @@ export function Tooltip({ content, children, side = "top" }: { content: ReactNod
     if (shift) bubble.style.translate = `${Math.round(shift)}px 0`;
   };
   return (
-    <span className={cx("pm-tip", `pm-tip--${shown}`)} onMouseEnter={place} onFocus={place}>
+    <span className={cx("pm-tip", `pm-tip--${shown}`, className)} style={style} onMouseEnter={place} onFocus={place}>
       {children}
       <span role="tooltip" className="pm-tip__bubble">
         {content}

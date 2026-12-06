@@ -7,7 +7,7 @@
  * way a fashion catalogue is browsed, and only the ones the catalogue actually has are shown.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, SlidersHorizontal } from "../core/components/icons";
+import { ArrowUpDown, Check, SlidersHorizontal } from "../core/components/icons";
 import { cx } from "../core/components/ui";
 import { FloatingPanel } from "../core/components/overlay";
 
@@ -148,6 +148,67 @@ export function ListFilters({
               Done
             </button>
           </div>
+        </div>
+      </FloatingPanel>
+    </span>
+  );
+}
+
+/* ── Sort (2026-12-06) ──
+   The table used to follow the import order, so a 10 sat next to an 82 for no reason. The default is now "Needs
+   attention first" (rejected, then the lowest score), the page's own purpose: biggest wins first. The menu sits next
+   to Filters and looks like it; picking a choice applies it and closes. */
+
+export type SortKey = "attention" | "low" | "high" | "name" | "amazon";
+export const sortChoices: { value: SortKey; label: string; short: string }[] = [
+  { value: "attention", label: "Needs attention first", short: "Needs attention" },
+  { value: "low", label: "Score: low to high", short: "Lowest score" },
+  { value: "high", label: "Score: high to low", short: "Highest score" },
+  { value: "name", label: "Name: A to Z", short: "Name" },
+  { value: "amazon", label: "Order on Seller Central", short: "Seller Central" },
+];
+
+export function SortMenu({ value, onChange }: { value: SortKey; onChange: (v: SortKey) => void }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const current = sortChoices.find((c) => c.value === value) ?? sortChoices[0];
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open) {
+      const t = setTimeout(() => panelRef.current?.querySelector<HTMLElement>("button[aria-pressed='true'], button")?.focus(), 30);
+      wasOpen.current = true;
+      return () => clearTimeout(t);
+    }
+    if (wasOpen.current) btnRef.current?.focus();
+    wasOpen.current = false;
+  }, [open]);
+  return (
+    <span className="pm-anchor pmb-filters pmb-sort">
+      <button ref={btnRef} type="button" className="pmb-filters__btn" aria-label={`Sort: ${current.short}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <ArrowUpDown aria-hidden="true" />
+        <span className="pmb-filters__label">
+          Sort<span className="pmb-sort__cur">: {current.short}</span>
+        </span>
+      </button>
+      <FloatingPanel anchor={btnRef} open={open} onClose={close} align="end" className="pmb-sort__panel" label="Sort listings">
+        <div ref={panelRef} className="pmb-sort__inner">
+          <p className="pm-title-sm pmb-sort__title">Sort listings</p>
+          <ul className="pmb-filters__list">
+            {sortChoices.map((c) => (
+              <li key={c.value}>
+                <Option
+                  label={c.label}
+                  selected={value === c.value}
+                  onClick={() => {
+                    onChange(c.value);
+                    setOpen(false);
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
       </FloatingPanel>
     </span>

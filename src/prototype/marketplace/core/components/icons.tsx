@@ -17,6 +17,7 @@ import {
   ArrowRight as PArrowRight,
   ArrowSquareOut,
   ArrowUp as PArrowUp,
+  ArrowsDownUp,
   ArrowUUpLeft,
   ArrowsClockwise,
   ArrowsOut,
@@ -133,6 +134,7 @@ export const ArrowDown = make(PArrowDown, "arrow-down");
 export const ArrowLeft = make(PArrowLeft, "arrow-left");
 export const ArrowRight = make(PArrowRight, "arrow-right");
 export const ArrowUp = make(PArrowUp, "arrow-up");
+export const ArrowUpDown = make(ArrowsDownUp, "arrow-up-down");
 export const Award = make(Medal, "award");
 export const BadgeCheck = make(SealCheck, "badge-check");
 export const BarChart3 = make(ChartBar, "bar-chart");
