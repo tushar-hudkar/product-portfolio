@@ -49,7 +49,7 @@ export function APlusTextEditor({ id, onClose }: { id: string; onClose: () => vo
     saved[id] = { headline: headline.trim(), modules: modules.map((m) => ({ t: m.t.trim(), d: m.d.trim() })) };
     flow.editAsset(id, "aplus", "Text edited by you");
     onClose();
-    notify({ message: "A+ content updated with your exact words. Free; it waits for your review and goes live with your next publish." });
+    notify({ tone: "success", message: "A+ content updated with your exact words. Free; it waits for your review and goes live with your next publish." });
   };
 
   return (

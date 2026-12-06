@@ -86,7 +86,7 @@ export function ExtrasOrder({ id, onClose }: { id: string; onClose: () => void }
               onClick={() => {
                 const n = Math.ceil((total - credits) / 100) * 100;
                 flow.shell.addCredits(n);
-                notify({ message: `${n} credits added (simulated top-up).` });
+                notify({ tone: "success", message: `${n} credits added (simulated top-up).` });
               }}
             >
               Add {Math.ceil((total - credits) / 100) * 100} credits
@@ -99,7 +99,7 @@ export function ExtrasOrder({ id, onClose }: { id: string; onClose: () => void }
               onClick={() => {
                 flow.orderExtras(id, items, total, note.trim());
                 onClose();
-                notify({ message: `Extras ordered: ${extrasText(items)}. Ready within 48 hours; your listing stays editable.` });
+                notify({ tone: "success", message: `Extras ordered: ${extrasText(items)}. Ready within 48 hours; your listing stays editable.` });
               }}
             >
               Order extras{total ? ` · ${total} credits` : ""}

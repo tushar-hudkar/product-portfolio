@@ -173,7 +173,7 @@ export function InfographicTextEditor({ id, imgKey, onClose }: { id: string; img
     saved[`${id}:${imgKey}`] = next;
     flow.editAsset(id, imgKey, "Text edited by you");
     onClose();
-    notify({ message: "Infographic re-rendered with your exact words. Free; it waits for your review and goes live with your next publish." });
+    notify({ tone: "success", message: "Infographic re-rendered with your exact words. Free; it waits for your review and goes live with your next publish." });
   };
 
   return (

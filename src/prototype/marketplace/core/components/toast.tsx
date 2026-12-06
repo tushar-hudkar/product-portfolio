@@ -1,9 +1,15 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { CircleCheck, Info, X } from "./icons";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { cx } from "./ui";
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "./icons";
 
-type ToastData = { message: string; action?: { label: string; onClick: () => void }; tone?: "success" };
+type ToastData = {
+  message: string;
+  action?: { label: string; onClick: () => void };
+  /** success: an action finished · error: it failed · warning: it didn't happen, or it has a cost · none: a neutral note */
+  tone?: "success" | "error" | "warning";
+};
 
 const ToastContext = createContext<(t: ToastData) => void>(() => {});
 
@@ -20,7 +26,7 @@ export function toastDuration(t: ToastData) {
 }
 
 /**
- * Shows one message at a time at the bottom of the prototype. It pauses while the pointer is over it or focus is
+ * Shows one message at a time at the top centre of the prototype, under the header. It pauses while the pointer is over it or focus is
  * inside it (WCAG 2.2.1: time limits can be paused), and has a close button, so a longer time never gets in the way.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -64,6 +70,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Top centre under the header; a page that pins its own bar under the header (marked data-toast-below, like the
+  // product page's title bar) pushes the message just below that bar, measured as it shows since the bar can wrap
+  const [top, setTop] = useState<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!toast) return;
+    const bar = document.querySelector<HTMLElement>("[data-toast-below]");
+    const root = bar?.closest<HTMLElement>(".pm");
+    if (!bar || !root || getComputedStyle(bar).position !== "sticky") return setTop(undefined);
+    const b = bar.getBoundingClientRect();
+    setTop(b.height ? Math.round(b.bottom - root.getBoundingClientRect().top + 12) : undefined);
+  }, [toast]);
+
   return (
     <ToastContext.Provider value={notify}>
       {children}
@@ -71,7 +89,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             key={toast.id}
-            className="pm-toast"
+            className={cx("pm-toast", toast.tone && `is-${toast.tone}`)}
+            style={top !== undefined ? { top } : undefined}
             role="status"
             onMouseEnter={() => {
               hovered.current = true;
@@ -91,7 +110,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               resume();
             }}
           >
-            {toast.tone === "success" ? <CircleCheck aria-hidden="true" className="is-success" /> : <Info aria-hidden="true" />}
+            {toast.tone === "success" ? <CircleCheck aria-hidden="true" /> : toast.tone === "error" ? <CircleAlert aria-hidden="true" /> : toast.tone === "warning" ? <TriangleAlert aria-hidden="true" /> : <Info aria-hidden="true" />}
             <span>{toast.message}</span>
             {toast.action && (
               <button

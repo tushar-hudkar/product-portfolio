@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronDown, CircleHelp, Coins, Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings, X } from "../components/icons";
+import { Bell, ChevronDown, CircleHelp, Wallet, Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings, X } from "../components/icons";
 import { Avatar, IconButton } from "../components/ui";
 import { useProfile } from "../data/profile";
 import { useStore } from "../store";
@@ -42,7 +42,7 @@ export function Header({ menuOpen, onMenu, collapsed, onToggleSidebar, onHome, o
 
       <div className="pm-header__end">
         <div className="pm-credits">
-          <Coins className="pm-credits__icon" aria-hidden="true" />
+          <Wallet className="pm-credits__icon" aria-hidden="true" />
           <span>
             <strong key={credits} className="pm-credits__num">{credits.toFixed(2)}</strong> <span className="pm-credits__unit">credits</span>
           </span>

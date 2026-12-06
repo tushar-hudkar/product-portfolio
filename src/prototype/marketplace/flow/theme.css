@@ -836,9 +836,27 @@
 @keyframes pmb-search-in { from { width: 90px; opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) { .pm.pmb-root.pm-theme .pmb-table__bar .pmb-search { animation: none; } }
 
-/* Success messages carry a green tick (the dark-surface green, 7:1 on the toast) instead of the info mark */
-.pm-toast > svg.is-success { color: #2fbf7f; }
 
 /* Score bands sit inside their tooltips: the wrapper takes the band's share of the bar, the band fills it */
 .pm.pmb-root.pm-theme .pmb-bands__tip { display: flex; min-width: 36px; transition: flex-grow var(--pm-duration) var(--pm-ease); }
 .pm.pmb-root.pm-theme .pmb-bands__tip > .pmb-bands__seg { flex: 1 1 auto; min-width: 0; }
+
+/* Line switch (2026-12-06): off is an outline with a small dot (the grey #6b675f, 5.6:1 on white, so the control
+   meets the 3:1 non-text minimum); on fills with ink and the dot grows white. Before, "off" was a solid dark grey
+   track that could pass for "on". */
+.pm.pmb-root.pm-theme .pm-switch { box-sizing: border-box; background: transparent; border: 1.5px solid var(--pm-neutral-500); transition: background-color var(--pm-duration) var(--pm-ease), border-color var(--pm-duration) var(--pm-ease); }
+.pm.pmb-root.pm-theme .pm-switch .pm-switch__thumb { box-shadow: none; background: var(--pm-neutral-500); width: 8px; height: 8px; top: calc(50% - 4px); left: 3px; transform: none; transition: left var(--pm-duration) var(--pm-ease), width var(--pm-duration) var(--pm-ease), height var(--pm-duration) var(--pm-ease), top var(--pm-duration) var(--pm-ease); }
+.pm.pmb-root.pm-theme .pm-switch:hover { border-color: var(--pm-text); }
+.pm.pmb-root.pm-theme .pm-switch:hover .pm-switch__thumb { background: var(--pm-text); }
+.pm.pmb-root.pm-theme .pm-switch.is-on { background: var(--pm-action); border-color: var(--pm-action); }
+.pm.pmb-root.pm-theme .pm-switch.is-on .pm-switch__thumb { background: var(--pm-surface); width: 10px; height: 10px; top: calc(50% - 5px); left: calc(100% - 12px); transform: none; }
+@media (prefers-reduced-motion: reduce) { .pm.pmb-root.pm-theme .pm-switch, .pm.pmb-root.pm-theme .pm-switch .pm-switch__thumb { transition: none; } }
+
+/* Message colours (2026-12-06): neutral notes stay ink; a finished action is green, a failure red, and something
+   that didn't happen or has a cost amber. Solid fills with white text keep the same weight as the ink toast:
+   green #0d8050 4.96:1, red #b42318 6.5:1, amber #a15c07 5.3:1. The icon says the same thing as the colour, so
+   colour is never the only signal. */
+.pm-toast.is-success { background: #0d8050; }
+.pm-toast.is-error { background: #b42318; }
+.pm-toast.is-warning { background: #a15c07; }
+.pm-toast:is(.is-success, .is-error, .is-warning) > svg { color: #fff; }

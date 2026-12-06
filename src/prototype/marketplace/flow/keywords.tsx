@@ -46,25 +46,25 @@ export function KeywordChips({ id, title, keywords, locked }: { id: string; titl
         return notify({ message: `“${k}” doesn't fit in the title (${TITLE_MAX} characters), so it went into hidden search terms instead.` });
       }
       setTitle(next, `added “${k}”`);
-      return notify({ message: `“${k}” added to the title. Free; it waits for your review.`, action: { label: "Undo", onClick: () => setTitle(title, "edited by you") } });
+      return notify({ tone: "success", message: `“${k}” added to the title. Free; it waits for your review.`, action: { label: "Undo", onClick: () => setTitle(title, "edited by you") } });
     }
     if (what === "outTitle") {
       const next = removeKeywordFromTitle(title, k);
-      if (!next) return notify({ message: `“${k}” is part of the product's name, so it can't come out without renaming the product. Edit the title by hand if you want to.` });
+      if (!next) return notify({ tone: "warning", message: `“${k}” is part of the product's name, so it can't come out without renaming the product. Edit the title by hand if you want to.` });
       setTitle(next, `removed “${k}”`);
-      return notify({ message: `“${k}” removed from the title. Shoppers searching for it may not find this listing.`, action: { label: "Undo", onClick: () => setTitle(title, "edited by you") } });
+      return notify({ tone: "warning", message: `“${k}” removed from the title. Shoppers searching for it may not find this listing.`, action: { label: "Undo", onClick: () => setTitle(title, "edited by you") } });
     }
     if (what === "toTerms") {
       const next = termsText ? `${termsText} ${k}` : k;
       // Amazon cuts the field at 249 bytes: a search that doesn't fit isn't added (said, not silently dropped)
       if (bytesOf(next) > SEARCH_TERM_BYTES)
-        return notify({ message: `“${k}” doesn't fit in hidden search terms (${SEARCH_TERM_BYTES} bytes). Make room by editing them, or add it to the title.` });
+        return notify({ tone: "warning", message: `“${k}” doesn't fit in hidden search terms (${SEARCH_TERM_BYTES} bytes). Make room by editing them, or add it to the title.` });
       if (own) {
         flow.setFacts(id, { terms: next }, `added “${k}”`, "terms");
-        return notify({ message: `“${k}” added to hidden search terms.`, action: { label: "Undo", onClick: () => flow.setFacts(id, { terms: termsText }, "edited by you", "terms") } });
+        return notify({ tone: "success", message: `“${k}” added to hidden search terms.`, action: { label: "Undo", onClick: () => flow.setFacts(id, { terms: termsText }, "edited by you", "terms") } });
       }
       flow.setKeyword(id, k, "term");
-      return notify({ message: `“${k}” added to hidden search terms. Shoppers don't see it, but Amazon uses it to match searches.`, action: { label: "Undo", onClick: () => flow.setKeyword(id, k, "unterm") } });
+      return notify({ tone: "success", message: `“${k}” added to hidden search terms. Shoppers don't see it, but Amazon uses it to match searches.`, action: { label: "Undo", onClick: () => flow.setKeyword(id, k, "unterm") } });
     }
     if (what === "outTerms") {
       if (own) {

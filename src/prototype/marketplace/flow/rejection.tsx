@@ -65,7 +65,7 @@ export function RejectionPanel({ id }: { id: string }) {
     setTimeout(() => {
       flow.resubmit(id, p.name);
       setSending(false);
-      notify({ message: `Amazon accepted ${p.name}. It's live.` });
+      notify({ tone: "success", message: `Amazon accepted ${p.name}. It's live.` });
     }, 1400);
   };
 
@@ -337,7 +337,7 @@ export function fixClaim(flow: ReturnType<typeof useFlow>, notify: ReturnType<ty
   if (!issue) return;
   flow.resolveIssue(id, issue.id, r);
   const brand = kitOf(flow.brandOf(id)).name;
-  if (r?.how === "reword") notify({ message: `Wording updated. Dresma will avoid “${issue.phrase}” for ${brand} from now on.` });
+  if (r?.how === "reword") notify({ tone: "success", message: `Wording updated. Dresma will avoid “${issue.phrase}” for ${brand} from now on.` });
 }
 
 /**

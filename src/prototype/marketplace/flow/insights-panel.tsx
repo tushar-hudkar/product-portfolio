@@ -558,7 +558,7 @@ function ShareSales({ link, onShared }: { link?: boolean; onShared?: () => void 
     setTimeout(() => {
       stripShown = true; // they just asked for the numbers: no blur on the way back
       flow.setSalesData(true);
-      notify({ message: "Sales reports shared. Insights now show sales, stock and results." });
+      notify({ tone: "success", message: "Sales reports shared. Insights now show sales, stock and results." });
       onShared?.();
     }, 1100);
   };

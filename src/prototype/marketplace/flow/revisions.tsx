@@ -39,7 +39,7 @@ export function revisionItem(flow: Flow, notify: Notify, id: string, f: FixId, w
         onSend={(note) => {
           flow.requestRevision(id, f, note);
           close();
-          notify({ message: `Change requested for the ${inSentence(what)} (round ${r.round} of ${r.max}). Our team sends it back within 24 hours.` });
+          notify({ tone: "success", message: `Change requested for the ${inSentence(what)} (round ${r.round} of ${r.max}). Our team sends it back within 24 hours.` });
         }}
       />
     ),

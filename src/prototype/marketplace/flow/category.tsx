@@ -65,7 +65,7 @@ export function CategoryField({
     }
     const [main, sub] = value.split(" › ");
     flow.changeCategory(id, main, sub);
-    notify({
+    notify({ tone: "success",
       message: `Category changed to ${value}. The listing is re-checked against Amazon's rules for ${sub.toLowerCase()} and waits for your review.`,
     });
   };

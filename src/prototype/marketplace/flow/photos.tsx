@@ -39,7 +39,7 @@ export function AddPhotos({ ids, onClose }: { ids: string[]; onClose: () => void
   /** Shoot requests land in the Do My Shoot app; the listing waits for the photos to sync back. */
   const sendShoot = () => {
     ids.forEach((id) => flow.requestShoot(id, angleGap(id)));
-    notify({
+    notify({ tone: "success",
       message: one
         ? `Shoot sent to Do My Shoot. Open the app on your phone: it shows the ${angleGap(one) === 1 ? "angle" : `${angleGap(one)} angles`} to take, and the photos sync back here.`
         : `${ids.length} shoots sent to Do My Shoot. Each listing is waiting in the app; photos sync back on their own.`,

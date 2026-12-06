@@ -34,12 +34,12 @@ import {
   CheckCircle,
   Clock as PClock,
   Coins as PCoins,
+  Wallet as PWallet,
   Copy,
   Couch,
   Cube,
   CursorClick,
   DeviceMobile,
-  Diamond,
   DotsThree,
   DownloadSimple,
   Eye as PEye,
@@ -152,6 +152,7 @@ export const CircleHelp = make(Question, "circle-help");
 export const Clapperboard = make(FilmSlate, "clapperboard");
 export const Clock = make(PClock, "clock");
 export const Coins = make(PCoins, "coins");
+export const Wallet = make(PWallet, "wallet");
 export const CopyPlus = make(Copy, "copy-plus");
 export const Download = make(DownloadSimple, "download");
 export const ExternalLink = make(ArrowSquareOut, "external-link");
@@ -162,7 +163,31 @@ export const FileUp = make(FileArrowUp, "file-up");
 export const FolderClosed = make(Folder, "folder");
 export const FolderUp = make(FolderSimplePlus, "folder-up");
 export const Gauge = make(PGauge, "gauge");
-export const Gem = make(Diamond, "gem");
+/**
+ * Pro touch (2026-12-06): a cut gem in line style, drawn here because Phosphor's "Diamond" is a plain rhombus that
+ * read as a shape, not a jewel. Same 1.5px line at 24px, round joins and currentColor as the Phosphor set.
+ */
+export function Gem({ size = 24, strokeWidth, className, ...rest }: IconProps) {
+  const sw = strokeWidth === undefined ? 1.5 : Math.max(1.5, Number(strokeWidth));
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={sw}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={["pmi", "pmi-gem", className].filter(Boolean).join(" ")}
+      {...rest}
+    >
+      <path d="M6.5 4h11l3.5 5-9 11L3 9z" />
+      <path d="M3 9h18" />
+      <path d="M10.5 4 8.5 9l3.5 11 3.5-11-2-5" />
+    </svg>
+  );
+}
 export const GitCompareArrows = make(GitDiff, "compare");
 export const HardDrive = make(PHardDrive, "hard-drive");
 export const House = make(PHouse, "house");

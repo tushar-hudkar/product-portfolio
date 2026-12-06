@@ -273,7 +273,9 @@
 .pm-toast {
   position: absolute;
   left: 50%;
-  bottom: var(--pm-space-6);
+  /* Top centre, just under the 64px header, on every page (2026-12-06): it no longer covers the form fields and
+     buttons at the bottom of the screen, and it sits where the eye returns after an action in the header or panel */
+  top: calc(64px + var(--pm-space-3));
   z-index: 40;
   display: flex;
   align-items: center;
@@ -329,7 +331,7 @@
   height: 16px;
 }
 @keyframes pm-toast-in {
-  from { opacity: 0; transform: translate(-50%, 8px); }
+  from { opacity: 0; transform: translate(-50%, -8px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

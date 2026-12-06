@@ -128,7 +128,7 @@ export function ProductDetails({ id, rows, issue, resolved, flagged, locked }: {
     if (Object.keys(details).length) flow.setFacts(id, { details }, "edited by you", "details");
     if (issue && issueValue) flow.resolveIssue(id, issue.id, { how: "value", value: issueValue });
     setEditing(false);
-    notify({ message: "Product details saved. They wait for your review and go live with your next publish." });
+    notify({ tone: "success", message: "Product details saved. They wait for your review and go live with your next publish." });
   };
 
   const items: MenuItem[] = [{ label: "Edit", icon: <Pencil aria-hidden="true" />, onSelect: start }];
@@ -285,7 +285,7 @@ export function SearchTerms({ id, title, copyDone, keywords, locked }: { id: str
   const set = (next: string, note: string, message: string) => {
     const prev = it.facts?.terms;
     flow.setFacts(id, { terms: next }, note, "terms");
-    notify({ message, action: { label: "Undo", onClick: () => flow.setFacts(id, { terms: prev ?? null }, it.edits?.terms ?? "", "terms") } });
+    notify({ tone: "success", message, action: { label: "Undo", onClick: () => flow.setFacts(id, { terms: prev ?? null }, it.edits?.terms ?? "", "terms") } });
   };
 
   const items: MenuItem[] = [
@@ -341,7 +341,7 @@ export function SearchTerms({ id, title, copyDone, keywords, locked }: { id: str
             onSelect: () => {
               const prev = { terms: it.facts?.terms, take };
               flow.setFacts(id, { terms: null, termsTake: take + 1 }, "regenerated", "terms");
-              notify({
+              notify({ tone: "success",
                 message: "New hidden search terms written. Free; they wait for your review.",
                 action: { label: "Undo", onClick: () => flow.setFacts(id, { terms: prev.terms ?? null, termsTake: prev.take }, it.edits?.terms ?? "", "terms") },
               });
@@ -355,7 +355,7 @@ export function SearchTerms({ id, title, copyDone, keywords, locked }: { id: str
     const prev = it.facts?.terms;
     flow.setFacts(id, { terms: draft.trim() }, "edited by you", "terms");
     setEditing(false);
-    notify({ message: "Hidden search terms saved. They wait for your review and go live with your next publish.", action: { label: "Undo", onClick: () => flow.setFacts(id, { terms: prev ?? null }, "", "terms") } });
+    notify({ tone: "success", message: "Hidden search terms saved. They wait for your review and go live with your next publish.", action: { label: "Undo", onClick: () => flow.setFacts(id, { terms: prev ?? null }, "", "terms") } });
   };
 
   return (

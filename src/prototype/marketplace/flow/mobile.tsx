@@ -33,9 +33,9 @@ export function DesktopNote({ title, text, compact, className }: { title: string
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      notify({ message: "Link copied. Open it on your computer to carry on." });
+      notify({ tone: "success", message: "Link copied. Open it on your computer to carry on." });
     } catch {
-      notify({ message: "Couldn't copy the link. Open Dresma on your computer and find this listing there." });
+      notify({ tone: "error", message: "Couldn't copy the link. Open Dresma on your computer and find this listing there." });
     }
   };
   return (

@@ -302,7 +302,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
               : "Our team delivers within 48 hours. The files arrive next to each listing: nothing to review, and the score doesn't change."
         }
       >
-        <SimButton onClick={() => { flow.deliverDesigners(); notify({ message: proN > 0 ? "Pro touch delivered and waiting for your review." : "Extras delivered next to the listing." }); }}>
+        <SimButton onClick={() => { flow.deliverDesigners(); notify({ tone: "success", message: proN > 0 ? "Pro touch delivered and waiting for your review." : "Extras delivered next to the listing." }); }}>
           Simulate delivery
         </SimButton>
       </Step>,
@@ -403,7 +403,7 @@ function IntegrationChecks({ compact, onlyMissing, minimal }: { compact?: boolea
                 setTimeout(() => {
                   flow.reauthorize();
                   setGranting(false);
-                  notify({ message: "Search terms shared. Keyword suggestions now use the words your shoppers type." });
+                  notify({ tone: "success", message: "Search terms shared. Keyword suggestions now use the words your shoppers type." });
                 }, 1100);
               }}
             >
@@ -663,7 +663,7 @@ function Connect() {
                 variant="primary"
                 onClick={() => {
                   setHelpOpen(false);
-                  notify({ message: "Thanks. Our team will contact you within one business day." });
+                  notify({ tone: "success", message: "Thanks. Our team will contact you within one business day." });
                 }}
               >
                 Request a call
@@ -825,7 +825,7 @@ function Importing() {
     if (step >= SCAN_STEPS) {
       playScoreReveal();
       shell.finishImport(catalogProducts());
-      notify({ message: `${total} listings imported, categorised and scored.` });
+      notify({ tone: "success", message: `${total} listings imported, categorised and scored.` });
     }
   }, [step, shell, notify, total]);
 

@@ -75,7 +75,7 @@ export function AssetActions({ id, img, frozen, onShow }: { id: string; img: Img
 
   const applyEdit = (text: string) => {
     flow.editAsset(id, img.key, text);
-    notify({ message: `${name} edited with ListAI: “${text}”. Free; it waits for your review.` });
+    notify({ tone: "success", message: `${name} edited with ListAI: “${text}”. Free; it waits for your review.` });
   };
   const remove = () => {
     // A recreated infographic and its original: deleting one keeps the other, so the score doesn't change
@@ -160,7 +160,7 @@ export function AssetActions({ id, img, frozen, onShow }: { id: string; img: Img
         clearInfographicText(id, "info-new");
         flow.remake(id, "infographic");
         onShow?.("info-new");
-        notify({ message: "Recreated as an editable infographic, with your words. Your original stays next to it: compare, then delete the one you don't want. Free; it waits for your review." });
+        notify({ tone: "success", message: "Recreated as an editable infographic, with your words. Your original stays next to it: compare, then delete the one you don't want. Free; it waits for your review." });
       },
     });
   if (origin === "ai")
@@ -170,7 +170,7 @@ export function AssetActions({ id, img, frozen, onShow }: { id: string; img: Img
       meta: "Free",
       onSelect: () => {
         flow.regenAsset(id, f);
-        notify({ message: img.kind === "infographic" && img.copy ? "New infographic design made, with the same words. Free; it waits for your review." : `New ${name.toLowerCase()} made. Free; it waits for your review.` });
+        notify({ tone: "success", message: img.kind === "infographic" && img.copy ? "New infographic design made, with the same words. Free; it waits for your review." : `New ${name.toLowerCase()} made. Free; it waits for your review.` });
       },
     });
   if (f === "angle") items.push({ label: "Replace with your photo", icon: <Replace aria-hidden="true" />, onSelect: () => document.getElementById(`replace-${img.key}`)?.click() });
@@ -190,7 +190,7 @@ export function AssetActions({ id, img, frozen, onShow }: { id: string; img: Img
           onChange={(e) => {
             if (!e.target.files?.length) return;
             flow.editAsset(id, img.key, "Replaced with your photo");
-            notify({ message: `${name} replaced. ListAI checked it against Amazon's image rules and retouched it for free.` });
+            notify({ tone: "success", message: `${name} replaced. ListAI checked it against Amazon's image rules and retouched it for free.` });
           }}
         />
       )}
@@ -262,7 +262,7 @@ export function APlusActions({ id, frozen, view, onView }: { id: string; frozen:
       meta: "Free",
       onSelect: () => {
         flow.regenAsset(id, "aplus");
-        notify({ message: "New A+ layout made, with the same words. Free; it waits for your review." });
+        notify({ tone: "success", message: "New A+ layout made, with the same words. Free; it waits for your review." });
       },
     });
   }
@@ -275,7 +275,7 @@ export function APlusActions({ id, frozen, view, onView }: { id: string; frozen:
         clearAplusText(id);
         flow.remake(id, "aplus");
         onView?.("new");
-        notify({ message: "Recreated as editable A+ content, with your words. Switch between New and Original to compare, then delete the one you don't want. Free; it waits for your review." });
+        notify({ tone: "success", message: "Recreated as editable A+ content, with your words. Switch between New and Original to compare, then delete the one you don't want. Free; it waits for your review." });
       },
     });
   if (imported && a.aplus === "premium")

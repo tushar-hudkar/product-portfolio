@@ -75,7 +75,7 @@ export function CopyField({
   const save = () => {
     flow.setCopy(id, field, draft.trim(), "edited by you");
     setEditing(false);
-    notify({ message: `${name} saved. It waits for your review and goes live with your next publish.` });
+    notify({ tone: "success", message: `${name} saved. It waits for your review and goes live with your next publish.` });
   };
   const restore = () => {
     const prev = it.copy;
@@ -118,7 +118,7 @@ export function CopyField({
                   const next = editCopy(text, c, keywords);
                   if (next === text) return notify({ message: c === "Add a missing keyword" ? "The title already covers every search keyword." : "Nothing to change there." });
                   flow.setCopy(id, field, next, c);
-                  notify({ message: `${name} edited with ListAI: “${c}”. Free; it waits for your review.` });
+                  notify({ tone: "success", message: `${name} edited with ListAI: “${c}”. Free; it waits for your review.` });
                 }}
               />
             ),
@@ -129,7 +129,7 @@ export function CopyField({
             meta: "Free",
             onSelect: () => {
               flow.regenAsset(id, "title");
-              notify({ message: "New title and description written. Free; they wait for your review." });
+              notify({ tone: "success", message: "New title and description written. Free; they wait for your review." });
             },
           },
         ]
@@ -241,7 +241,7 @@ export function BulletsField({
     const claim = issuesFor(id).find((i) => i.risk && !it.resolved?.[i.id]);
     if (claim?.phrase && !next.some((b) => b.toLowerCase().includes(claim.phrase!.toLowerCase()))) flow.resolveIssue(id, claim.id, { how: "reword" });
     setEditing(false);
-    notify({ message: "Bullet points saved. They wait for your review and go live with your next publish." });
+    notify({ tone: "success", message: "Bullet points saved. They wait for your review and go live with your next publish." });
   };
   const restore = () => {
     const prev = it.copy;
@@ -284,7 +284,7 @@ export function BulletsField({
                   const next = editBullets(bullets, c, keywords);
                   if (next.join() === bullets.join()) return notify({ message: c === "Add a missing keyword" ? "The bullet points already cover every search keyword." : "Nothing to change there." });
                   flow.setBullets(id, next, c);
-                  notify({ message: `Bullet points edited with ListAI: “${c}”. Free; they wait for your review.` });
+                  notify({ tone: "success", message: `Bullet points edited with ListAI: “${c}”. Free; they wait for your review.` });
                 }}
               />
             ),
@@ -295,7 +295,7 @@ export function BulletsField({
             meta: "Free",
             onSelect: () => {
               flow.regenAsset(id, "title");
-              notify({ message: "New title, description and bullet points written. Free; they wait for your review." });
+              notify({ tone: "success", message: "New title, description and bullet points written. Free; they wait for your review." });
             },
           },
         ]

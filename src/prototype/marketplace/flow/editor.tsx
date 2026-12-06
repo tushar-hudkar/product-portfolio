@@ -94,7 +94,7 @@ function EditorPage({ id }: { id: string }) {
     const got = scoreNow - d.from;
     setFlash(got);
     setTimeout(() => setFlash(0), 1600);
-    notify({ message: `${d.what} done · +${got} pts · ${d.cost} cr` });
+    notify({ tone: "success", message: `${d.what} done · +${got} pt${got === 1 ? "" : "s"} · ${d.cost} cr` });
   }, [scoreNow, notify]);
   /** The listing that was rejected when the seller opened it here, so the "accepted" note shows only right after fixing. */
   const [openedRejected, setOpenedRejected] = useState<string | null>(() => (flow.state.items[id]?.status === "error" ? id : null));
@@ -173,7 +173,7 @@ function EditorPage({ id }: { id: string }) {
 
   const run = (f: FixId, tier: Tier = it.tier, then?: () => void) => {
     const cost = creditsFor(a, f, "ai", tier);
-    if (flow.shell.state.credits < cost) return notify({ message: "Not enough credits for this fix." });
+    if (flow.shell.state.credits < cost) return notify({ tone: "error", message: "Not enough credits for this fix." });
     // A redo of a below-benchmark part says what it did ("Improve the infographic"), not "Create an infographic" again
     const what = a.loss[f] ? adviceFor(a, f, tier).label : fixes[f].action;
     setBusy(f);
@@ -230,7 +230,7 @@ function EditorPage({ id }: { id: string }) {
   // that approved listings are published together from Amazon Listing; the toast only confirms.
   const approve = () => {
     flow.approve([id]);
-    notify({ message: `${p.name} approved.` });
+    notify({ tone: "success", message: `${p.name} approved.` });
   };
 
   // Pro touch from the header: always in view, with what it adds on hover or focus. Desktop only, like ordering.
@@ -289,7 +289,7 @@ function EditorPage({ id }: { id: string }) {
 
   return (
     <div className="pmb-ed">
-      <div className="pmb-ed__top">
+      <div className="pmb-ed__top" data-toast-below>
         <EditorHeader id={id} cta={proCta} />
         {status}
       </div>

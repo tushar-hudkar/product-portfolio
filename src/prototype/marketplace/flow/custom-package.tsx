@@ -138,7 +138,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
 
   const finish = () => {
     onClose();
-    notify({ message: `Sent for Pro touch. Ready to review by ${due}.` });
+    notify({ tone: "success", message: `Sent for Pro touch. Ready to review by ${due}.` });
   };
 
   if (mobile)
@@ -330,7 +330,7 @@ export function CustomPackage({ id, focus, onClose, onFixFirst }: { id: string; 
               onClick={() => {
                 const n = Math.ceil((total - credits) / 100) * 100;
                 flow.shell.addCredits(n);
-                notify({ message: `${n} credits added (simulated top-up).` });
+                notify({ tone: "success", message: `${n} credits added (simulated top-up).` });
               }}
             >
               Add {Math.ceil((total - credits) / 100) * 100} credits

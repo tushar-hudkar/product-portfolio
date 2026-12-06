@@ -140,7 +140,7 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
               // Amazon Listing publishes them. Before, it published straight away with a note. (2026-12-06)
               if (when === "tonight") {
                 flow.schedulePublish(ids);
-                notify({ message: `${ids.length} listing${ids.length > 1 ? "s" : ""} scheduled for 2:00 AM tonight. Nothing changes on Amazon until then.` });
+                notify({ tone: "success", message: `${ids.length} listing${ids.length > 1 ? "s" : ""} scheduled for 2:00 AM tonight. Nothing changes on Amazon until then.` });
               } else flow.startPublish(ids);
               flow.setStage("catalogue");
               onClose();

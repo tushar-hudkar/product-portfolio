@@ -1195,7 +1195,7 @@ function BulkPro({ f, ids, onClose }: { f?: FixId; ids: string[]; onClose: () =>
       "premium",
     );
     const due = new Date(Date.now() + 2 * 86_400_000).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-    notify({ message: `${ids.length} listing${ids.length > 1 ? "s" : ""} sent for Pro touch. Ready to review by ${due}.` });
+    notify({ tone: "success", message: `${ids.length} listing${ids.length > 1 ? "s" : ""} sent for Pro touch. Ready to review by ${due}.` });
     onClose();
   };
 
@@ -1225,7 +1225,7 @@ function BulkPro({ f, ids, onClose }: { f?: FixId; ids: string[]; onClose: () =>
               onClick={() => {
                 const n = Math.ceil((total - credits) / 100) * 100;
                 flow.shell.addCredits(n);
-                notify({ message: `${n} credits added (simulated top-up).` });
+                notify({ tone: "success", message: `${n} credits added (simulated top-up).` });
               }}
             >
               Add {Math.ceil((total - credits) / 100) * 100} credits

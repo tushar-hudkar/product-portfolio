@@ -966,7 +966,7 @@ export function BrandField({
   const fit = hinted.length ? kitOf(flow.brandHint(hinted[0])!) : null;
   const move = () => {
     hinted.forEach((id) => flow.setListingBrand([id], flow.brandHint(id)!));
-    notify({
+    notify({ tone: "success",
       message: one
         ? `Now tied to ${fit?.name}. New content will follow its brand kit.`
         : `${hinted.length} listing${hinted.length > 1 ? "s" : ""} moved to the brand that fits them.`,
@@ -1137,7 +1137,7 @@ function BrandDetails({
               onClick={() => {
                 flow.setListingBrand(ids, pick);
                 onClose();
-                notify({
+                notify({ tone: "success",
                   message: `${one ? "Listing" : `${ids.length} listings`} now tied to ${next?.name}. New content will follow its brand kit.`,
                 });
               }}

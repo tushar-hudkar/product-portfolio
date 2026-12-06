@@ -73,7 +73,7 @@ export function SyncModal({ onClose }: { onClose: () => void }) {
   const apply = () => {
     if (!changes) return onClose();
     flow.applySync({ edited: changes.edited, added: changes.added, removed: changes.removed, conflict: changes.conflictId ? { id: changes.conflictId, keep } : undefined });
-    notify({ message: "Synced. Changed listings were re-scored." });
+    notify({ tone: "success", message: "Synced. Changed listings were re-scored." });
     onClose();
   };
 

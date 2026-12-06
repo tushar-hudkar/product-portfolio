@@ -57,7 +57,7 @@ export function ImportMoreModal({ onClose }: { onClose: () => void }) {
       list.map((x) => ({ p: x.p, source: "amazon", draft: x.kind === "draft", sku: x.kind === "draft" ? `MYK-${x.p.id.slice(2).padStart(4, "0")}` : undefined })),
       `Imported ${list.length} listing${list.length > 1 ? "s" : ""} from Seller Central`,
     );
-    notify({ message: `${list.length} listings imported, categorised and scored.` });
+    notify({ tone: "success", message: `${list.length} listings imported, categorised and scored.` });
     onClose();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
@@ -156,7 +156,7 @@ export function UploadPhotosModal({ onClose }: { onClose: () => void }) {
   const add = (edit: boolean) => {
     if (!exists) {
       flow.addListings([{ p: uploadedProduct, source: "upload", draft: true, assets: uploadedAssets, sku: "MYK-NEW-01" }]);
-      notify({ message: `${uploadedProduct.name} added as a draft.` });
+      notify({ tone: "success", message: `${uploadedProduct.name} added as a draft.` });
     }
     onClose();
     if (edit) flow.openEditor(uploadedProduct.id);
@@ -249,7 +249,7 @@ export function BulkUploadModal({ onClose }: { onClose: () => void }) {
 
   const importRows = () => {
     flow.addListings(ok.map((r) => ({ p: csvProduct(r.i), source: "csv", draft: true, sku: r.sku })));
-    notify({ message: `${ok.length} drafts created from products_nov.csv.` });
+    notify({ tone: "success", message: `${ok.length} drafts created from products_nov.csv.` });
     onClose();
   };
 

@@ -136,12 +136,12 @@ export function Review({ onPublish }: { onPublish: () => void }) {
           </span>
         )}
         {tab === "review" && highInQueue.length > 0 && highInQueue.length < lists.review.length && (
-          <Button size="sm" onClick={() => { flow.approve(highInQueue); notify({ message: `${highInQueue.length} high-scoring listings approved.` }); }}>
+          <Button size="sm" onClick={() => { flow.approve(highInQueue); notify({ tone: "success", message: `${highInQueue.length} high-scoring listings approved.` }); }}>
             Approve {highInQueue.length} scoring 71+
           </Button>
         )}
         {tab === "review" && lists.review.length > 0 && (
-          <Button size="sm" onClick={() => { const n = lists.review.length; flow.approve(lists.review); notify({ message: `${n} listing${n > 1 ? "s" : ""} approved.` }); }}>
+          <Button size="sm" onClick={() => { const n = lists.review.length; flow.approve(lists.review); notify({ tone: "success", message: `${n} listing${n > 1 ? "s" : ""} approved.` }); }}>
             Approve all {lists.review.length}
           </Button>
         )}
