@@ -134,11 +134,12 @@ export function Select({
   const btnRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
-  const cur = Math.max(0, options.findIndex((o) => String(o) === String(value)));
-  const [active, setActive] = useState(cur);
+  // -1 when the value isn't one of the options: nothing is marked selected, and the list starts at the top
+  const cur = options.findIndex((o) => String(o) === String(value));
+  const [active, setActive] = useState(Math.max(0, cur));
   const [pos, setPos] = useState<CSSProperties>({ visibility: "hidden" });
 
-  const show = (at = cur) => {
+  const show = (at = Math.max(0, cur)) => {
     setActive(at);
     setOpen(true);
   };
@@ -153,24 +154,35 @@ export function Select({
     if (!open || !layer || !btnRef.current || !listRef.current) return;
     const b = btnRef.current.getBoundingClientRect();
     const l = layer.getBoundingClientRect();
+    // Measured at full height, not squeezed by the last opening's max height, so up/down is decided on the real size
+    listRef.current.style.maxHeight = "none";
     const h = listRef.current.offsetHeight;
     const bottom = Math.min(l.bottom, window.innerHeight);
     const top = Math.max(l.top, 0);
     const below = bottom - b.bottom - 8;
     const up = below < h && b.top - top - 8 > below;
+    // Never taller than the room there is, so it can't run off the visible area (it scrolls inside instead). Set on
+    // the element too: React skips a style that didn't change, which would leave the "none" from measuring
+    const maxHeight = Math.max(0, (up ? b.top - top : bottom - b.bottom) - 12);
+    listRef.current.style.maxHeight = `${maxHeight}px`;
     setPos({
       left: b.left - l.left,
       minWidth: b.width,
       top: up ? undefined : b.bottom - l.top + 4,
       bottom: up ? l.bottom - b.top + 4 : undefined,
-      maxHeight: Math.max(120, (up ? b.top - top : bottom - b.bottom) - 12),
+      maxHeight,
     });
   }, [open, layer]);
 
-  // Keep the active option in view while moving with the keyboard
+  // Keep the active option in view while moving with the keyboard. Scrolls only the list itself (scrollIntoView would
+  // also scroll the page behind it, which closes the list)
   useEffect(() => {
-    if (open) listRef.current?.querySelector<HTMLElement>(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [open, active]);
+    const list = listRef.current;
+    const opt = list?.querySelector<HTMLElement>(`[data-i="${active}"]`);
+    if (!open || !list || !opt) return;
+    if (opt.offsetTop < list.scrollTop) list.scrollTop = opt.offsetTop;
+    else if (opt.offsetTop + opt.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = opt.offsetTop + opt.offsetHeight - list.clientHeight;
+  }, [open, active, pos]);
 
   // A click outside, a scroll of the page behind or a resize closes it, like a native menu
   useEffect(() => {

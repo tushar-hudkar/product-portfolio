@@ -223,43 +223,6 @@
   padding: var(--pm-space-3);
   border-top: 1px solid var(--pm-border);
 }
-.pm-promo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--pm-space-3);
-  width: 100%;
-  padding: var(--pm-space-3) var(--pm-space-4);
-  border-radius: var(--pm-radius-md);
-  background: linear-gradient(115deg, var(--pm-credit-soft), var(--pm-ai-soft));
-  border: 1px solid var(--pm-ai-soft-2);
-  text-align: left;
-  transition: border-color var(--pm-duration-fast) var(--pm-ease);
-}
-.pm-promo:hover {
-  border-color: var(--pm-border-strong);
-}
-.pm-promo__title {
-  display: block;
-  font-size: var(--pm-text-sm);
-  font-weight: var(--pm-weight-semibold);
-  color: var(--pm-text);
-}
-.pm-promo__text {
-  display: block;
-  font-size: var(--pm-text-xs);
-  color: var(--pm-text-secondary);
-}
-.pm-promo > svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: var(--pm-ai-strong);
-  transition: transform var(--pm-duration) var(--pm-ease);
-}
-.pm-promo:hover > svg {
-  transform: translateX(2px);
-}
 .pm-sidebar__terms {
   display: flex;
   align-items: center;

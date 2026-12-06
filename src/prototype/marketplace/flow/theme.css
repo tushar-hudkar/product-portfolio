@@ -327,9 +327,6 @@
 /* Home: no violet/peach glow behind the welcome; a clean white panel */
 .pm-theme .pm-welcome { background: var(--pm-surface); }
 /* Sidebar "custom workflow" card: warm neutral, not a violet-to-peach gradient */
-.pm-theme .pm-promo { background: var(--pm-surface); border: 1px solid var(--pm-border); }
-.pm-theme .pm-promo:hover { background: var(--v3-25); border-color: var(--pm-border-strong); }
-.pm-theme .pm-promo > svg { color: var(--pm-text); }
 /* AI tool previews: flat, quiet tints instead of pastel gradients (one is no longer violet) */
 .pm-theme .pm-tool__preview.is-lifestyle { background: #f3eee6; }
 .pm-theme .pm-tool__preview.is-on-model { background: #eef0f2; }

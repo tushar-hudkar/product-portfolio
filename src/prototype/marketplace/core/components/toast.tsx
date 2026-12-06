@@ -72,14 +72,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   // Top centre under the header; a page that pins its own bar under the header (marked data-toast-below, like the
   // product page's title bar) pushes the message just below that bar, measured as it shows since the bar can wrap
-  const [top, setTop] = useState<number | undefined>(undefined);
+  // Written straight onto the message (not through state), so showing it never needs a second render
+  const toastRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (!toast) return;
-    const bar = document.querySelector<HTMLElement>("[data-toast-below]");
-    const root = bar?.closest<HTMLElement>(".pm");
-    if (!bar || !root || getComputedStyle(bar).position !== "sticky") return setTop(undefined);
-    const b = bar.getBoundingClientRect();
-    setTop(b.height ? Math.round(b.bottom - root.getBoundingClientRect().top + 12) : undefined);
+    const el = toastRef.current;
+    if (!toast || !el) return;
+    const place = () => {
+      const bar = document.querySelector<HTMLElement>("[data-toast-below]");
+      const root = bar?.closest<HTMLElement>(".pm");
+      const b = bar && root && getComputedStyle(bar).position === "sticky" ? bar.getBoundingClientRect() : null;
+      el.style.top = b && b.height ? `${Math.round(b.bottom - root!.getBoundingClientRect().top + 12)}px` : "";
+    };
+    place();
+    // Moving to another page while the message shows (e.g. opening the product page) places it again
+    const root = el.closest(".pm") ?? document.body;
+    const mo = new MutationObserver(place);
+    mo.observe(root, { childList: true, subtree: true });
+    return () => mo.disconnect();
   }, [toast]);
 
   return (
@@ -90,7 +99,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             className={cx("pm-toast", toast.tone && `is-${toast.tone}`)}
-            style={top !== undefined ? { top } : undefined}
+            ref={toastRef}
             role="status"
             onMouseEnter={() => {
               hovered.current = true;

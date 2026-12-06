@@ -87,8 +87,9 @@ export function Modal({ open, onClose, title, description, size = "md", footer, 
   const ref = useDialogBehaviour(open, onClose);
   const id = useId();
   if (!open || !layer) return null;
+  // A click on the backdrop while a dropdown list is open only closes the list (like a native menu), not the popup
   return createPortal(
-    <div className="pm-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="pm-overlay" onMouseDown={(e) => e.target === e.currentTarget && !document.querySelector(".pm-listbox") && onClose()}>
       <div
         ref={ref}
         tabIndex={-1}
@@ -172,7 +173,7 @@ export function Drawer({ open, onClose, title, description, actions, footer, wid
   }, [shown, id]);
   if (!shown) return null;
   return createPortal(
-    <div ref={overlayRef} className="pm-overlay pm-overlay--drawer" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={overlayRef} className="pm-overlay pm-overlay--drawer" onMouseDown={(e) => e.target === e.currentTarget && !document.querySelector(".pm-listbox") && onClose()}>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} className="pm-drawer" style={{ width }}>
         <div className="pm-drawer__head">
           <div className="pm-drawer__titles">
