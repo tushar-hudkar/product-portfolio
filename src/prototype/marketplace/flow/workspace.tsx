@@ -21,6 +21,7 @@ import {
   ImageUp,
   KeyRound,
   LineChart,
+  Minus,
   Lock,
   PackageSearch,
   Search,
@@ -357,13 +358,17 @@ function IntegrationChecks({ compact, onlyMissing, minimal }: { compact?: boolea
     flow.state.autoSync
       ? { t: "Daily sync from Seller Central", short: "Daily sync", d: "Edits and new listings come in once a day. You can also sync any time.", pass: true }
       : { t: "Sync is manual", short: "Manual sync", d: "Use Sync to bring in edits and new listings from Seller Central.", pass: true },
+    flow.state.salesData
+      ? { t: "Sales and stock reports", short: "Sales reports shared", d: "Used for Insights only. Never shared, never compared with other sellers.", pass: true }
+      : { t: "Sales and stock reports not shared", short: "Sales reports not shared", d: "What to fix next is ranked by score. Share sales reports from Insights any time.", pass: true, off: true },
     { t: ok ? "Keyword suggestions use your search terms" : "Get better keyword suggestions", short: ok ? "Search terms shared" : "Search terms", d: ok ? "The words your shoppers actually type, from Amazon Brand Analytics" : "Share your Amazon search terms so we suggest the words your shoppers actually use.", pass: ok },
-  ];
+  ] as { t: string; short: string; d: string; pass: boolean; off?: boolean }[];
   return (
     <ul className={cx("pmb-int", compact && "is-compact", minimal && "is-minimal")}>
       {checks.filter((c) => !onlyMissing || !c.pass).map((c) => (
-        <li key={c.t} className={c.pass ? "is-pass" : "is-warn"}>
-          {c.pass ? <CircleCheck aria-hidden="true" /> : <TriangleAlert aria-hidden="true" />}
+        <li key={c.t} className={c.off ? "is-off" : c.pass ? "is-pass" : "is-warn"}>
+          {/* A choice the seller made isn't a fault: a dash, not a warning */}
+          {c.off ? <Minus aria-hidden="true" /> : c.pass ? <CircleCheck aria-hidden="true" /> : <TriangleAlert aria-hidden="true" />}
           {c.pass ? (
             minimal ? (
               <span className="pmb-int__line">{c.short}</span>
@@ -431,6 +436,9 @@ function Connect() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [connected, setConnected] = useState(false);
   const [skipDrafts, setSkipDrafts] = useState(true);
+  // Sales and stock reports are asked for, not assumed: ticked by default because Insights needs them, but a seller
+  // can connect listings only and the tool still works (2026-12-06)
+  const [shareSales, setShareSales] = useState(flow.state.salesData);
   const [authStep, setAuthStep] = useState(0);
   const authDone = authStep >= authSteps.length;
 
@@ -441,6 +449,8 @@ function Connect() {
   }, [authOpen, authStep, authDone]);
 
   const integrate = () => {
+    // Saved now, so the connection check inside the popup already reflects the choice
+    flow.setSalesData(shareSales);
     setAuthStep(0);
     setAuthOpen(true);
   };
@@ -497,6 +507,12 @@ function Connect() {
                     <Send aria-hidden="true" /> Publish only the changes you approve
                   </li>
                 </ul>
+                {/* The one permission that's optional, with the reason next to it: why a listing tool wants revenue,
+                    and what it will never do with it (2026-12-06) */}
+                <div className="pmb-perms__opt">
+                  <Checkbox checked={shareSales} onChange={setShareSales} label="Read sales and stock reports (optional)" />
+                  <p className="pm-caption">So Insights can show which listings sell, what to fix next and whether changes worked. Never shared, never compared with other sellers.</p>
+                </div>
               </div>
 
               <Button variant="primary" size="lg" className="pmb-connect__cta" iconAfter={<ExternalLink />} onClick={integrate}>
@@ -510,6 +526,7 @@ function Connect() {
             <>
               <ConnectedAccount brand="Brands: Maayka Apparel, Maayka Feet" />
               {!flow.state.searchTerms && <IntegrationChecks compact onlyMissing />}
+              {!flow.state.salesData && <p className="pm-caption pmb-connect__note">Listings only: sales and stock reports aren&apos;t shared. You can share them later from Insights.</p>}
 
               <div className="pmb-connect__block pmb-import">
                 <h3 className="pm-title-sm">Import your listings</h3>

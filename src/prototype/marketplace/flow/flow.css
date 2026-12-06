@@ -2756,3 +2756,12 @@ button.pmb-kwchip:focus-visible { outline: 2px solid var(--pm-focus); outline-of
 /* Likely rejections, said before publishing (2026-12-06) */
 .pmb-doomed { align-items: flex-start; }
 .pmb-doomed svg { color: var(--pm-warning-fg); margin-top: 2px; }
+
+/* Listings only (2026-12-06): the optional sales permission on the connect card, the "not shared" connection row,
+   and the Insights fallback */
+.pmb-root .pmb-perms__opt { display: grid; gap: 4px; padding-top: var(--pm-space-3); border-top: 1px solid var(--pm-border); }
+.pmb-root .pmb-perms__opt .pm-check { font-size: var(--pm-text-sm); font-weight: var(--pm-weight-medium); color: var(--pm-text); }
+.pmb-root .pmb-perms__opt .pm-caption { padding-left: 26px; color: var(--pm-text-secondary); }
+.pmb-root .pmb-connect__note { color: var(--pm-text-secondary); }
+.pmb-root .pmb-int li.is-off > svg { color: var(--pm-text-tertiary); }
+.pmb-root .pmb-ins--off { display: grid; gap: var(--pm-space-3); }

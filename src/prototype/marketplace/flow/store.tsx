@@ -136,6 +136,9 @@ type State = {
   autoSync: boolean;
   /** The AI's integration check found one missing permission; the seller can grant it. */
   searchTerms: boolean;
+  /** The seller let Dresma read sales and stock reports. Optional at connect; without it Insights falls back to
+   *  scores and the season ahead (2026-12-06). */
+  salesData: boolean;
 };
 
 export const fixConfig = (on: boolean | FixId[]): FixConfig => {
@@ -174,6 +177,7 @@ const initial: State = {
   syncs: 0,
   autoSync: false,
   searchTerms: false,
+  salesData: true,
 };
 
 /* ── Pure score maths (used inside state updates too) ── */
@@ -513,6 +517,7 @@ function useFlowValue() {
       setImportDrafts: (importDrafts: boolean) => set({ importDrafts }),
       setAutoSync: (autoSync: boolean) => set({ autoSync }),
       reauthorize: () => set({ searchTerms: true }),
+      setSalesData: (salesData: boolean) => set({ salesData }),
       /** The seller picked a different category: the listing is re-checked against its rules, so it waits for review. */
       changeCategory: (id: string, main: string, sub: string) =>
         patchItems((it) => (it.id === id ? { ...it, categoryConfirmed: true, category: { main, sub, confidence: 100 }, status: changed(it.status) } : null)),

@@ -472,3 +472,9 @@
     display: none;
   }
 }
+
+/* The popup or panel itself holds focus when it opens: no ring around the whole panel (its controls keep theirs) */
+.pm [role="dialog"][tabindex="-1"]:focus,
+.pm [role="dialog"][tabindex="-1"]:focus-visible {
+  outline: none;
+}

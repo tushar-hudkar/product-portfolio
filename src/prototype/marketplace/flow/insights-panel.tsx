@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BarChart3, ChevronRight, Eye, Download, Lock, Star, ThumbsDown, ThumbsUp } from "../core/components/icons";
 import { Button, cx } from "../core/components/ui";
+import { Spinner } from "../core/components/controls";
 import { Drawer, Modal } from "../core/components/overlay";
 import { useToast } from "../core/components/toast";
 import { itemFor } from "./catalog";
@@ -515,6 +516,39 @@ function ReportPreview({ id, onClose }: { id: string | null; onClose: () => void
 /* ── The panel ── */
 
 /** The Insights side panel. Opens on one listing or the catalogue; the catalogue's lists open a listing in place. */
+/* ── Listings only: the seller chose not to share sales and stock reports at connect (2026-12-06) ──
+   Insights don't disappear: they fall back to what needs no sales data, and say once why the rest is missing and
+   what sharing would add. Sharing is the same short Amazon re-approval as search terms. */
+
+const SALES_WHY = "Sales and stock reports aren't shared, so what to fix next is ranked by score alone.";
+const SALES_PROMISE = "Used for Insights only. Never shared, never compared with other sellers.";
+
+function ShareSales({ link, onShared }: { link?: boolean; onShared?: () => void }) {
+  const flow = useFlow();
+  const notify = useToast();
+  const [busy, setBusy] = useState(false);
+  const share = () => {
+    if (busy) return;
+    setBusy(true);
+    setTimeout(() => {
+      stripShown = true; // they just asked for the numbers: no blur on the way back
+      flow.setSalesData(true);
+      notify({ message: "Sales reports shared. Insights now show sales, stock and results." });
+      onShared?.();
+    }, 1100);
+  };
+  const label = busy ? "Sharing sales reports" : "Share sales reports";
+  return link ? (
+    <button type="button" className="pmb-link pmb-instrip__cta" onClick={share} aria-busy={busy || undefined} title="Re-authorizes Dresma on Amazon to read your sales and stock reports">
+      {busy && <Spinner size={13} />} {label}
+    </button>
+  ) : (
+    <Button size="sm" icon={busy ? <Spinner size={13} /> : undefined} aria-busy={busy || undefined} onClick={share} title="Re-authorizes Dresma on Amazon to read your sales and stock reports">
+      {label}
+    </Button>
+  );
+}
+
 export function InsightsPanel({ id, focus, onClose }: { id?: string; focus?: "attention"; onClose: () => void }) {
   const flow = useFlow();
   // From the catalogue, a listing opens in the same panel with a way back
@@ -527,6 +561,19 @@ export function InsightsPanel({ id, focus, onClose }: { id?: string; focus?: "at
     if (fromCatalogue && view) backRef.current?.focus();
   }, [fromCatalogue, view]);
   const draft = view ? !onAmazon(flow, view) : false;
+
+  if (!flow.state.salesData)
+    return (
+      <Drawer open onClose={onClose} title={view ? "Insights" : "Catalogue insights"} description={view ? flow.product(view).name : "All listings on Amazon.in"}>
+        <div className="pmb-ins pmb-ins--off">
+          <p className="pmb-ins__text">{SALES_WHY}</p>
+          <p className="pm-caption">Share them to see sessions, unit session % and revenue for each listing, stock running low, and whether ListAI&apos;s changes moved sales. {SALES_PROMISE}</p>
+          <div>
+            <ShareSales />
+          </div>
+        </div>
+      </Drawer>
+    );
 
   return (
     <>
@@ -599,7 +646,8 @@ export function InsightsStrip() {
   const prev = totalOf(rows, "prev");
   const low = runningLow(rows).length;
   const season = seasonSubs(rows)[0];
-  const hidden = rows.length > 0 && !shown;
+  const sales = flow.state.salesData;
+  const hidden = sales && rows.length > 0 && !shown;
 
   return (
     <section className={cx("pmb-instrip", hidden && "is-hidden")} aria-labelledby="instrip-t">
@@ -610,7 +658,18 @@ export function InsightsStrip() {
         <h2 id="instrip-t" className="pm-title-sm">
           Insights
         </h2>
-        {rows.length ? (
+        {rows.length && !sales ? (
+          // Listings only: no revenue or stock to show (or blur), so the strip says why and keeps the season, which
+          // comes from Amazon search trends, not the seller's sales
+          <ul className="pmb-instrip__facts">
+            <li className="pmb-instrip__lead">{SALES_WHY}</li>
+            {season && (
+              <li>
+                {season.sub} searches up {season.rise[0] > 0 ? `${season.rise[0]}–${season.rise[1]}%` : `to ${season.rise[1]}%`} in <span className="pm-nowrap">Dec–Jan</span>
+              </li>
+            )}
+          </ul>
+        ) : rows.length ? (
           // While hidden the numbers are blurred and out of reach (not read out, not focusable)
           <ul className="pmb-instrip__facts" aria-hidden={hidden || undefined} inert={hidden}>
             <li className="pmb-instrip__lead">
@@ -642,7 +701,13 @@ export function InsightsStrip() {
         )}
         {hidden && <p className="pm-sr-only">Sales, stock and season numbers are hidden. Use View insights to show them.</p>}
       </div>
-      {rows.length > 0 && (
+      {rows.length > 0 && !sales && (
+        <div className="pmb-instrip__side">
+          <p className="pm-caption pmb-instrip__access">{SALES_PROMISE}</p>
+          <ShareSales link onShared={reveal} />
+        </div>
+      )}
+      {rows.length > 0 && sales && (
         <div className="pmb-instrip__side" ref={sideRef}>
           <p className="pm-caption pmb-instrip__access">
             <Lock aria-hidden="true" /> <span className="pmb-instrip__accesslong">Visible to admins and managers</span>

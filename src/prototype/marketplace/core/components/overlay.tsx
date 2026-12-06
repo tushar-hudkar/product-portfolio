@@ -28,7 +28,11 @@ function useDialogBehaviour(open: boolean, onClose: () => void) {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const el = ref.current;
-    const first = el?.querySelector<HTMLElement>("[data-autofocus], button:not([disabled]), input, textarea, select");
+    // Popups and side panels take focus themselves (tabIndex -1), so keyboard and screen-reader users start inside
+    // and hear the title, with no focus ring drawn on the close button after a mouse click (2026-12-06). Tab then goes
+    // to the first control. Menus without tabIndex still focus their first control.
+    const auto = el?.querySelector<HTMLElement>("[data-autofocus]");
+    const first = auto ?? (el?.getAttribute("tabindex") === "-1" ? el : el?.querySelector<HTMLElement>("button:not([disabled]), input, textarea, select"));
     first?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       // With dialogs stacked (a preview over a side panel), only the top one takes Esc and Tab
@@ -44,7 +48,7 @@ function useDialogBehaviour(open: boolean, onClose: () => void) {
         const items = [...el.querySelectorAll<HTMLElement>("button:not([disabled]), input, textarea, select, [tabindex='0']")];
         if (!items.length) return;
         const [a, b] = [items[0], items[items.length - 1]];
-        if (e.shiftKey && document.activeElement === a) {
+        if (e.shiftKey && (document.activeElement === a || document.activeElement === el)) {
           e.preventDefault();
           b.focus();
         } else if (!e.shiftKey && document.activeElement === b) {
@@ -86,6 +90,7 @@ export function Modal({ open, onClose, title, description, size = "md", footer, 
     <div className="pm-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? `${id}-t` : labelledBy}
@@ -167,7 +172,7 @@ export function Drawer({ open, onClose, title, description, actions, footer, wid
   if (!shown) return null;
   return createPortal(
     <div ref={overlayRef} className="pm-overlay pm-overlay--drawer" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} className="pm-drawer" style={{ width }}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} className="pm-drawer" style={{ width }}>
         <div className="pm-drawer__head">
           <div className="pm-drawer__titles">
             <h2 id={`${id}-t`} className="pm-title-md">

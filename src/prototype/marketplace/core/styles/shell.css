@@ -396,3 +396,9 @@
   inset: 0;
   z-index: 100;
 }
+/* The portfolio page under the full-screen prototype is taller than the window, so the browser kept its scrollbar at
+   the right edge, over the prototype and its side panels, where it read as a scrollbar for the panel (2026-12-06).
+   Nothing under the prototype can be seen or used, so it doesn't scroll. */
+html:has(.pm-fullscreen) {
+  overflow: hidden;
+}
