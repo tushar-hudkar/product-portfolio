@@ -202,7 +202,7 @@ export function Review({ onPublish }: { onPublish: () => void }) {
           <span className="pmb-pubbar__text">
             <strong>{ready.length}</strong> ready to publish
             {held > 0 && <span className="pm-caption"> · {held} with Pro touch publish{held === 1 ? "es" : ""} after delivery</span>}
-            <span className="pm-caption"> · Catalogue score <span className="pmb-ai-text">→ {after}</span> after publishing</span>
+            <span className="pm-caption"> · Catalog score <span className="pmb-ai-text">→ {after}</span> after publishing</span>
           </span>
           <span className="pmb-grow" />
           <Button variant="primary" icon={<Rocket />} onClick={onPublish}>

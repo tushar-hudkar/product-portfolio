@@ -242,7 +242,7 @@ export const issuesOf = (a: Assets) => fixOrder.filter((f) => gainOf(a, f) > 0);
 
 export const emptyAssets: Assets = { angles: 0, retouch: 0, text: 0, lifestyle: 0, video: 0, infographic: 0, aplus: "none", loss: {} };
 
-/* ── Content (apparel, from the Maayka catalogue) ── */
+/* ── Content (apparel, from the Maayka catalog) ── */
 
 export const baseName = (name: string) => name.split(" · ")[0];
 
@@ -555,7 +555,7 @@ const mk = (id: string, name: string, score: number, asin = ""): Product => ({
 
 export type PoolKind = "new" | "inactive" | "draft";
 
-/** Listings on Seller Central that Dresma hasn't imported yet: new colours of products already in the catalogue. */
+/** Listings on Seller Central that Dresma hasn't imported yet: new colours of products already in the catalog. */
 export const sellerCentralPool: { p: Product; kind: PoolKind }[] = [
   { kind: "new", p: mk("sc1", "Satin Mini Dress · Black", 25, "B0SMBLK221") },
   { kind: "new", p: mk("sc2", "Relaxed Crew-neck T-shirt · White", 40, "B0RCWHT477") },

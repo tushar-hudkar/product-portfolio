@@ -1,5 +1,5 @@
 /**
- * Maayka's Amazon catalogue for Flow B: 24 fashion listings (women, men, kids; clothing, handbags, footwear).
+ * Maayka's Amazon catalog for Flow B: 24 fashion listings (women, men, kids; clothing, handbags, footwear).
  * Images are the brand's own product sets, compressed into /public/prototype/marketplace/items/<id>/.
  * Names, copy and scores are illustrative.
  */
@@ -66,7 +66,7 @@ export const catalog: CatalogItem[] = [
 
 /**
  * Draft listings on Seller Central (not on Amazon yet), imported only when "Skip 3 draft listings" is unticked.
- * One main photo each and no copy yet, so they start low. Kept separate: not in the 24 above, the catalogue score
+ * One main photo each and no copy yet, so they start low. Kept separate: not in the 24 above, the catalog score
  * or Recommendations until published. Photos supplied by the user; details suggested from the photos. (2026-12-06)
  */
 export const draftCatalog: CatalogItem[] = [

@@ -153,7 +153,7 @@ export function PublishModal({ onClose }: { onClose: () => void }) {
     >
       <div className="pmb-pubm">
         <div className="pmb-pubm__score">
-          <span className="pm-caption">Catalogue score after publishing</span>
+          <span className="pm-caption">Catalog score after publishing</span>
           <Lift from={flow.score} to={afterScore} />
         </div>
         <ul className="pmb-changes">

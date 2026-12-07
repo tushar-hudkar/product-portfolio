@@ -260,7 +260,7 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
     );
   }
 
-  // The latest thing that moved the catalogue score, until the seller dismisses it.
+  // The latest thing that moved the catalog score, until the seller dismisses it.
   if (log.length > flow.state.seenLog && publish !== "running" && !errors.length) {
     steps.push(
       <Step
@@ -272,11 +272,11 @@ function NextSteps({ onPublish, onSync }: { onPublish: () => void; onSync: () =>
           log[0].to === log[0].from
             ? // Only listings added (sync, upload) bring new ones in; a publish or a fix just moves too little to show (2026-12-06)
               /^(Synced|Added|Imported)/.test(log[0].text)
-              ? "Catalogue score unchanged: the new listings score close to your average."
-              : "Catalogue score unchanged: too small a change to move the average across all your listings."
+              ? "Catalog score unchanged: the new listings score close to your average."
+              : "Catalog score unchanged: too small a change to move the average across all your listings."
             : log[0].to > log[0].from
-              ? "Catalogue score went up."
-              : "Catalogue score went down: new or edited listings score below your average. See the recommendations to lift them."
+              ? "Catalog score went up."
+              : "Catalog score went down: new or edited listings score below your average. See the recommendations to lift them."
         }
       >
         <Lift from={log[0].from} to={log[0].to} />
@@ -763,7 +763,7 @@ function ConnectedAccount({ brand }: { brand?: string }) {
   );
 }
 
-/** Listings travelling from the Amazon store into Dresma while the catalogue imports. */
+/** Listings travelling from the Amazon store into Dresma while the catalog imports. */
 function DataFlow({ count, total }: { count: number; total: number }) {
   return (
     <div className="pmb-flow">
@@ -875,7 +875,7 @@ function Importing() {
           </span>
         </div>
         <div className="pmb-health__score">
-          <h3 className="pm-overline">{sk("Catalogue score", 110, 10)}</h3>
+          <h3 className="pm-overline">{sk("Catalog score", 110, 10)}</h3>
           <div className="pmb-health__scorebody">
             <span className="pm-skel pmb-importing__ring" />
             <div className="pmb-health__scoretext">
@@ -971,7 +971,7 @@ function Importing() {
           onClose={() => {}}
           hideClose
           title="Importing and scoring"
-          description="About a minute for most catalogues. This closes by itself when your listings are ready."
+          description="About a minute for most catalogs. This closes by itself when your listings are ready."
           footer={
             <p className="pmb-importing__status" tabIndex={-1} data-autofocus>
               <Spinner size={14} /> {step >= RANK_STEP ? "Ranking what to fix first…" : step >= SCORE_STEP ? "Scoring your listings…" : "Analysing your listings…"}

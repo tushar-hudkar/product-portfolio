@@ -2,7 +2,7 @@
 
 /**
  * Insights (2026-11-30): "from fixing to growing". A side panel, opened on purpose, so the product page stays about
- * improving the listing. Two levels: one listing (product page header) and the whole catalogue (the Insights strip at the top of Amazon Listing).
+ * improving the listing. Two levels: one listing (product page header) and the whole catalog (the Insights strip at the top of Amazon Listing).
  * The prototype is the manager's view; roles live in account settings.
  * Believability: every number carries its source and window, numbers add up (see insights.ts), forecasts are
  * ranges with the method stated, changes are "after", never "because of".
@@ -281,9 +281,9 @@ function ListingView({ id }: { id: string }) {
   );
 }
 
-/* ── Catalogue Insights ── */
+/* ── Catalog Insights ── */
 
-/* ── Catalogue data: shared by the panel and the strip on Amazon Listing, so both always say the same ── */
+/* ── Catalog data: shared by the panel and the strip on Amazon Listing, so both always say the same ── */
 
 function catalogueRows(flow: Flow) {
   const imported = flow.products.filter((p) => flow.state.items[p.id]).map((p) => p.id);
@@ -457,7 +457,7 @@ function ReportPreview({ id, onClose }: { id: string | null; onClose: () => void
   const usp = `${sessions ? ((units / sessions) * 100).toFixed(1) : "0.0"}%`;
   const toc = id
     ? ["Last 30 days and Best Sellers Rank", "After ListAI's changes", "Price, stock and fees", "Search terms: clicks and sales share", "Customer voice and suggested fixes", "Forecast: stock, season, price"]
-    : ["Catalogue: last 30 days", "Score and unit session %", "Needs attention", "Season ahead", "After ListAI's changes", "Appendix: every listing"];
+    : ["Catalog: last 30 days", "Score and unit session %", "Needs attention", "Season ahead", "After ListAI's changes", "Appendix: every listing"];
   const highlights = one
     ? `Highlights: ${one.stockOut ? `stock lasts ${one.stockOut[0]}–${one.stockOut[1]} days; ` : ""}rated ${one.rating.toFixed(1)} from ${num(one.reviews)}; searches for “${one.season.query}” ${one.season.rise[0] >= 0 ? "rise" : "fall"} in Dec–Jan.`
     : null;
@@ -479,7 +479,7 @@ function ReportPreview({ id, onClose }: { id: string | null; onClose: () => void
       sources,
     });
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    saveFile(blob, `Maayka-${id ? slug : "catalogue"}-report-sample.pdf`);
+    saveFile(blob, `Maayka-${id ? slug : "catalog"}-report-sample.pdf`);
     notify({ tone: "success", message: "Report downloaded. This is a sample report made for the prototype." });
   };
 
@@ -489,7 +489,7 @@ function ReportPreview({ id, onClose }: { id: string | null; onClose: () => void
       onClose={onClose}
       size="lg"
       title="Report preview"
-      description={`${id ? "Listing" : "Catalogue"} report · data up to ${DATA_UP_TO}`}
+      description={`${id ? "Listing" : "Catalog"} report · data up to ${DATA_UP_TO}`}
       footer={
         <>
           <Button onClick={onClose}>Close</Button>
@@ -540,7 +540,7 @@ function ReportPreview({ id, onClose }: { id: string | null; onClose: () => void
 
 /* ── The panel ── */
 
-/** The Insights side panel. Opens on one listing or the catalogue; the catalogue's lists open a listing in place. */
+/** The Insights side panel. Opens on one listing or the catalog; the catalog's lists open a listing in place. */
 /* ── Listings only: the seller chose not to share sales and stock reports at connect (2026-12-06) ──
    Insights don't disappear: they fall back to what needs no sales data, and say once why the rest is missing and
    what sharing would add. Sharing is the same short Amazon re-approval as search terms. */
@@ -576,12 +576,12 @@ function ShareSales({ link, onShared }: { link?: boolean; onShared?: () => void 
 
 export function InsightsPanel({ id, focus, onClose }: { id?: string; focus?: "attention"; onClose: () => void }) {
   const flow = useFlow();
-  // From the catalogue, a listing opens in the same panel with a way back
+  // From the catalog, a listing opens in the same panel with a way back
   const [view, setView] = useState<string | null>(id ?? null);
   const [report, setReport] = useState(false);
   const fromCatalogue = !id;
   const backRef = useRef<HTMLButtonElement>(null);
-  // Opening a listing from the catalogue moves focus to "All listings", so keyboard users start at the top of it
+  // Opening a listing from the catalog moves focus to "All listings", so keyboard users start at the top of it
   useEffect(() => {
     if (fromCatalogue && view) backRef.current?.focus();
   }, [fromCatalogue, view]);
@@ -589,7 +589,7 @@ export function InsightsPanel({ id, focus, onClose }: { id?: string; focus?: "at
 
   if (!flow.state.salesData)
     return (
-      <Drawer open onClose={onClose} title={view ? "Insights" : "Catalogue insights"} description={view ? flow.product(view).name : "All listings on Amazon.in"}>
+      <Drawer open onClose={onClose} title={view ? "Insights" : "Catalog insights"} description={view ? flow.product(view).name : "All listings on Amazon.in"}>
         <div className="pmb-ins pmb-ins--off">
           <p className="pmb-ins__text">{SALES_WHY}</p>
           <p className="pm-caption">Share them to see sessions, unit session % and revenue for each listing, stock running low, and whether ListAI&apos;s changes moved sales. {SALES_PROMISE}</p>
@@ -605,7 +605,7 @@ export function InsightsPanel({ id, focus, onClose }: { id?: string; focus?: "at
       <Drawer
         open
         onClose={onClose}
-        title={view ? "Insights" : "Catalogue insights"}
+        title={view ? "Insights" : "Catalog insights"}
         description={view ? flow.product(view).name : `All listings on Amazon.in · ${WINDOW}`}
         actions={
           !draft && (
@@ -636,7 +636,7 @@ export function InsightsPanel({ id, focus, onClose }: { id?: string; focus?: "at
         )}
         {!fromCatalogue && view && (
           <p className="pm-caption pmb-ins__more">
-            The whole catalogue&apos;s insights are at the top of Amazon Listing <ArrowRight aria-hidden="true" />
+            The whole catalog&apos;s insights are at the top of Amazon Listing <ArrowRight aria-hidden="true" />
           </p>
         )}
       </Drawer>
@@ -645,7 +645,7 @@ export function InsightsPanel({ id, focus, onClose }: { id?: string; focus?: "at
   );
 }
 
-/* ── The strip on Amazon Listing: the catalogue's headline numbers and the way in ──
+/* ── The strip on Amazon Listing: the catalog's headline numbers and the way in ──
    It sits above Listing health, which is about the score and fades once listings reach the benchmark; Insights
    stays. Blue = learn/information in this prototype, the same tint as the connect page's guidance panel.
    Every number is the panel's own (same rows, same totals), so the strip never says what the panel doesn't. */

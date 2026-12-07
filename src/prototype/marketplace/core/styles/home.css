@@ -129,7 +129,7 @@
   align-items: stretch;
 }
 
-/* ── 2 · Catalogue health ─────────────────────── */
+/* ── 2 · Catalog health ─────────────────────── */
 .pm-health .pm-card__body {
   display: flex;
   flex-direction: column;
@@ -413,7 +413,7 @@
   }
 }
 
-/* Catalogue health before import */
+/* Catalog health before import */
 .pm-health__empty {
   align-items: center;
   justify-content: center;

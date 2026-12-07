@@ -19,6 +19,7 @@ export type Project = {
   hideHeroSummary?: boolean; // omit summary under the title on the case study page
   hideHeroCover?: boolean; // omit cover image on the case study page (still used on cards)
   figma?: string; // Figma file or prototype
+  prototype?: string; // project page with the working prototype
 };
 
 export const projects: Project[] = [
@@ -34,7 +35,7 @@ export const projects: Project[] = [
     role: "Product Designer — research, strategy, IA, interaction design",
     timeline: "Feb 2024 – Feb 2025",
     team: "Founders, Product, Engineering, AI, Marketing, Sales",
-    figma: "https://www.figma.com/design/xPGfi8h5cuGjY1dyFsUeIA/Portfolio?node-id=1-2&t=mNh4QivyKWs1ISYh-1",
+    prototype: "/work/amazon-listing",
     highlight: {
       value: "28% → 64%",
       label: "Activation rate",

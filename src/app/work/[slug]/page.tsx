@@ -112,13 +112,18 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
               <dd className="mt-1.5 text-sm leading-relaxed">{f.value}</dd>
             </div>
           ))}
-          {(project.link || project.figma) && (
+          {(project.link || project.figma || project.prototype) && (
             <div className="sm:col-span-2">
               <dt className="text-xs tracking-widest text-muted uppercase">Links</dt>
               <dd className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                 {project.link && (
                   <a href={project.link} target="_blank" rel="noreferrer" className="text-foreground underline decoration-line underline-offset-4 hover:decoration-foreground">
                     Web app ↗
+                  </a>
+                )}
+                {project.prototype && (
+                  <a href={project.prototype} className="text-foreground underline decoration-line underline-offset-4 hover:decoration-foreground">
+                    Working prototype →
                   </a>
                 )}
                 {project.figma && (

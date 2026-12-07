@@ -131,6 +131,8 @@ function EditorPage({ id }: { id: string }) {
     };
     return remadeInfo.original ? [own, fresh] : [fresh];
   });
+  /** Not on Amazon yet: the gallery is built against Amazon's version, so "generated" means made here and not live. */
+  const notLive = (img: Img) => !!img.generated;
   const byKey = Object.fromEntries(gallery.map((g) => [g.key, g]));
   const current = byKey[active] ?? gallery[0];
   // Large viewer: every image in the gallery, in slot order, with its slot name
@@ -323,6 +325,8 @@ function EditorPage({ id }: { id: string }) {
               </div>
             )}
             {current && <AssetActions id={id} img={current} frozen={frozen || rejected || mobile} onShow={setActive} />}
+            {/* Kept in Dresma but not on Amazon (made and not published yet, or rolled back): said on the image itself (2026-12-08) */}
+            {current && notLive(current) && <span className="pmb-notlive">Not on Amazon</span>}
           </div>
           <ul className="pmb-slots">
             {slots.map((s) => {
@@ -341,9 +345,10 @@ function EditorPage({ id }: { id: string }) {
                     <button
                       className={cx("pmb-slot is-filled", active === s.key && "is-active")}
                       onClick={() => setActive(s.key)}
-                      aria-label={`Show ${s.label}${originOf(img, it.expert) === "amazon" ? "" : `, ${slotOrigin[originOf(img, it.expert)]}`}`}
+                      aria-label={`Show ${s.label}${originOf(img, it.expert) === "amazon" ? "" : `, ${slotOrigin[originOf(img, it.expert)]}`}${notLive(img) ? ", not on Amazon" : ""}`}
                     >
                       <ImageTile img={img} />
+                      {notLive(img) && <span className="pmb-slot__notlive" title="Not on Amazon" aria-hidden="true" />}
                       {originOf(img, it.expert) !== "amazon" && (
                         <span className="pmb-slot__origin pmb-reveal" title={slotOrigin[originOf(img, it.expert)]} aria-hidden="true">
                           {it.revising?.some((r) => r.f === s.fix) ? <Clock /> : originOf(img, it.expert) === "ai" ? <ListAIIcon /> : originOf(img, it.expert) === "pro" ? <Gem /> : <Camera />}
@@ -550,9 +555,11 @@ function EditorPage({ id }: { id: string }) {
               {/* "Live on Amazon" is left to the header's status pill; only a difference from Amazon is worth a line */}
               {pending !== live && (
                 <p className="pm-caption">
-                  {/* A draft isn't on Amazon: say where the score started instead (2026-12-06) */}
-                  {it.draft ? "Draft, not on Amazon yet: " : "On Amazon now: "}
-                  <Lift from={live} to={pending} />
+                  {/* Same words as the quick view (2026-12-08): "On Amazon now: 25 → 77" read as if Amazon already had 77,
+                      e.g. right after a roll back. The big number is the score with the changes; this line says what's live. */}
+                  {it.draft
+                    ? `Started at ${live} · goes on Amazon when you publish`
+                    : `Live on Amazon: ${live} · ${flow.isScheduled(it.id) ? "improvements go live at 2:00 AM" : pro ? "improvements publish after delivery" : "improvements waiting to publish"}`}
                 </p>
               )}
               {/* Same two lines as the quick view: what ListAI does for free, then other angles and Pro touch */}

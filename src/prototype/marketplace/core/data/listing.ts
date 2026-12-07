@@ -1,5 +1,5 @@
 /**
- * Shared listing types for the prototype. The catalogue itself lives in flow/catalog.ts.
+ * Shared listing types for the prototype. The catalog itself lives in flow/catalog.ts.
  */
 
 export type Band = "low" | "mid" | "high";

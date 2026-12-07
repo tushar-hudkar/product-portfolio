@@ -74,7 +74,7 @@ export function ImportMoreModal({ onClose }: { onClose: () => void }) {
       footer={
         pool.length ? (
           <>
-            <span className="pm-caption pmb-grow">Drafts stay out of your catalogue score until they&apos;re published.</span>
+            <span className="pm-caption pmb-grow">Drafts stay out of your catalog score until they&apos;re published.</span>
             <Button onClick={onClose}>Cancel</Button>
             <Button variant="primary" disabled={!sel.length} aria-busy={running || undefined} icon={running ? <Spinner size={14} /> : undefined} onClick={() => !running && setRunning(true)}>
               {running ? "Importing…" : `Import and score ${sel.length}`}
@@ -224,7 +224,7 @@ export function UploadPhotosModal({ onClose }: { onClose: () => void }) {
                     );
                   })}
                 </ul>
-                <p className="pm-caption">Saved as a draft. It joins your catalogue score once it&apos;s published to Amazon.</p>
+                <p className="pm-caption">Saved as a draft. It joins your catalog score once it&apos;s published to Amazon.</p>
               </div>
             </div>
           )}

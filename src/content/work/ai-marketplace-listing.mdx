@@ -64,6 +64,13 @@ According to Amazon India's own reports, as of late 2024, Amazon has digitized o
   How might we enable sellers to create marketplace-ready listings through a unified AI-assisted workflow while maintaining brand consistency and reducing operational effort?
 </Callout>
 
+After the "How might we", these four became the test for every decision:
+
+1. **Work at catalog scale.** One action should improve many listings, not one.
+2. **Explain itself.** The seller should be able to say why a listing scores what it does, and what would raise it.
+3. **Leave decisions with the seller.** Nothing goes to Amazon without their approval, and they can take it back.
+4. **Show whether it worked.** Effort should end in a result the seller can see in sales, not only in a score.
+
 ### Business constraints
 
 - **High System Latency:** Generating a complete listing required multiple AI models, validation checks, and data sources to work together, increasing processing time and delaying content delivery.
@@ -104,6 +111,7 @@ More than 60% of sales on Amazon come from third-party independent sellers, the 
 3. Assets are managed using folder systems and CSV formats across cloud storage or internal tools, with uploading and updates handled manually.
 4. Updating an existing listing requires repeating much of the process from scratch, rather than building on existing assets.
 5. Sellers rely heavily on Amazon's native analytics, with limited ability to derive deeper insights or optimize listings proactively.
+6. No single view shows which listings are weak, or why. Sellers open each listing and compare it with Amazon's guidelines, mostly from memory.
 
 ### Why do they operate this way?
 
@@ -160,6 +168,10 @@ More than 60% of sales on Amazon come from third-party independent sellers, the 
 3. **Actionable insights** that allow users to **customise** listing components themselves as needed.
 4. **Personalised recommendations** through **brand integration**.
 5. Users can submit listings for **"Pro-Touch"** updates, and easily provide instructions for required changes.
+   - Our retouchers, copywriters and video editors work on the listing by hand and deliver it at the benchmark within 48 hours. It's the only part that costs credits.
+   - Editing pauses until delivery, because the team works from this version. A title changed mid-work would leave the new video out of step. Before it pauses, it says what ListAI could still do for free.
+   - Cancel for a full refund until the team starts, about an hour.
+   - Two free rounds of changes within 7 days. We promise the benchmark, so fixing what we delivered costs nothing.
 
 ## Information architecture
 
@@ -169,11 +181,23 @@ More than 60% of sales on Amazon come from third-party independent sellers, the 
 
 The business targets eCommerce sellers and brand owners, but success depends on recognizing that they are also responsible for their end users. Therefore, the experience must be structured and intuitive.
 
+### What stays manual, on purpose
+
+I didn't ask "what can we automate?" I asked "what would go wrong if we did?"
+
+- **Product angles:** AI could draw a pocket that doesn't exist. Angles come from the seller's own photos.
+- **Facts only the seller knows:** fabric, care, what it's made for. The system asks. It never guesses.
+- **Claims that need proof:** "Anti-bacterial" needs a lab report. The seller rewords it or attaches one.
+- **A category ListAI isn't sure about:** below an 80% match, the seller picks from the two likeliest.
+- **Approving and publishing:** always the seller.
+
 ### Account Integration
 
 Direct account integration that automates catalog management, allowing sellers to update live listings or introduce new product lines with high-quality, compliant content.
 
 <Figure src="/work/ai-marketplace-listing/account-integration.webp" alt="Two entry points: optimise existing Amazon listings by importing from Amazon, or create new listings by uploading products" caption="Optimize product listings on Amazon, or create new product listings for Amazon." tone="dark" />
+
+Sharing sales and stock data is optional. Brand owners worry their sales get compared with other sellers, or reach their listing staff. So it's never shared or compared with other sellers, it's visible to admins and managers only, and without it scores and stock still work. Sharing pays them back with which listings sell and whether a change worked.
 
 ### Score Mechanism
 
@@ -182,6 +206,14 @@ Evaluating the readiness of product listings is challenging, as effective listin
 An effective product page involves many nuances, including detailed A+ content, high-engagement infographics, and comprehensive product descriptions. A scoring mechanism simplifies listing evaluation and helps measure success.
 
 <Figure src="/work/ai-marketplace-listing/score-mechanism.webp" alt="Listing score breakdown with weighted components such as lifestyle images, on-model imagery, comparison charts and A+ content" tone="dark" />
+
+**Why 97, and not 100?** No listing is ever perfect. Amazon changes its rules, shoppers change what they search for, a new season needs new photos. 97 says "this meets the benchmark" and still leaves a reason to keep going. A 100 would say "done", and a listing is never done.
+
+Points also depend on quality. An asset below Amazon's benchmark, say a main image whose background isn't pure white, loses points and the listing says why. The same rules price Pro touch, so points and credits always agree.
+
+**Three honest targets on every listing.** Free ListAI plus the seller's own photos already reaches the High band. Pro touch is the step from good to the benchmark, not the price of looking acceptable, so the catalog never looks like it's failing for not paying. For example, the Faux Leather Biker Jacket: 5 on Amazon today, 67 with ListAI for free, 77 with the seller's photos, 97 with Pro touch.
+
+**The catalog score counts only what's live.** It's the average of listings live on Amazon. Drafts and approved changes count once they go live, so the score always matches what shoppers see.
 
 ### Brands Alignment
 
@@ -196,6 +228,24 @@ Fetching the right data for A+ templates and populating it accurately is critica
 <Figure src="/work/ai-marketplace-listing/template-library.webp" alt="A+ module library showing standard comparison chart and single image with sidebar modules" caption="A+ modules" tone="dark" />
 
 <Figure src="/work/ai-marketplace-listing/module-editor.webp" alt="Module editor with fields for headline, subheadline, body text, image caption and bullet points" caption="Module editor" tone="dark" />
+
+### Publishing
+
+Everything before publishing is private and can be undone. Publishing is the moment the seller's real shop changes in front of real shoppers. If that moment feels risky, sellers stop at review and the whole system stalls.
+
+- **One publish for everything approved.** Every change passes the same check, whoever made it, and Amazon updates once.
+- **Now, or at 2:00 AM off-peak.** Amazon re-processes every update. At night, listings don't reindex during selling hours.
+- **30 days to roll back.** The current versions are saved before anything goes live. Rolling back keeps the work, so it can be published again later.
+- **An extra check only where it matters.** A claim that can hurt the whole account, like "anti-bacterial", gets its own step before publishing: use safe wording, attach a lab report, or keep it. Keeping it never blocks.
+- **One page to fix a rejection.** A rejection is about one listing, so it's fixed and resubmitted on that listing's page, with plain reasons and before and after.
+
+What I didn't build, and why:
+
+- **A publish button on every row:** 24 more buttons on the list, and listings updated on Amazon one at a time, all day.
+- **Publishing from the product page:** two places to publish means two versions of the same check that can drift apart.
+- **A warning on every listing before publishing:** more to read at the moment of approval, for problems that mostly can't be predicted.
+
+**The trade-off I accepted:** a seller with one urgent listing walks back to Amazon Listing to publish it. That's one click, in exchange for one place, one set of rules and one round of updates on Amazon.
 
 ## Outcomes and Value
 
@@ -216,13 +266,3 @@ Fetching the right data for A+ templates and populating it accurately is critica
 />
 
 **Impact:** Improved activation and retention led to active user growth from 255 → 872.
-
-| Month (2024) | Starting active | New users | Activated | Activation | Retained | MoM retention | Churn | Ending active | Cumulative |
-| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| May | 255 | 220 | 62 | 28% | 64 | 25% | 75% | 284 | 875 |
-| Jun | 284 | 260 | 91 | 35% | 71 | 25% | 75% | 331 | 1,135 |
-| Jul | 331 | 310 | 109 | 35% | 93 | 28% | 72% | 403 | 1,445 |
-| Aug | 403 | 360 | 148 | 41% | 121 | 30% | 70% | 481 | 1,805 |
-| Sep | 481 | 420 | 193 | 46% | 173 | 36% | 64% | 593 | 2,225 |
-| Oct | 593 | 480 | 288 | 60% | 243 | 41% | 59% | 723 | 2,705 |
-| Nov | 723 | 540 | 346 | 64% | 332 | 46% | 54% | 872 | 3,245 |

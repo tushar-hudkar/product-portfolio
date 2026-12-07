@@ -1,7 +1,7 @@
 /**
  * Insights data: one consistent model per listing, so every number adds up.
  *   revenue = units × price · conversion (Unit Session Percentage) = units ÷ sessions
- *   days of stock = stock ÷ daily units · the catalogue's totals are the sum of its live listings.
+ *   days of stock = stock ÷ daily units · the catalog's totals are the sum of its live listings.
  * Conversion and traffic follow the score shoppers saw during the window (better listings convert better).
  * Illustrative but deterministic per listing: the same listing always shows the same numbers.
  * Sources follow what a seller could really connect: Seller Central reports (sales, traffic, stock, fees),

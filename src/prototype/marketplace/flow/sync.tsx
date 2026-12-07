@@ -172,7 +172,7 @@ export function SyncModal({ onClose }: { onClose: () => void }) {
                   <Thumb size={32} name={flow.product(id).name} />
                   <span className="pmb-sync__name">
                     <span className="pm-title-sm pmb-ellipsis">{flow.product(id).name}</span>
-                    <span className="pm-caption">Moves out of your catalogue and its score</span>
+                    <span className="pm-caption">Moves out of your catalog and its score</span>
                   </span>
                 </li>
               ))}

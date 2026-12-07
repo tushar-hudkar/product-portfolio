@@ -1,12 +1,12 @@
 /**
  * Sample data for the prototype. No backend — everything here is illustrative.
- * The seller is a returning user with a connected Amazon catalogue.
+ * The seller is a returning user with a connected Amazon catalog.
  */
 
 export const user = { name: "Aarav Mehta", firstName: "Aarav", email: "aarav@aurellehome.com" };
 export const workspace = { brand: "Esenes Dumpling", plan: "Growth" };
 
-/** Gaps shown on the homepage once the catalogue is imported (counts out of 73). */
+/** Gaps shown on the homepage once the catalog is imported (counts out of 73). */
 export const catalogueGaps = [
   { label: "No lifestyle images", count: 52 },
   { label: "Missing A+ content", count: 47 },

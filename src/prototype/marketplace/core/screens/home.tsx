@@ -74,8 +74,8 @@ export function HomeScreen({ onOpenListing, onHint }: Props) {
             {catalog === "ready"
               ? `${total} listings synced from Seller Central. ${needsWork} could score higher.`
               : catalog === "importing"
-                ? "Importing your Amazon catalogue and calculating listing scores…"
-                : "Import your Amazon catalogue to see how every listing scores, then improve them in bulk."}
+                ? "Importing your Amazon catalog and calculating listing scores…"
+                : "Import your Amazon catalog to see how every listing scores, then improve them in bulk."}
           </p>
         </div>
 
@@ -116,11 +116,11 @@ export function HomeScreen({ onOpenListing, onHint }: Props) {
       </section>
 
       <div className="pm-home__row">
-        {/* 2 · Catalogue health */}
+        {/* 2 · Catalog health */}
         <Card className="pm-health" aria-labelledby="pm-health-title">
           <div className="pm-card__head">
             <h2 id="pm-health-title" className="pm-title-md">
-              Catalogue health
+              Catalog health
             </h2>
             {catalog === "ready" && (
               <span className="pm-caption pm-inline-icon">
@@ -131,7 +131,7 @@ export function HomeScreen({ onOpenListing, onHint }: Props) {
           {catalog !== "ready" ? (
             <div className="pm-card__body pm-health__empty">
               <span className="pm-health__emptyicon">{catalog === "importing" ? <Spinner size={22} /> : <Download aria-hidden="true" />}</span>
-              <p className="pm-title-sm">{catalog === "importing" ? "Calculating listing scores…" : "No catalogue yet"}</p>
+              <p className="pm-title-sm">{catalog === "importing" ? "Calculating listing scores…" : "No catalog yet"}</p>
               <p className="pm-caption">
                 {catalog === "importing"
                   ? "This takes a moment. You can keep working."

@@ -4,7 +4,7 @@
  * Listings filters (2026-12-01): one "Filters" button next to search, opening a panel made for this platform instead
  * of three browser dropdowns. Brand (only when there's more than one) and Category, both single choice, applied as
  * you pick, with how many listings each choice holds. Categories are grouped by department (Women, Men, Kids), the
- * way a fashion catalogue is browsed, and only the ones the catalogue actually has are shown.
+ * way a fashion catalog is browsed, and only the ones the catalog actually has are shown.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpDown, Check, SlidersHorizontal } from "../core/components/icons";

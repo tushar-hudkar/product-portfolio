@@ -25,10 +25,10 @@ const bandName: Record<Band, string> = { low: "Low", mid: "Medium", high: "High"
 const viewHint: Record<Exclude<View, "all">, string> = {
   work: "Listings on Amazon scoring 70 or below that no one is working on yet, plus any Amazon rejected.",
   progress: "Being improved by ListAI, waiting for your review, with Pro touch, approved or publishing.",
-  drafts: "Not on Amazon yet: drafts from Seller Central and listings made from your photos. They join the catalogue score once published.",
+  drafts: "Not on Amazon yet: drafts from Seller Central and listings made from your photos. They join the catalog score once published.",
 };
 
-/** Set by the import when it finishes, so the first catalogue view after it plays the score reveal once. */
+/** Set by the import when it finishes, so the first catalog view after it plays the score reveal once. */
 let revealNext = false;
 /** The listings sort, kept for the visit. */
 let sortChoice: SortKey = "attention";
@@ -146,7 +146,7 @@ export function Catalogue() {
   }, [sort, ready]);
   rows.sort((a, b) => (order.get(a.id) ?? 1e6) - (order.get(b.id) ?? 1e6));
   const drafts = products.filter((p) => items[p.id]?.draft).length;
-  /** Filters panel: categories the catalogue has and brands, each counted within the other's current choice,
+  /** Filters panel: categories the catalog has and brands, each counted within the other's current choice,
    *  so a count never promises listings the pair won't show. */
   const catOf = (id: string) => `${items[id].category.main} › ${items[id].category.sub}`;
   const imported = products.filter((p) => items[p.id]);
@@ -480,7 +480,7 @@ export function Catalogue() {
 
 /* ── Listing health ──────────────────────────────────────
    One heading over two equal halves: how listings split by score (bar = parts of a whole)
-   and the catalogue score (ring = one value out of 97). "How scores work" explains both, so it
+   and the catalog score (ring = one value out of 97). "How scores work" explains both, so it
    sits in the card header. Under the score there is exactly one status line, the most relevant:
    improvements waiting to publish › a recent change › what's reachable. The ring shows the
    target as a light arc, so the gap is visible without more words. */
@@ -594,10 +594,10 @@ function Health({ reveal = false, active, onBand, drafts }: { reveal?: boolean; 
 
       <div className="pmb-health__score">
         <h3 className="pm-overline pmb-health__label">
-          Catalogue score
+          Catalog score
           {/* Its own explanation, right where the question comes up: why the number moves only on publish */}
           <Tooltip content={`Out of ${CAP}. Drafts join once they're published, and it only moves when changes go live, so it always reflects what shoppers see.`}>
-            <button className="pmb-info" aria-label="How the catalogue score works">
+            <button className="pmb-info" aria-label="How the catalog score works">
               <Info aria-hidden="true" />
             </button>
           </Tooltip>
@@ -627,7 +627,7 @@ function TargetRing({ value, target, waiting = false, size = 72, stroke = 8, rev
   const at = (v: number) => c * (1 - Math.min(v, CAP) / CAP);
   const hatch = `pmb-hatch-${useId().replace(/:/g, "")}`;
   return (
-    <div className={cx("pm-score", `pm-score--${scoreBand(value)}`, "pmb-tring")} style={{ width: size, height: size }} role="img" aria-label={`Catalogue score ${value} out of ${CAP}${target > value ? `, can reach ${target}` : ""}`}>
+    <div className={cx("pm-score", `pm-score--${scoreBand(value)}`, "pmb-tring")} style={{ width: size, height: size }} role="img" aria-label={`Catalog score ${value} out of ${CAP}${target > value ? `, can reach ${target}` : ""}`}>
       <svg width={size} height={size} aria-hidden="true" style={{ "--c": c } as CSSProperties}>
         <defs>
           {/* 2px purple stripes, 3px gaps: matches the 135° hatch on the score bars */}
@@ -651,7 +651,7 @@ let recsOpen = false;
 
 /* ── ListAI recommendations ──────────────────────────────────
    One issue, fixed on every listing that has it. Numbered so the ranking is obvious;
-   each shows the lift in plain terms (points each, listings that reach a higher band, catalogue score). */
+   each shows the lift in plain terms (points each, listings that reach a higher band, catalog score). */
 
 function Recommendations({
   onFix,
@@ -672,7 +672,7 @@ function Recommendations({
   const setOpen = (fn: (o: boolean) => boolean) => setOpenState((o) => (recsOpen = fn(o)));
   const total = flow.countedIds.length || 1;
   // Drafts stay separate: not in any recommendation (ListAI, photos, Pro touch) until they're published and join the
-  // catalogue. They're improved from their own drawer and product page. (2026-12-06)
+  // catalog. They're improved from their own drawer and product page. (2026-12-06)
   const listed = useMemo(() => flow.products.filter((p) => !items[p.id]?.draft), [flow.products, items]);
   // On a phone the recommendations are for reading: what's wrong and what each fix is worth. Running them is a desk job.
   const mobile = useIsMobile();
@@ -814,7 +814,7 @@ function Recommendations({
   }
 
   const shown = more ? recs : recs.slice(0, 3);
-  // Round once, at the end: the rounded catalogue score plus each fix's fraction drifted by 1 when a fix ran
+  // Round once, at the end: the rounded catalog score plus each fix's fraction drifted by 1 when a fix ran
   // (76 before "Improve A+ modules", 75 after, with nothing lost). (2026-12-06)
   const exact = flow.countedIds.reduce((t, id) => t + flow.pendingScore(id), 0) / (flow.countedIds.length || 1);
   const reach = Math.min(CAP, Math.round(exact + recs.reduce((t, r) => t + r.lift, 0)));
@@ -843,11 +843,11 @@ function Recommendations({
         <button className="pmb-recs__toggle" aria-expanded={open} aria-controls="recs-body" onClick={() => setOpen((o) => !o)}>
           <span className="pmb-recs__titles">
             <span className="pm-overline">Recommendations</span>
-            <span className="pm-title-md">Raise your catalogue score</span>
+            <span className="pm-title-md">Raise your catalog score</span>
             {!open &&
               (recs.length ? (
                 <span className="pm-caption">
-                  <strong>{ways}</strong> way{ways > 1 ? "s" : ""} to improve · free ListAI fixes can take your catalogue to <strong className="pmb-ai-text">{reach}</strong>
+                  <strong>{ways}</strong> way{ways > 1 ? "s" : ""} to improve · free ListAI fixes can take your catalog to <strong className="pmb-ai-text">{reach}</strong>
                   {proReach > reach && (
                     <>
                       , with Pro touch up to <strong>{proReach}</strong>
@@ -885,7 +885,7 @@ function Recommendations({
               <ListAIIcon /> <ListAI /> · free
             </span>
             <span className="pmb-recs__reach">
-              Catalogue can reach <strong className="pmb-ai-text">{reach}</strong>
+              Catalog can reach <strong className="pmb-ai-text">{reach}</strong>
             </span>
           </p>
           <p className="pm-caption">
@@ -938,7 +938,7 @@ function Recommendations({
                   </li>
                 )}
                 <li>
-                  Catalogue score <strong className="pmb-ai-text">+{Math.max(1, Math.round(r.lift))}</strong>
+                  Catalog score <strong className="pmb-ai-text">+{Math.max(1, Math.round(r.lift))}</strong>
                 </li>
                 <li>Free · ~2 min</li>
               </ul>
@@ -1097,7 +1097,7 @@ function QuickView({
         </p>
       )}
 
-      {/* Then how good it is. A single listing gets a straight bar; the ring is kept for the catalogue score (an average) */}
+      {/* Then how good it is. A single listing gets a straight bar; the ring is kept for the catalog score (an average) */}
       <div className="pmb-peek__score">
         <ListingScore value={pending} live={live} reach={!pro && missing.length > 0 ? reach.free : undefined}>
           {pending !== live && (

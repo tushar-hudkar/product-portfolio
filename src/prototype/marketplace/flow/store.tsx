@@ -7,7 +7,7 @@ import { issuesFor, type Resolution, type Resolutions } from "./rejections";
 import { applyFix, assetsFor, brandForName, type ExtraKind, categoryFor, creditsFor, fixOrder, gainOf, genLoss, MISBRANDED, scoreOf, type Assets, type Category, type FixId, type Quality, type Tier } from "./data";
 import { draftProducts } from "./catalog";
 
-/** One page (the catalogue) plus two focused full-screen views. No pipeline tabs. */
+/** One page (the catalog) plus two focused full-screen views. No pipeline tabs. */
 export type Stage = "catalogue" | "review" | "editor";
 export type Status = "new" | "generating" | "review" | "designer" | "approved" | "publishing" | "live" | "error";
 export type Source = "amazon" | "upload" | "csv";
@@ -79,7 +79,7 @@ export type Item = {
   category: Category;
   categoryConfirmed?: boolean;
   source: Source;
-  /** Not on Amazon yet; doesn't count towards the catalogue score until published. */
+  /** Not on Amazon yet; doesn't count towards the catalog score until published. */
   draft?: boolean;
   sku?: string;
   /** Arrived after the first import (shows a "New" tag). */
@@ -128,7 +128,7 @@ type State = {
   rejected: boolean;
   editorId: string | null;
   reviewId: string | null;
-  /** Why the catalogue score last moved. */
+  /** Why the catalog score last moved. */
   log: LogEntry[];
   /** How many log entries the seller has dismissed from Next steps. */
   seenLog: number;
@@ -304,7 +304,7 @@ const proOf = (s: State, id: string) => {
   // Premium A+ is offered as an upgrade once Basic A+ exists (AI makes Basic for free first).
   return (["video", "aplus"] as FixId[]).filter((f) => (f === "aplus" ? a.aplus === "basic" && gainOf(a, f, "premium") > 0 : gainOf(a, f) > 0));
 };
-/** Catalogue score = average live score of every listing that is on Amazon. */
+/** Catalog score = average live score of every listing that is on Amazon. */
 export const catalogueScore = (s: State, pending = false) => {
   const ids = Object.values(s.items).filter(counted).map((i) => i.id);
   if (!ids.length) return 0;
@@ -895,7 +895,7 @@ function useFlowValue() {
     return () => clearInterval(t);
   }, [state.publish, tickPublish]);
 
-  // Mirror published scores onto the homepage's catalogue health (only while on Home).
+  // Mirror published scores onto the homepage's catalog health (only while on Home).
   const liveMap = useMemo(() => {
     const m: Record<string, number> = {};
     for (const id in state.items) m[id] = liveOf(state, id);

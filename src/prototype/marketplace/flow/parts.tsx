@@ -205,7 +205,7 @@ export function ScoreCell({ value, next }: { value: number; next?: number }) {
 }
 
 /**
- * One listing's score as a straight bar: the catalogue score keeps the ring (an average across listings).
+ * One listing's score as a straight bar: the catalog score keeps the ring (an average across listings).
  * The bar's full width is the benchmark (CAP), not 100.
  *
  * One rule for every score bar, the same as the listings table (2026-12-06):
@@ -1172,7 +1172,7 @@ function BrandDetails({
               <dd>
                 {k.covers}
                 {n > 0 &&
-                  ` · ${n} listing${n > 1 ? "s" : ""} in your catalogue`}
+                  ` · ${n} listing${n > 1 ? "s" : ""} in your catalog`}
               </dd>
             </div>
           </dl>

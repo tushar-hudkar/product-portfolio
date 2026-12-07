@@ -4,25 +4,26 @@ import createMDX from "@next/mdx";
 const isDev = process.env.NODE_ENV === "development";
 
 // Content Security Policy: everything comes from this site, except the Fairmarq story's live
-// demo, embedded from its own deployment. Nothing may frame this site (stops look-alike pages
-// wrapping it). Next's inline bootstrap scripts need 'unsafe-inline' without nonces, and
+// demo, embedded from its own deployment. Nothing outside this site may frame it (stops look-alike
+// pages wrapping it); only the marketplace prototype may be framed, and only by this site's own
+// Amazon Listing story. Next's inline bootstrap scripts need 'unsafe-inline' without nonces, and
 // nonces would make every page dynamic; dev also needs 'unsafe-eval' for Fast Refresh.
-const csp = [
+const cspFor = (ancestors: string) => [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  "frame-src https://fairmarq.vercel.app",
+  "frame-src 'self' https://fairmarq.vercel.app",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  `frame-ancestors ${ancestors}`,
   "upgrade-insecure-requests",
 ].join("; ");
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
+  { key: "Content-Security-Policy", value: cspFor("'none'") },
   { key: "X-Frame-Options", value: "DENY" }, // frame-ancestors for older browsers
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -31,7 +32,17 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Later rules override earlier ones for the same key.
+      {
+        source: "/prototype/marketplace",
+        headers: [
+          { key: "Content-Security-Policy", value: cspFor("'self'") },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
   },
   // Earlier versions of the marketplace prototype lived at -v2 and -v3; the one version is /prototype/marketplace.
   async redirects() {

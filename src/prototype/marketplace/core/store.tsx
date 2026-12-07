@@ -5,7 +5,7 @@ import type { Product } from "./data/listing";
 
 export type ScreenId = "home" | "listing" | "product";
 
-/** App-level state shared by the shell and the flow: which screen is open, credits, and the imported catalogue. */
+/** App-level state shared by the shell and the flow: which screen is open, credits, and the imported catalog. */
 type State = {
   screen: ScreenId;
   credits: number;
