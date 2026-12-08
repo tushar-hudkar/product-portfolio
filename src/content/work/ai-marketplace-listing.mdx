@@ -52,10 +52,6 @@ Seller pain points intensify even when updating existing listings, as repeating 
   <Card title="Technical Challenges">Limited understanding of platform-specific requirements and expensive tools.</Card>
 </Cards>
 
-Small and medium businesses (SMBs), which include micro and small sellers, contribute significantly to the marketplace. More than 60% of sales on Amazon generally come from third-party independent sellers, the majority of whom are small and medium-sized enterprises.
-
-According to Amazon India's own reports, as of late 2024, Amazon has digitized over 12 million micro, small, and medium enterprises, with more than 1.6 million sellers actively offering products on Amazon India.
-
 ## Business Challenges & Trade-offs
 
 ### Problem Definition
@@ -77,13 +73,21 @@ After the "How might we", these four became the test for every decision:
 - **No real-time collaboration:** There was no real-time feedback or chat system, which slowed communication and decision-making.
 - **Lack of Performance Visibility:** Sellers cannot predict listing performance before publishing, making optimization largely trial-and-error.
 
+How the design answered them:
+
+- **Latency:** imports and generation run in the background. Listings arrive one by one, and scores appear only when the import ends, so no one waits on an empty screen or acts on a half-made score.
+- **Collaboration:** reviews and change requests stay on the listing itself. Every change waits in review beside the live version, and Pro touch changes are asked for with instructions on the listing, not over email.
+- **Performance visibility:** before anything is published, the score shows what a listing is missing and what each fix adds. After it goes live, Insights shows whether sales moved.
+
 ## Research Insights
 
 ### Market Research
 
 The market is large and presents multiple opportunities for observation and analysis.
 
-More than 60% of sales on Amazon come from third-party independent sellers, the majority of whom are small and medium-sized enterprises/businesses (SMEs/SMBs).
+Small and medium businesses (SMBs), which include micro and small sellers, contribute significantly to the marketplace. More than 60% of sales on Amazon generally come from third-party independent sellers, the majority of whom are small and medium-sized enterprises.
+
+According to Amazon India's own reports, as of late 2024, Amazon has digitized over 12 million micro, small, and medium enterprises, with more than 1.6 million sellers actively offering products on Amazon India.
 
 ### SME Branding Maturity Levels
 
@@ -141,18 +145,20 @@ More than 60% of sales on Amazon come from third-party independent sellers, the 
 
 ### Defining the ICP / Target Group
 
+The roles above fall into two groups, depending on where they are on Amazon today.
+
 <Cards>
   <Card title="New Brands / Sellers">
     Those in the initial phase of their business journey, preparing to list on Amazon.
 
-    - They have already created brand guidelines.
-    - They need support in creating their branding from scratch.
+    - Some have already created brand guidelines.
+    - Others need support in creating their branding from scratch.
   </Card>
   <Card title="Existing Brands / Sellers on Amazon">
     Those who have already established their presence on Amazon.
 
-    - They manage their catalog internally (in-house team).
-    - They work with external agencies to manage their listings and digital assets.
+    - Some manage their catalog internally (in-house team).
+    - Others work with external agencies to manage their listings and digital assets.
   </Card>
 </Cards>
 
@@ -165,13 +171,9 @@ More than 60% of sales on Amazon come from third-party independent sellers, the 
 
 1. Integrate with **Amazon Seller Central** to import catalog and push updates back seamlessly.
 2. A **score mechanism** as a Product Listing Analyzer that evaluates listing performance as a ranking or score.
-3. **Actionable insights** that allow users to **customise** listing components themselves as needed.
-4. **Personalised recommendations** through **brand integration**.
-5. Users can submit listings for **"Pro-Touch"** updates, and easily provide instructions for required changes.
-   - Our retouchers, copywriters and video editors work on the listing by hand and deliver it at the benchmark within 48 hours. It's the only part that costs credits.
-   - Editing pauses until delivery, because the team works from this version. A title changed mid-work would leave the new video out of step. Before it pauses, it says what ListAI could still do for free.
-   - Cancel for a full refund until the team starts, about an hour.
-   - Two free rounds of changes within 7 days. We promise the benchmark, so fixing what we delivered costs nothing.
+3. **Actionable insights** that allow users to **customize** listing components themselves as needed.
+4. **Personalized recommendations** through **brand integration**.
+5. Users can submit listings for **Pro touch** updates, and easily provide instructions for required changes.
 
 ## Information architecture
 
@@ -179,9 +181,11 @@ More than 60% of sales on Amazon come from third-party independent sellers, the 
 
 ## Key design decision
 
-The business targets eCommerce sellers and brand owners, but success depends on recognizing that they are also responsible for their end users. Therefore, the experience must be structured and intuitive.
+We sell to eCommerce sellers and brand owners, but they answer to their own shoppers. A wrong detail on a listing reaches a real customer, so the experience must be structured and intuitive, and every decision traces back to what we learned in research.
 
 ### What stays manual, on purpose
+
+*From research: many sellers don't come from design or technical backgrounds, and they know their products better than any tool.*
 
 I didn't ask "what can we automate?" I asked "what would go wrong if we did?"
 
@@ -193,13 +197,17 @@ I didn't ask "what can we automate?" I asked "what would go wrong if we did?"
 
 ### Account Integration
 
+*From research: no existing tool connects to Amazon seller accounts, so uploads and updates are done by hand.*
+
 Direct account integration that automates catalog management, allowing sellers to update live listings or introduce new product lines with high-quality, compliant content.
 
-<Figure src="/work/ai-marketplace-listing/account-integration.webp" alt="Two entry points: optimise existing Amazon listings by importing from Amazon, or create new listings by uploading products" caption="Optimize product listings on Amazon, or create new product listings for Amazon." tone="dark" />
+<Figure src="/work/ai-marketplace-listing/account-integration.webp" alt="Two entry points: optimize existing Amazon listings by importing from Amazon, or create new listings by uploading products" caption="Optimize product listings on Amazon, or create new product listings for Amazon." tone="dark" />
 
 Sharing sales and stock data is optional. Brand owners worry their sales get compared with other sellers, or reach their listing staff. So it's never shared or compared with other sellers, it's visible to admins and managers only, and without it scores and stock still work. Sharing pays them back with which listings sell and whether a change worked.
 
 ### Score Mechanism
+
+*From research: no single view shows which listings are weak, or why, and no tool ranks listing performance.*
 
 Evaluating the readiness of product listings is challenging, as effective listing creation involves multiple nuanced factors — white BG images, lifestyle images, on-model imagery, comparison & size charts, product descriptions and A+ content (basic and premium), each with its own score weightage.
 
@@ -217,11 +225,15 @@ Points also depend on quality. An asset below Amazon's benchmark, say a main ima
 
 ### Brands Alignment
 
+*From research: sellers put sales first and branding second, and listings from the same brand often look and sound inconsistent.*
+
 Capturing the brand story is essential for defining the right brand essence, allowing the system to learn the brand's voice and tone and translate them into high-quality content that resonates with the target niche.
 
 <Figure src="/work/ai-marketplace-listing/brand-alignment.webp" fill alt="Brand setup screens: connect social and marketplace accounts, choose tone of voice, target audience and brand aesthetic" caption="Website link, social media and marketplace accounts, tone of voice, target audience and brand aesthetic." tone="dark" />
 
 ### Right Template
+
+*From research: A+ content is handled as a completely separate process.*
 
 Fetching the right data for A+ templates and populating it accurately is critical. Modular components are designed to highlight key product features and fit into both basic and premium template structures.
 
@@ -229,7 +241,20 @@ Fetching the right data for A+ templates and populating it accurately is critica
 
 <Figure src="/work/ai-marketplace-listing/module-editor.webp" alt="Module editor with fields for headline, subheadline, body text, image caption and bullet points" caption="Module editor" tone="dark" />
 
+### Pro touch
+
+*From research: sellers hire photographers, models and agencies for the hardest assets.*
+
+Some parts, like a product video or Premium A+, need people. Pro touch hands them to our team without making the listing feel locked or risky:
+
+- Our retouchers, copywriters and video editors work on the listing by hand and deliver it at the benchmark within 48 hours. It's the only part that costs credits.
+- Editing pauses until delivery, because the team works from this version. A title changed mid-work would leave the new video out of step. Before it pauses, it says what ListAI could still do for free.
+- Cancel for a full refund until the team starts, about an hour.
+- Two free rounds of changes within 7 days. We promise the benchmark, so fixing what we delivered costs nothing.
+
 ### Publishing
+
+*From research: updating a listing means repeating much of the process from scratch, and sellers can't predict how it will perform.*
 
 Everything before publishing is private and can be undone. Publishing is the moment the seller's real shop changes in front of real shoppers. If that moment feels risky, sellers stop at review and the whole system stalls.
 
@@ -257,6 +282,8 @@ What I didn't build, and why:
 
 ## Impact & Reflection
 
+On the live Dresma platform, May to November 2024.
+
 <Metrics
   items={[
     { value: "28% → 64%", label: "Activation Rate" },
@@ -266,3 +293,9 @@ What I didn't build, and why:
 />
 
 **Impact:** Improved activation and retention led to active user growth from 255 → 872.
+
+**Reflection:**
+
+- The hard part wasn't generating content. It was making sellers comfortable letting AI near their live listings.
+- Saying clearly what stays manual made the automated parts easier to trust.
+- Next, I'd measure the time from import to first publish, and how often sellers roll back a change.

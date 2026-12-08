@@ -18,6 +18,7 @@ export type Project = {
   link?: string; // live product
   hideHeroSummary?: boolean; // omit summary under the title on the case study page
   hideHeroCover?: boolean; // omit cover image on the case study page (still used on cards)
+  hideHeroHighlight?: boolean; // omit the metric card in the case study hero (still used on cards)
   figma?: string; // Figma file or prototype
   prototype?: string; // project page with the working prototype
 };
@@ -36,6 +37,7 @@ export const projects: Project[] = [
     timeline: "Feb 2024 – Feb 2025",
     team: "Founders, Product, Engineering, AI, Marketing, Sales",
     prototype: "/work/amazon-listing",
+    hideHeroHighlight: true,
     highlight: {
       value: "28% → 64%",
       label: "Activation rate",

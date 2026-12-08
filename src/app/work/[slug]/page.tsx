@@ -81,7 +81,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             )}
           </div>
           <div className="space-y-4">
-            {project.highlight && (
+            {project.highlight && !project.hideHeroHighlight && (
               <div className="rounded-3xl bg-brand/10 p-6">
                 <p className="font-serif text-3xl whitespace-nowrap text-brand sm:text-4xl">{project.highlight.value}</p>
                 <p className="mt-1 text-sm text-foreground/70">{project.highlight.label}</p>
