@@ -51,78 +51,74 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
   const impactId = sections.find((s) => s.text === project.highlight?.section)?.id;
 
   const facts = [
+    // Company, year and platform already sit above the title, so they aren't repeated here.
     { label: "Role", value: project.role },
-    { label: "Company", value: project.company },
-    { label: "Platform", value: project.platform },
     { label: "Timeline", value: project.timeline },
-    { label: "Team", value: project.team },
+    { label: "Collaboration", value: project.team },
   ].filter((f) => f.value);
+  // Facts on a 12-column grid: Role, Timeline and Collaboration, with Links pinned to the right.
+  const span: Record<string, string> = {
+    Role: "lg:col-span-4",
+    Timeline: "lg:col-span-3",
+    Collaboration: "lg:col-span-3",
+  };
 
   return (
-    <article>
+    <article className="cs-page">
       <header className="reveal mx-auto max-w-6xl px-6 pt-14">
         <Link href="/work" className="text-sm text-muted hover:text-foreground">
           ← All case studies
         </Link>
-        <div
-          className={`mt-10 grid gap-10 ${project.highlight ? "lg:grid-cols-[1.4fr_1fr] lg:items-end" : ""}`}
-        >
-          <div>
-            <p className="flex flex-wrap items-center gap-2 text-xs tracking-widest text-muted uppercase">
-              <span className="inline-flex items-center gap-1.5 text-brand">
-                <span className="size-1.5 rounded-full bg-brand" />
-                {project.company}
-              </span>
-              · {project.year} · {project.platform}
-            </p>
-            <h1 className="mt-5 font-serif text-4xl leading-[1.05] sm:text-6xl">{project.title}</h1>
-            {!project.hideHeroSummary && (
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{project.summary}</p>
-            )}
-          </div>
-          <div className="space-y-4">
-            {project.highlight && !project.hideHeroHighlight && (
-              <div className="rounded-3xl bg-brand/10 p-6">
-                <p className="font-serif text-3xl whitespace-nowrap text-brand sm:text-4xl">{project.highlight.value}</p>
-                <p className="mt-1 text-sm text-foreground/70">{project.highlight.label}</p>
-                {impactId && (
-                  <a
-                    href={`#${impactId}`}
-                    className="mt-4 inline-block text-sm text-foreground underline decoration-line underline-offset-4 transition-colors hover:decoration-foreground"
-                  >
-                    See the impact data ↓
-                  </a>
-                )}
-              </div>
-            )}
-            <div className="flex flex-wrap gap-2">
-              {project.tags.map((tag) => (
-                <span key={tag} className="rounded-full border border-line px-3 py-1 text-xs text-muted">
-                  {tag}
-                </span>
-              ))}
+        {/* Headline and intro run the full width on every case study. The key metric sits under the intro as one
+            plain line, not a card beside the title: a card squeezed long titles into 6–8 lines. */}
+        <div className="mt-10">
+          <p className="flex flex-wrap items-center gap-2 text-xs tracking-widest text-muted uppercase">
+            <span className="inline-flex items-center gap-1.5 text-brand">
+              <span className="size-1.5 rounded-full bg-brand" />
+              {project.company}
+            </span>
+            {project.headline && <span className="hidden sm:inline">· {project.shortTitle}</span>}
+            <span>· {project.year} · {project.platform}</span>
+          </p>
+          <h1 className="mt-5 font-serif text-4xl leading-[1.05] text-balance sm:text-6xl">{project.headline ?? project.title}</h1>
+          {!project.hideHeroSummary && (
+            <p className="mt-6 text-xl leading-[1.6] text-pretty text-foreground/75">{project.intro ?? project.summary}</p>
+          )}
+          {project.highlight && !project.hideHeroHighlight && (
+            <div className="mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+              <p className="font-serif text-3xl whitespace-nowrap text-brand sm:text-4xl">{project.highlight.value}</p>
+              <p className="text-base text-foreground/75">{project.highlight.label}</p>
+              {impactId && (
+                <a
+                  href={`#${impactId}`}
+                  className="text-base text-foreground underline decoration-line underline-offset-4 transition-colors hover:decoration-foreground"
+                >
+                  See the impact data ↓
+                </a>
+              )}
             </div>
-          </div>
+          )}
         </div>
 
-        <dl className="mt-12 grid gap-x-8 gap-y-6 rounded-3xl bg-surface p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-4">
+        {/* Facts as one slim line under the summary, not a box: role, time, team and links at a glance. */}
+        <dl className="mt-12 grid gap-x-10 gap-y-5 border-y border-line py-6 sm:grid-cols-2 lg:grid-cols-12">
           {facts.map((f) => (
-            <div key={f.label} className={f.label === "Team" ? "sm:col-span-2" : ""}>
+            <div key={f.label} className={span[f.label]}>
               <dt className="text-xs tracking-widest text-muted uppercase">{f.label}</dt>
-              <dd className="mt-1.5 text-sm leading-relaxed">{f.value}</dd>
+              <dd className="mt-1.5 text-[0.95rem] leading-relaxed">{f.value}</dd>
             </div>
           ))}
           {(project.link || project.figma || project.prototype) && (
-            <div className="sm:col-span-2">
+            <div className="lg:col-span-2 lg:justify-self-end">
               <dt className="text-xs tracking-widest text-muted uppercase">Links</dt>
-              <dd className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              <dd className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-[0.95rem]">
                 {project.link && (
                   <a href={project.link} target="_blank" rel="noreferrer" className="text-foreground underline decoration-line underline-offset-4 hover:decoration-foreground">
                     Web app ↗
                   </a>
                 )}
                 {project.prototype && (
-                  <a href={project.prototype} className="text-foreground underline decoration-line underline-offset-4 hover:decoration-foreground">
+                  <a href={project.prototype} className="font-medium whitespace-nowrap text-foreground underline decoration-line underline-offset-4 hover:decoration-foreground">
                     Working prototype →
                   </a>
                 )}
@@ -147,7 +143,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             <Toc items={sections} />
           </div>
         </aside>
-        <div className="cs-body min-w-0 max-w-3xl">
+        <div className="cs-body min-w-0">
           <Content />
         </div>
       </div>
@@ -155,11 +151,11 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       <nav aria-label="Next case study" className="mx-auto mt-32 max-w-6xl px-6">
         <Link
           href={`/work/${next.slug}`}
-          className="group grid gap-4 rounded-3xl bg-surface p-8 transition-colors hover:bg-[#ebe7df] sm:p-12"
+          className="group grid gap-4 rounded-lg bg-surface p-8 transition-colors hover:bg-[#e1e5eb] sm:p-12"
         >
           <p className="font-hand text-2xl text-brand">next case study</p>
           <p className="font-serif text-3xl leading-tight sm:text-5xl">
-            {next.title}{" "}
+            {next.cardTitle ?? next.title}{" "}
             <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
           </p>
           <p className="max-w-2xl text-muted">{next.summary}</p>

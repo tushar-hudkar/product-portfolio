@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Caveat, Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Geist, Geist_Mono, Mona_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -14,6 +14,15 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// The portfolio's own typeface (2026-12-08): clear, sharp and crisp, close to Dresma's Instrument Sans but its own.
+// Geist and Editor's Note stay loaded only for the project story pages that still use them (Fairmarq, Maayka, Amazon Listing labels).
+const monaSans = Mona_Sans({
+  variable: "--font-mona",
+  subsets: ["latin"],
+  axes: ["wdth"],
+  style: ["normal", "italic"],
 });
 
 const editorsNote = localFont({
@@ -51,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${editorsNote.variable} ${caveat.variable} h-full antialiased`}
+      className={`${monaSans.variable} ${geistSans.variable} ${geistMono.variable} ${editorsNote.variable} ${caveat.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
         <a

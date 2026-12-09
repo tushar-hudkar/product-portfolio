@@ -3,14 +3,14 @@
 // One 10s loop (SVG SMIL): dots travel from the sources to their own row in the output card.
 
 export const T = 10;
-export const INK = "#161514";
-export const MUTED = "#8a857d";
-export const LINE = "#ddd8ce";
+export const INK = "#15171c";
+export const MUTED = "#868b95";
+export const LINE = "#dde1e7";
 export const CARD = "#ffffff";
 export const GREEN = "#2fbf7f"; // the site's bright green (decorative accents in the diagram)
 const DEEP = "#0b0d0c";
-export const sans = { fontFamily: "var(--font-geist-sans), system-ui, sans-serif" };
-export const mono = { fontFamily: "var(--font-geist-mono), ui-monospace, monospace" };
+export const sans = { fontFamily: "var(--font-mona), system-ui, sans-serif" };
+export const mono = { fontFamily: "var(--font-mona), system-ui, sans-serif", fontVariantNumeric: "tabular-nums" as const };
 
 export const kt = (...secs: number[]) => secs.map((s) => Math.min(1, Math.max(0, s / T)).toFixed(3)).join(";");
 
@@ -63,10 +63,10 @@ export function Defs({ id, width }: { id: string; width: number }) {
         <rect width={width} height="560" fill={`url(#${id}-fade)`} />
       </mask>
       <filter id={`${id}-shadow`} x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#161514" floodOpacity="0.08" />
+        <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#15171c" floodOpacity="0.08" />
       </filter>
       <filter id={`${id}-soft`} x="-10%" y="-10%" width="120%" height="130%">
-        <feDropShadow dx="0" dy="3" stdDeviation="5" floodColor="#161514" floodOpacity="0.05" />
+        <feDropShadow dx="0" dy="3" stdDeviation="5" floodColor="#15171c" floodOpacity="0.05" />
       </filter>
       <radialGradient id={`${id}-engine`} cx="35%" cy="30%" r="80%">
         <stop offset="0%" stopColor="#1d2421" />

@@ -1,16 +1,20 @@
 @import "tailwindcss";
 
-/* Light-only theme: warm white, ink text, blue for actions, green for highlights.
-   The site's own green is a pair: --brand is deep on light backgrounds (4.8:1 on the warm white) and
-   brighter inside dark sections (see .dark-scope). Fairmarq keeps its own mint, #19c37d. */
+/* Light-only theme "Fog" (2026-12-09): a faint cool blue-grey, chosen to feel light and crisp, pair with the
+   black sections, and stay clearly apart from Dresma's warm stone. Ink text, blue for the Figma link, green for
+   highlights. Contrast on the background: text 16.6, muted 5.8, green 5.2 (4.8 on surface).
+   The site's own green is a pair: --brand is deep on light backgrounds and brighter inside dark sections
+   (see .dark-scope). Fairmarq keeps its own mint, #19c37d. */
 :root {
-  --background: #fbfaf7;
-  --foreground: #161514;
-  --muted: #6d6a64;
-  --line: #e5e1d9;
-  --surface: #f2efe9;
+  --background: #f5f6f8;
+  --foreground: #15171c;
+  --muted: #5b606b;
+  --line: #dde1e7;
+  --surface: #eaedf1;
+  /* Large decorative numbers only (section and project numbers), never for text people must read. */
+  --faint: #c3c8d1;
   --accent: #2f4bff;
-  --brand: #0d8050;
+  --brand: #0b7649;
   /* Header name (the logo) follows the brand green. */
   --wordmark: var(--brand);
   color-scheme: light;
@@ -24,15 +28,30 @@
   --color-surface: var(--surface);
   --color-accent: var(--accent);
   --color-brand: var(--brand);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-editors-note);
+  /* One typeface for the portfolio: Mona Sans, set three ways (2026-12-08). "serif" and "mono" keep their
+     names so existing classes still work: font-serif = headings, font-mono = small numbers and labels. */
+  --font-sans: var(--font-mona);
+  --font-mono: var(--font-mona);
+  --font-serif: var(--font-mona);
   --font-hand: var(--font-caveat);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Mona Sans, set three ways. In the base layer, so a weight or tracking class on the element still wins.
+   Headings ("font-serif"): heavier and a little tighter, at normal width. Everything else keeps the font's own spacing.
+   Labels and numbers ("font-mono"): even digits. */
+@layer base {
+  .font-serif {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 ::selection {
@@ -43,7 +62,8 @@ body {
 /* Opening line of a case study reads as a lead paragraph. */
 .cs-body > p:first-child {
   margin-top: 6rem;
-  font-family: var(--font-editors-note);
+  font-family: var(--font-mona);
+  font-weight: 500;
   font-size: 1.875rem;
   line-height: 1.25;
   color: var(--foreground);
@@ -57,15 +77,20 @@ body {
   counter-increment: section;
 }
 .cs-h2::before {
+  /* Small section number above the rule: orientation on mobile (no contents list there) without
+     repeating the contents list as a second, giant numbering. */
   content: counter(section, decimal-leading-zero);
   display: block;
-  margin-bottom: 0.75rem;
-  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--line);
-  font-family: var(--font-editors-note);
-  font-size: 3.5rem;
+  font-family: var(--font-mona);
+  font-weight: 500;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: #cfc9be;
+  color: var(--muted);
 }
 
 /* Dark sections (homepage hero) reuse the Fairmarq palette by re-pointing the theme variables.
@@ -200,9 +225,4 @@ body {
   .name-spot { transition: none; }
 }
 
-/* Homepage hero fills the window below the 65px header, with its content centred vertically.
-   Only on wide screens tall enough for it (short laptop windows and phones keep the normal padding),
-   and capped so very tall monitors don't get a cavernous hero. */
-@media (min-width: 1024px) and (min-height: 700px) {
-  .hero-full { min-height: min(calc(100svh - 65px), 1100px); }
-}
+

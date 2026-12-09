@@ -1,300 +1,247 @@
-Direct integration with Seller Central to update existing product listings or create new listings.
+## Problem
 
-## Objective
+<Lead>On Amazon, the listing is the shop. Keeping hundreds of them right was a manual job no seller could keep up with.</Lead>
 
-Build a web application that enables users to generate high-performing Amazon product listings, including infographics and A+ content, using generative AI.
+Images, A+ content and copy decide whether a shopper buys. They have to be redone whenever demand, seasons or Amazon's rules change.
 
-The goal is to streamline the end-to-end listing creation process while improving output quality and consistency.
-
-## My Role & Approach
-
-### Responsible
-
-Collaborated with founders and cross-functional teams including marketing, sales, and engineering. Responsible for:
-
-1. UX Research
-2. Market & Competitive Analysis
-3. Product Strategy & Feature Prioritization
-4. Information Architecture
-5. Interaction Design & Prototyping
-
-### Approach
-
-1. Led cross-functional design discussions across Product, Engineering, and AI teams.
-2. Facilitated stakeholder workshops to align business goals, user needs, and technical feasibility.
-3. Conducted user interviews and synthesized insights to shape the information architecture and user experience.
-4. Defined success metrics to measure product adoption, engagement, and business impact.
-
-## ICPs
-
-### Target Group
-
-Targeted at brands operating with manual processes and small sellers aiming to build an online presence for their products.
-
-<Cards>
-  <Card title="Brand Owners and Founders">Seeking to elevate their product presence.</Card>
-  <Card title="eCommerce Managers">Handling marketplace and D2C operations.</Card>
-  <Card title="Marketing Managers">Orchestrating brand campaigns and engagement.</Card>
-  <Card title="eCommerce Sellers">Looking to optimize content and streamline workflows.</Card>
-</Cards>
-
-### Pain Points
-
-As market trends evolve, demand fluctuates and supply chains are impacted. To manage these demand–supply dynamics, sellers need a robust system that improves product visibility and efficiently highlights key product features.
-
-Seller pain points intensify even when updating existing listings, as repeating the same manual steps is neither easy nor consistent. Automating this workflow provides meaningful relief and efficiency gains.
-
-### Common challenges faced by users
-
-<Cards cols={3}>
-  <Card title="Strategic & Creative Challenges">Inconsistent brand visual identity and difficulty differentiating from competitors.</Card>
-  <Card title="Operational Challenges">Coordination issues within the team, because it's a time-consuming process.</Card>
-  <Card title="Technical Challenges">Limited understanding of platform-specific requirements and expensive tools.</Card>
-</Cards>
-
-## Business Challenges & Trade-offs
-
-### Problem Definition
+Sellers did this by hand. Each asset type had its own workflow, people and tools, and updating an existing listing meant repeating most of the work from scratch. Across dozens or hundreds of listings, it was slow, inconsistent and expensive.
 
 <Callout label="How might we">
-  How might we enable sellers to create marketplace-ready listings through a unified AI-assisted workflow while maintaining brand consistency and reducing operational effort?
+  How might we enable sellers to create marketplace‑ready listings through a unified AI‑assisted workflow while maintaining brand consistency and reducing operational effort?
 </Callout>
 
-After the "How might we", these four became the test for every decision:
+## Research
+
+<Lead>I studied who does listing work, how they do it today, and what the tools around them offered.</Lead>
+
+I ran user interviews and stakeholder workshops with the founders, marketing, sales and engineering, to weigh seller needs against business goals and technical feasibility.
+
+### Who does the work
+
+Brands still working manually, and small sellers building an online presence.
+
+<Cards>
+  <Card title="Brand owners and founders">Seeking to elevate their product presence.</Card>
+  <Card title="eCommerce managers">Handling marketplace and D2C operations.</Card>
+  <Card title="Marketing managers">Orchestrating brand campaigns and engagement.</Card>
+  <Card title="eCommerce sellers">Looking to optimize content and streamline workflows.</Card>
+</Cards>
+
+### The market
+
+More than 60% of Amazon's sales come from third-party sellers, most of them small and medium businesses. As of late 2024, Amazon India reports more than 12 million digitized MSMEs and over 1.6 million active sellers.
+
+### What existing tools offered
+
+- **No unified platform** that could produce even a basic complete listing in one place.
+- **Not built for eCommerce.** Most focused on social media, lifestyle and model images.
+- **No Amazon integration,** so uploads and updates stayed manual.
+- **No performance analysis** to rank or evaluate listings.
+- **High cost** for small sellers, and still time-consuming.
+
+## Insights
+
+<Lead>Four findings shaped everything that followed. Each one became a design decision.</Lead>
+
+<Insight n={1} title="Updating a listing costs as much as creating one" to="Connecting the Amazon account" href="#connect">
+  Assets lived in folders and CSV files, and uploads were manual. Updating a listing meant repeating most of the process instead of building on what was already live. So the product had to start from the live listing, not from a blank page.
+</Insight>
+
+<Insight n={2} title="No one could see which listings were weak, or why" to="A score out of 97" href="#score">
+  Sellers relied on Amazon's own analytics and compared each listing with Amazon's guidelines, mostly from memory. No tool ranked listings. So the product had to show the whole catalog at once, and explain every gap.
+</Insight>
+
+<Insight n={3} title="Sellers know their products, not design" to="What stays with the seller" href="#manual">
+  Many sellers don't come from design or technical backgrounds, and have no time for competitor research. But they know fabric, care and what a product is made for better than any tool. So the AI should do the design work, and ask the seller for the facts.
+</Insight>
+
+<Insight n={4} title="The hardest assets still need people" to="Pro touch" href="#pro-touch">
+  Sellers hired photographers and models for lifestyle and on-model shoots, and agencies for the rest. Some of it, like a product video or Premium A+, still needs people. So the product had to hand that work to a team, without breaking the flow.
+</Insight>
+
+One thing sat behind all four: **sales come first, and branding comes second.** Seller Central, fulfillment and payments take most of their time. Anything we built had to save time on day one, and capture the brand once instead of asking for it on every listing.
+
+## Opportunity
+
+<Lead>Sellers didn't lack effort or product knowledge. They lacked one place that knew what a good listing needs, could see the whole catalog, and could act on it without starting over.</Lead>
+
+The goals:
+
+1. End-to-end listing generation in a single workflow.
+2. Less effort and time to create and update listings.
+3. Better output, with insights a seller can act on.
+
+## Strategy
+
+<Lead>Two entry points for two kinds of seller, five things to build first, and four tests for every decision.</Lead>
+
+### Two kinds of seller
+
+Not every seller is at the same stage. Some have no brand guidelines; others run consistent, data-driven brands. The four roles fall into two groups:
+
+<Cards>
+  <Card title="New brands and sellers">
+    Preparing to list on Amazon. Some have brand guidelines; others need help building their branding from scratch.
+  </Card>
+  <Card title="Existing brands on Amazon">
+    Already selling. Some manage their catalog in-house; others work with agencies.
+  </Card>
+</Cards>
+
+New sellers are the easiest to onboard, because they're just starting. Established brands bring the most data, which makes their listings easier to understand and improve, but switching from another tool takes more effort. So the product has two doors: **improve listings already on Amazon**, or **create new ones**.
+
+### What we built first
+
+1. **Seller Central integration,** to import the catalog and push updates back.
+2. **A listing score** that ranks every listing and explains it.
+3. **ListAI,** the free AI that writes copy, retouches photos and creates lifestyle views, infographics and Basic A+.
+4. **Brand setup,** captured once: voice, tone, audience and aesthetic.
+5. **Pro touch,** our team of retouchers, copywriters and video editors, for credits.
+
+### Four tests for every decision
 
 1. **Work at catalog scale.** One action should improve many listings, not one.
 2. **Explain itself.** The seller should be able to say why a listing scores what it does, and what would raise it.
 3. **Leave decisions with the seller.** Nothing goes to Amazon without their approval, and they can take it back.
 4. **Show whether it worked.** Effort should end in a result the seller can see in sales, not only in a score.
 
-### Business constraints
+### Constraints
 
-- **High System Latency:** Generating a complete listing required multiple AI models, validation checks, and data sources to work together, increasing processing time and delaying content delivery.
-- **No real-time collaboration:** There was no real-time feedback or chat system, which slowed communication and decision-making.
-- **Lack of Performance Visibility:** Sellers cannot predict listing performance before publishing, making optimization largely trial-and-error.
-
-How the design answered them:
-
-- **Latency:** imports and generation run in the background. Listings arrive one by one, and scores appear only when the import ends, so no one waits on an empty screen or acts on a half-made score.
-- **Collaboration:** reviews and change requests stay on the listing itself. Every change waits in review beside the live version, and Pro touch changes are asked for with instructions on the listing, not over email.
-- **Performance visibility:** before anything is published, the score shows what a listing is missing and what each fix adds. After it goes live, Insights shows whether sales moved.
-
-## Research Insights
-
-### Market Research
-
-The market is large and presents multiple opportunities for observation and analysis.
-
-Small and medium businesses (SMBs), which include micro and small sellers, contribute significantly to the marketplace. More than 60% of sales on Amazon generally come from third-party independent sellers, the majority of whom are small and medium-sized enterprises.
-
-According to Amazon India's own reports, as of late 2024, Amazon has digitized over 12 million micro, small, and medium enterprises, with more than 1.6 million sellers actively offering products on Amazon India.
-
-### SME Branding Maturity Levels
-
-- **Unstructured:** No formal brand guidelines; listings are generic and inconsistent.
-- **Basic Branding:** Use of logos and labels; products are listed with standard content and basic A+ templates.
-- **Structured:** Clear brand guidelines are followed, with the use of customized A+ modules and consistent visual identity.
-- **Data-Driven:** In addition to strong branding, sellers leverage analytics and AI to ensure consistency and deliver personalized A+ content.
-
-### Competition research
-
-1. **No Unified Platform:** There is no single platform capable of generating a complete (at least basic) product listing in one place.
-2. **Lack of eCommerce Focus:** Most tools primarily focus on social media images, lifestyle and model imagery rather than end-to-end eCommerce listing needs.
-3. **No Amazon Integration:** There is no direct integration with Amazon seller accounts, resulting in reliance on manual processes.
-4. **No Listing Performance Analysis:** Existing solutions lack a ranking or analytics system to evaluate listing performance.
-5. **High Cost and Inefficiency:** Pricing is often high, making these tools less accessible for small sellers, and the overall process remains time-consuming.
-
-## Opportunities and gaps
-
-### How do sellers manage digital assets?
-
-1. Build an in-house team or hire an agency to get things done.
-2. Sellers follow separate, custom workflows for each asset type.
-   - A+ content creation is handled as a completely separate process.
-   - Hire professional photographers and models for lifestyle and on-model shoots.
-3. Assets are managed using folder systems and CSV formats across cloud storage or internal tools, with uploading and updates handled manually.
-4. Updating an existing listing requires repeating much of the process from scratch, rather than building on existing assets.
-5. Sellers rely heavily on Amazon's native analytics, with limited ability to derive deeper insights or optimize listings proactively.
-6. No single view shows which listings are weak, or why. Sellers open each listing and compare it with Amazon's guidelines, mostly from memory.
-
-### Why do they operate this way?
-
-1. Sellers prioritize managing their Amazon Seller Central accounts, including compliance, fulfillment, and payments.
-2. While managing large inventories, sellers focus heavily on running operations efficiently.
-3. Driving sales is the priority, while branding often comes second.
-4. Sellers understand their products well but don't have enough time for competitor research.
-5. Many sellers do not come from design or technical backgrounds.
-
-### How should it be?
-
-1. Ensure consistency in branding and communication to build trust, convey value, and improve discoverability.
-2. Develop a clear understanding of the target segment (including demographics and cultural context) and the market.
-3. Follow Amazon image guidelines, including size, background color, and margin requirements.
-
-## Product Vision
-
-<Figure src="/work/ai-marketplace-listing/intent-to-publish.webp" hideOnMobile alt="Diagram of the end-to-end flow from seller intent to a published Amazon listing" caption="From Intent to Publish — an AI-powered workflow that turns seller intent into high-performing Amazon listings." tone="light" />
-
-### Goals
-
-1. Enable end-to-end listing generation within a single workflow.
-2. Reduce effort and time required to create Amazon listings.
-3. Improve output and provide actionable insights on listing effectiveness.
-
-## Design Approach
-
-### Defining the ICP / Target Group
-
-The roles above fall into two groups, depending on where they are on Amazon today.
-
-<Cards>
-  <Card title="New Brands / Sellers">
-    Those in the initial phase of their business journey, preparing to list on Amazon.
-
-    - Some have already created brand guidelines.
-    - Others need support in creating their branding from scratch.
-  </Card>
-  <Card title="Existing Brands / Sellers on Amazon">
-    Those who have already established their presence on Amazon.
-
-    - Some manage their catalog internally (in-house team).
-    - Others work with external agencies to manage their listings and digital assets.
-  </Card>
-</Cards>
-
-### Hypothesis
-
-1. **New sellers (who need branding support):** This is the ideal stage to onboard them with a fresh approach and clear context, as they are just beginning their journey on Amazon.
-2. **Established brands (already listed on Amazon):** These sellers have access to significant data, making it easier to understand their business and optimize listings. However, if they are already using another solution, onboarding them may require additional effort.
-
-### Key features
-
-1. Integrate with **Amazon Seller Central** to import catalog and push updates back seamlessly.
-2. A **score mechanism** as a Product Listing Analyzer that evaluates listing performance as a ranking or score.
-3. **Actionable insights** that allow users to **customize** listing components themselves as needed.
-4. **Personalized recommendations** through **brand integration**.
-5. Users can submit listings for **Pro touch** updates, and easily provide instructions for required changes.
+- **Latency.** A complete listing needs several AI models, checks and data sources. So imports and generation run in the background, and scores appear only when the import ends.
+- **No real-time collaboration.** So reviews and change requests stay on the listing itself, beside the live version.
+- **No performance visibility before publishing.** So the score shows what's missing and what each fix adds, and Insights shows whether sales moved after.
 
 ## Information architecture
 
-<Figure src="/work/ai-marketplace-listing/information-architecture.webp" alt="Information architecture covering onboarding, brand setup, marketplace integration, import and sync, ranking, recommendations, templates, validation and quality checks" caption="Onboarding & Access, Brand Setup, Marketplace Integration, Import & Sync, Product Ranking, Recommendations, Template Creation, Content Validation, Data Visualization & Validation, Quality Check Analysis and Brand Validation systems." tone="dark" />
+<Lead>The structure follows a listing's life: set up once, bring the catalog in, see what's weak, improve it, check it, publish.</Lead>
 
-## Key design decision
-
-We sell to eCommerce sellers and brand owners, but they answer to their own shoppers. A wrong detail on a listing reaches a real customer, so the experience must be structured and intuitive, and every decision traces back to what we learned in research.
-
-### What stays manual, on purpose
-
-*From research: many sellers don't come from design or technical backgrounds, and they know their products better than any tool.*
-
-I didn't ask "what can we automate?" I asked "what would go wrong if we did?"
-
-- **Product angles:** AI could draw a pocket that doesn't exist. Angles come from the seller's own photos.
-- **Facts only the seller knows:** fabric, care, what it's made for. The system asks. It never guesses.
-- **Claims that need proof:** "Anti-bacterial" needs a lab report. The seller rewords it or attaches one.
-- **A category ListAI isn't sure about:** below an 80% match, the seller picks from the two likeliest.
-- **Approving and publishing:** always the seller.
-
-### Account Integration
-
-*From research: no existing tool connects to Amazon seller accounts, so uploads and updates are done by hand.*
-
-Direct account integration that automates catalog management, allowing sellers to update live listings or introduce new product lines with high-quality, compliant content.
-
-<Figure src="/work/ai-marketplace-listing/account-integration.webp" alt="Two entry points: optimize existing Amazon listings by importing from Amazon, or create new listings by uploading products" caption="Optimize product listings on Amazon, or create new product listings for Amazon." tone="dark" />
-
-Sharing sales and stock data is optional. Brand owners worry their sales get compared with other sellers, or reach their listing staff. So it's never shared or compared with other sellers, it's visible to admins and managers only, and without it scores and stock still work. Sharing pays them back with which listings sell and whether a change worked.
-
-### Score Mechanism
-
-*From research: no single view shows which listings are weak, or why, and no tool ranks listing performance.*
-
-Evaluating the readiness of product listings is challenging, as effective listing creation involves multiple nuanced factors — white BG images, lifestyle images, on-model imagery, comparison & size charts, product descriptions and A+ content (basic and premium), each with its own score weightage.
-
-An effective product page involves many nuances, including detailed A+ content, high-engagement infographics, and comprehensive product descriptions. A scoring mechanism simplifies listing evaluation and helps measure success.
-
-<Figure src="/work/ai-marketplace-listing/score-mechanism.webp" alt="Listing score breakdown with weighted components such as lifestyle images, on-model imagery, comparison charts and A+ content" tone="dark" />
-
-**Why 97, and not 100?** No listing is ever perfect. Amazon changes its rules, shoppers change what they search for, a new season needs new photos. 97 says "this meets the benchmark" and still leaves a reason to keep going. A 100 would say "done", and a listing is never done.
-
-Points also depend on quality. An asset below Amazon's benchmark, say a main image whose background isn't pure white, loses points and the listing says why. The same rules price Pro touch, so points and credits always agree.
-
-**Three honest targets on every listing.** Free ListAI plus the seller's own photos already reaches the High band. Pro touch is the step from good to the benchmark, not the price of looking acceptable, so the catalog never looks like it's failing for not paying. For example, the Faux Leather Biker Jacket: 5 on Amazon today, 67 with ListAI for free, 77 with the seller's photos, 97 with Pro touch.
-
-**The catalog score counts only what's live.** It's the average of listings live on Amazon. Drafts and approved changes count once they go live, so the score always matches what shoppers see.
-
-### Brands Alignment
-
-*From research: sellers put sales first and branding second, and listings from the same brand often look and sound inconsistent.*
-
-Capturing the brand story is essential for defining the right brand essence, allowing the system to learn the brand's voice and tone and translate them into high-quality content that resonates with the target niche.
-
-<Figure src="/work/ai-marketplace-listing/brand-alignment.webp" fill alt="Brand setup screens: connect social and marketplace accounts, choose tone of voice, target audience and brand aesthetic" caption="Website link, social media and marketplace accounts, tone of voice, target audience and brand aesthetic." tone="dark" />
-
-### Right Template
-
-*From research: A+ content is handled as a completely separate process.*
-
-Fetching the right data for A+ templates and populating it accurately is critical. Modular components are designed to highlight key product features and fit into both basic and premium template structures.
-
-<Figure src="/work/ai-marketplace-listing/template-library.webp" alt="A+ module library showing standard comparison chart and single image with sidebar modules" caption="A+ modules" tone="dark" />
-
-<Figure src="/work/ai-marketplace-listing/module-editor.webp" alt="Module editor with fields for headline, subheadline, body text, image caption and bullet points" caption="Module editor" tone="dark" />
-
-### Pro touch
-
-*From research: sellers hire photographers, models and agencies for the hardest assets.*
-
-Some parts, like a product video or Premium A+, need people. Pro touch hands them to our team without making the listing feel locked or risky:
-
-- Our retouchers, copywriters and video editors work on the listing by hand and deliver it at the benchmark within 48 hours. It's the only part that costs credits.
-- Editing pauses until delivery, because the team works from this version. A title changed mid-work would leave the new video out of step. Before it pauses, it says what ListAI could still do for free.
-- Cancel for a full refund until the team starts, about an hour.
-- Two free rounds of changes within 7 days. We promise the benchmark, so fixing what we delivered costs nothing.
-
-### Publishing
-
-*From research: updating a listing means repeating much of the process from scratch, and sellers can't predict how it will perform.*
-
-Everything before publishing is private and can be undone. Publishing is the moment the seller's real shop changes in front of real shoppers. If that moment feels risky, sellers stop at review and the whole system stalls.
-
-- **One publish for everything approved.** Every change passes the same check, whoever made it, and Amazon updates once.
-- **Now, or at 2:00 AM off-peak.** Amazon re-processes every update. At night, listings don't reindex during selling hours.
-- **30 days to roll back.** The current versions are saved before anything goes live. Rolling back keeps the work, so it can be published again later.
-- **An extra check only where it matters.** A claim that can hurt the whole account, like "anti-bacterial", gets its own step before publishing: use safe wording, attach a lab report, or keep it. Keeping it never blocks.
-- **One page to fix a rejection.** A rejection is about one listing, so it's fixed and resubmitted on that listing's page, with plain reasons and before and after.
-
-What I didn't build, and why:
-
-- **A publish button on every row:** 24 more buttons on the list, and listings updated on Amazon one at a time, all day.
-- **Publishing from the product page:** two places to publish means two versions of the same check that can drift apart.
-- **A warning on every listing before publishing:** more to read at the moment of approval, for problems that mostly can't be predicted.
-
-**The trade-off I accepted:** a seller with one urgent listing walks back to Amazon Listing to publish it. That's one click, in exchange for one place, one set of rules and one round of updates on Amazon.
-
-## Outcomes and Value
-
-- Reduced operational costs and manual effort through automation.
-- Users understand what data will be used and how it impacts product listings.
-- Generate model and lifestyle images without hiring models or studios, saving costs and logistical effort.
-- The platform makes it easier for users to scale their business and adapt to new demographics.
-- A data-driven approach for predictive decision-making in product catalog updates.
-
-## Impact & Reflection
-
-On the live Dresma platform, May to November 2024.
-
-<Metrics
+<Stages
   items={[
-    { value: "28% → 64%", label: "Activation Rate" },
-    { value: "25% → 46%", label: "Retention Rate" },
-    { value: "75% → 54%", label: "Churn Rate" },
+    { t: "Set up", s: ["Onboarding and access", "Brand setup"] },
+    { t: "Bring in", s: ["Marketplace integration", "Import and sync"] },
+    { t: "See", s: ["Listing score and ranking", "Data visualization"] },
+    { t: "Improve", s: ["Recommendations", "Templates"] },
+    { t: "Check", s: ["Content validation", "Quality checks", "Brand validation"] },
+    { t: "Publish", s: ["Approve", "Push to Amazon"] },
   ]}
 />
 
-**Impact:** Improved activation and retention led to active user growth from 255 → 872.
+The first two stages happen once. The last four repeat whenever Amazon, the season or the product changes.
 
-**Reflection:**
+## Design exploration and iterations
+
+<Lead>It took three versions. Each one closed the gaps the one before it left open.</Lead>
+
+### V1: Separate workflows
+
+The process was fragmented. Sellers went through a separate, linear workflow for each asset, then arranged the listing by hand.
+
+### V2: One platform, still manual
+
+We brought every asset into one unified system, but it still depended largely on manual work:
+
+- **No account integration.** Listings came in and went out as CSV files, so we could only map and score listings that existed on Dresma, not the ones live on Amazon.
+- **No catalog insights.** Sellers couldn't see how their catalog was doing as a whole.
+- **Instructions weren't tied to a listing.** The system wasn't designed to map a seller's instructions to the right listing.
+- **Sending a listing back was hard.** Sellers couldn't pick what to keep and what to improve, so everything depended on how they wrote the instructions. The system also treated it as a new project. It didn't recognise the existing listing, so it ended up with two listings of the same product, and had to find and merge them. That added steps, caused errors and delayed delivery.
+
+The last two were system constraints as much as design gaps.
+
+### V3: Connected to Amazon
+
+- **CSV files** → account integration that imports and scores the live Amazon catalog.
+- **No catalog insights** → a catalog score, and Insights after publishing.
+- **Instructions** → given on the listing itself, for the part they're about.
+- **Sending back** → a change is requested on the exact part of the same listing. Only that part pauses, the rest stays as it is, and no second listing is created.
+
+## Design decisions
+
+<Lead>A wrong detail on a listing reaches a real shopper. Each decision traces back to an insight or a test.</Lead>
+
+<Decision n={1} id="connect" title="Connecting the Amazon account">
+  <Row label="Question">How do listings come in, and how do changes go back?</Row>
+  <Row label="Options">
+    - CSV import and export, as in V2.
+    - A direct connection to Seller Central.
+  </Row>
+  <Row label="Chose">A direct connection. Sellers improve what's live, or add new products, with no files. Sharing sales and stock data is optional: brand owners worry their sales get compared with other sellers, or reach their listing staff. So it's never shared or compared, only admins and managers see it, and scores and stock work without it.</Row>
+  <Row label="Trade-off">Without sales data, a seller sees less: not which listings sell, or whether a change worked. So sharing is offered for what it pays back, never required.</Row>
+  <Row label="Why">[Insight 1](#insight-1) and [test 3](#four-tests-for-every-decision).</Row>
+</Decision>
+
+<Decision n={2} id="score" title="A score out of 97">
+  <Row label="Question">How does a seller see which listings are weak, why, and what to do next?</Row>
+  <Row label="Options">
+    - A score out of 100.
+    - A score out of 97, the benchmark.
+  </Row>
+  <Row label="Chose">97. Amazon changes its rules, shoppers change what they search for, a new season needs new photos. 97 says “this meets the benchmark” and still leaves a reason to keep going. A 100 would say “done”, and a listing is never done. Every point comes from a rule the seller can read, and every missing point comes with a way to earn it. The full breakdown is on the [project page](/work/amazon-listing#score).</Row>
+  <Row label="Also">
+    - **Three honest targets.** Free ListAI plus the seller's own photos already gets a listing to a high score. Pro touch is the step from good to the benchmark, not the price of looking acceptable. The Faux Leather Biker Jacket: 5 on Amazon today, 67 with ListAI for free, 77 with the seller's photos, 97 with Pro touch.
+    - **Only what's live counts.** The catalog score is the average of listings live on Amazon, so it always matches what shoppers see.
+  </Row>
+  <Row label="Why">[Insight 2](#insight-2) and [test 2](#four-tests-for-every-decision).</Row>
+</Decision>
+
+<Decision n={3} id="manual" title="What stays with the seller">
+  <Row label="Question">What should AI do, and what should stay with the seller? I didn’t ask “what can we automate?” I asked “what would go wrong if we did?”</Row>
+  <Row label="Chose">
+    - **Product angles:** AI could draw a pocket that doesn't exist. Angles come from the seller's own photos.
+    - **Facts only the seller knows:** fabric, care, what it's made for. The system asks. It never guesses.
+    - **Claims that need proof:** “Anti-bacterial” needs a lab report. The seller rewords it or attaches one.
+    - **A category ListAI isn't sure about:** below an 80% match, the seller picks from the two likeliest.
+    - **Approving and publishing:** always the seller.
+  </Row>
+  <Row label="Trade-off">The seller does a little more: photos, a few answers, every approval. In return, no invented detail reaches a shopper, and the automated parts are easier to trust.</Row>
+  <Row label="Why">[Insight 3](#insight-3) and [test 3](#four-tests-for-every-decision).</Row>
+</Decision>
+
+<Decision n={4} id="pro-touch" title="Pro touch">
+  <Row label="Question">How do we hand work to people without the listing feeling locked or risky?</Row>
+  <Row label="Chose">
+    - Delivered at the benchmark within 48 hours. It's the only part that costs credits.
+    - Cancel for a full refund until the team starts, about an hour.
+    - Two free rounds of changes within 7 days. We promise the benchmark, so fixing what we delivered costs nothing.
+  </Row>
+  <Row label="Trade-off">Editing pauses until delivery, because the team works from this version. A title changed mid-work would leave the new video out of step. Before it pauses, it says what ListAI could still do for free.</Row>
+  <Row label="Why">[Insight 4](#insight-4).</Row>
+</Decision>
+
+<Decision n={5} id="publishing" title="One place to publish">
+  <Row label="Question">Publishing changes the seller's real shop in front of real shoppers. If that moment feels risky, sellers stop at review and the whole system stalls. How do we make it safe?</Row>
+  <Row label="Options">
+    - A publish button on every row: 24 more buttons, and Amazon updated one listing at a time, all day.
+    - Publishing from the product page too: two places to publish means two versions of the same check that can drift apart.
+    - One publish for everything approved.
+  </Row>
+  <Row label="Chose">
+    - **One publish for everything approved.** Every change passes the same check, and Amazon updates once.
+    - **Now, or at 2:00 AM off-peak,** so listings don't reindex during selling hours.
+    - **30 days to roll back.** Rolling back keeps the work, so it can be published again later.
+    - **An extra check only where it matters.** A claim like “anti-bacterial” gets its own step: safe wording, a lab report, or keep it. Keeping it never blocks.
+    - **One page to fix a rejection,** with plain reasons and before and after.
+  </Row>
+  <Row label="Trade-off">A seller with one urgent listing goes back to Amazon Listing to publish it. One extra click, in exchange for one place, one set of rules and one round of updates on Amazon.</Row>
+  <Row label="Why">[Tests 1 and 3](#four-tests-for-every-decision).</Row>
+</Decision>
+
+## Impact
+
+<Lead>On the live Dresma platform, May to November 2024, better activation and retention grew active users from 255 to 872.</Lead>
+
+<Metrics
+  items={[
+    { value: "28% → 64%", label: "Activation rate" },
+    { value: "25% → 46%", label: "Retention rate" },
+    { value: "75% → 54%", label: "Churn rate" },
+  ]}
+/>
+
+- Less operational cost and manual effort.
+- Model and lifestyle images without hiring models or studios.
+- Sellers understand what data is used and how it affects their listings.
+
+### Reflection
 
 - The hard part wasn't generating content. It was making sellers comfortable letting AI near their live listings.
 - Saying clearly what stays manual made the automated parts easier to trust.

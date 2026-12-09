@@ -4,9 +4,8 @@ import { pageMetadata } from "@/lib/metadata";
 import { companies, site } from "@/lib/site";
 import { ProcessSteps } from "@/components/process-steps";
 import { TwinkleSquares } from "@/components/twinkle-squares";
-import { FairmarqFeature } from "@/components/fairmarq-feature";
 import { CaseStudies } from "@/components/case-studies/case-studies";
-import { LinkedInIcon, MailIcon } from "@/components/icons";
+import { ProjectsShowcase } from "@/components/projects-showcase";
 
 export const metadata: Metadata = pageMetadata({ description: site.description, path: "/" });
 
@@ -30,15 +29,16 @@ export default function Home() {
   return (
     <>
       {/* Hero: dark, in the Fairmarq palette, over a slowly twinkling square-dot field.
-          On laptop/desktop screens that are tall enough it fills the window below the header (.hero-full). */}
-      <section data-dark-hero className="hero-full dark-scope relative isolate flex items-center overflow-hidden bg-background text-foreground">
+          Sized by its content, not the window, so the next section shows at the bottom of a laptop screen.
+          Contact and LinkedIn live in the header and footer, so the hero ends on the intro. */}
+      <section data-dark-hero className="dark-scope relative isolate flex items-center overflow-hidden bg-background text-foreground">
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           <TwinkleSquares />
         </div>
-        <div className="mx-auto grid w-full max-w-6xl gap-14 px-6 pt-16 pb-24 sm:pt-24 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-20">
+        <div className="mx-auto grid w-full max-w-6xl gap-14 px-6 pt-14 pb-16 sm:pt-20 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-20">
           <div className="reveal">
             <p className="-rotate-2 font-hand text-3xl text-brand">Hi, I&apos;m Tushar Hudkar.</p>
-            <h1 className="mt-6 font-serif text-5xl leading-[1.02] tracking-tight sm:text-7xl">
+            <h1 className="mt-6 font-serif text-[2.5rem] leading-[1.06] tracking-tight sm:text-[3.25rem]">
               I design products people <em className="text-brand">understand</em> — and systems
               that&nbsp;last.
             </h1>
@@ -49,22 +49,6 @@ export default function Home() {
               and B2C products into experiences that drive real outcomes. I integrate AI into my
               process and continuously evolve how I design.
             </p>
-            <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3">
-              <a
-                href={`mailto:${site.email}`}
-                className="inline-flex items-center gap-2 text-sm text-muted decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:underline"
-              >
-                <MailIcon /> Contact
-              </a>
-              <a
-                href={site.linkedin || "#"}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-sm text-muted decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:underline"
-              >
-                <LinkedInIcon /> LinkedIn
-              </a>
-            </div>
           </div>
           <div className="reveal [animation-delay:150ms]">
             <ProcessSteps />
@@ -72,11 +56,11 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Projects with working prototypes, peeking in under the hero */}
+      <ProjectsShowcase />
+
       {/* Case studies */}
       <CaseStudies />
-
-      {/* Fairmarq: self-initiated project */}
-      <FairmarqFeature />
 
       {/* Previously worked with: small and centred. Logos are drawn a step smaller here. */}
       <section aria-labelledby="clients" className="mx-auto mt-20 max-w-6xl px-6">

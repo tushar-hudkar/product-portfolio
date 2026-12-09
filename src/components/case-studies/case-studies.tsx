@@ -80,7 +80,7 @@ const visuals: Record<
         screens={STUDIO.screens}
         alt={STUDIO.alt}
         href="/work/design-studio"
-        className="mx-auto w-full max-w-[540px] shadow-[0_18px_40px_-30px_rgba(22,21,20,0.18)] lg:w-[620px] lg:max-w-none lg:rounded-none lg:rounded-tl-[14px] lg:border-r-0 lg:border-b-0 lg:shadow-none"
+        className="mx-auto w-full max-w-[540px] shadow-[0_18px_40px_-30px_rgba(22,21,20,0.18)] lg:w-[620px] lg:max-w-none lg:rounded-none lg:rounded-tl-lg lg:border-r-0 lg:border-b-0 lg:shadow-none"
       />
     ),
     place: "right",
@@ -99,14 +99,12 @@ function Meta({ p, extra }: { p: Project; extra?: string }) {
   );
 }
 
-function Title({ p, large }: { p: Project; large?: boolean }) {
+function Title({ p }: { p: Project }) {
   return (
     <h3
-      // Editor's Note (the hero's serif). Only Regular is loaded, so emphasis comes from size, not weight.
+      // Same size and weight as the project card names above (30px semibold), so the homepage has one card-title style.
       // Normal wrapping: lines fill the available width and break where the screen size makes them.
-      className={`mt-3 font-serif font-normal tracking-tight ${
-        large ? "text-[1.75rem] leading-[1.12] sm:text-[2.5rem] sm:leading-[1.08]" : "text-[1.75rem] leading-[1.12] sm:text-[2.25rem] sm:leading-[1.1]"
-      }`}
+      className="mt-3 text-2xl leading-tight font-semibold tracking-tight sm:text-3xl"
     >
       {/* Homepage cards use the shorter title when there is one; case study pages keep the full one.
           The title links to the case study too; hovering it darkens the CTA underline like the visual does. */}
@@ -171,7 +169,7 @@ function Details({ p }: { p: Project }) {
 // On hover it takes the live site's row tint, and hovering the visual or the title darkens the CTA underline and nudges its arrow.
 const ITEM = "mx-auto max-w-6xl px-6";
 const BOX =
-  "rounded-3xl border border-line p-6 sm:p-8 transition-colors duration-300 sm:hover:bg-surface/70 [&:has(.cs-visual:hover)_.cs-cta]:decoration-foreground [&:has(.cs-title:hover)_.cs-cta]:decoration-foreground [&:has(.cs-title:hover)_.cs-arrow]:translate-x-1 [&:has(.cs-visual:hover)_.cs-arrow]:translate-x-1";
+  "rounded-lg border border-line p-6 sm:p-8 transition-colors duration-300 sm:hover:bg-surface/70 [&:has(.cs-visual:hover)_.cs-cta]:decoration-foreground [&:has(.cs-title:hover)_.cs-cta]:decoration-foreground [&:has(.cs-title:hover)_.cs-arrow]:translate-x-1 [&:has(.cs-visual:hover)_.cs-arrow]:translate-x-1";
 
 function CaseStudy({ p }: { p: Project }) {
   const v = visuals[p.slug];
@@ -182,7 +180,7 @@ function CaseStudy({ p }: { p: Project }) {
       <li className={ITEM}>
         <div className={BOX}>
           <Meta p={p} />
-          <Title p={p} large />
+          <Title p={p} />
           <div className="mt-6 space-y-6">
             <Details p={p} />
           </div>
@@ -205,7 +203,7 @@ function CaseStudy({ p }: { p: Project }) {
             {v.node}
           </Link>
           <div className="mt-7">
-            <Title p={p} large />
+            <Title p={p} />
           </div>
           <div className="mt-6 space-y-6">
             <Details p={p} />
@@ -233,7 +231,7 @@ function CaseStudy({ p }: { p: Project }) {
       <li className={ITEM}>
         <div className={`${BOX} ${v.bleed ? "overflow-hidden" : ""}`}>
           <Meta p={p} />
-          <Title p={p} large />
+          <Title p={p} />
           <div className={`mt-6 ${grid}`}>
             {visual}
             <div className="space-y-6 lg:self-start">

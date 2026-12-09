@@ -31,8 +31,8 @@ export async function Figure({ src, alt, caption, wide = true, priority, tone, f
   return (
     <figure className={`my-14 ${wide ? "-mx-6 sm:mx-0" : ""} ${hideOnMobile ? "hidden md:block" : ""}`}>
       <div
-        className={`overflow-hidden sm:rounded-3xl ${
-          tone === "dark" ? "bg-[#161514]" : "bg-surface"
+        className={`overflow-hidden sm:rounded-lg ${
+          tone === "dark" ? "bg-[#15171c]" : "bg-surface"
         } ${portrait ? "py-8" : ""}`}
       >
         <Image

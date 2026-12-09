@@ -52,7 +52,7 @@ const tour = [
 ];
 
 const overview = [
-  ["Role", "System design and user flows"],
+  ["Role", "Senior Product Designer — system design and user flows"],
   ["Company", "Dresma"],
   ["Platform", "Web application"],
   ["Timeline", "Feb 2024 – Feb 2025"],

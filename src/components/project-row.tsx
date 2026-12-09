@@ -8,7 +8,7 @@ export function ProjectRow({ project, index }: { project: Project; index: number
         href={`/work/${project.slug}`}
         className="group grid gap-6 py-8 transition-colors sm:grid-cols-[3rem_1fr_auto] sm:items-center sm:gap-8 sm:px-4 sm:hover:bg-surface/70"
       >
-        <span className="font-serif text-3xl text-[#cfc9be] transition-colors group-hover:text-foreground">
+        <span className="font-serif text-3xl text-[var(--faint)] transition-colors group-hover:text-foreground">
           {String(index + 1).padStart(2, "0")}
         </span>
         <div>

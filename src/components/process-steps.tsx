@@ -37,7 +37,7 @@ export function ProcessSteps() {
       </div>
       <div className="mt-5 h-32">
         <div key={active} className="process-in">
-          <p className="text-2xl leading-tight">{step.title}</p>
+          <p className="text-xl leading-tight">{step.title}</p>
           <p className="mt-3 text-sm leading-relaxed text-muted italic">{step.detail}</p>
         </div>
       </div>

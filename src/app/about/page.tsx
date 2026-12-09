@@ -159,7 +159,7 @@ export default function AboutPage() {
         {/* Black and white at rest; on hover the colour photo (same shot) fades in over it.
             The sources are 1200px masters; Next serves 640/750/1080px versions (q85) to fit
             the 320px slot at 1x–3x screens, so each photo is compressed only once. */}
-        <div className="group relative w-full max-w-xs overflow-hidden rounded-3xl bg-[#111]">
+        <div className="group relative w-full max-w-xs overflow-hidden rounded-lg bg-[#111]">
           <Image
             src="/about/my-photo-bw.webp"
             alt="Portrait of Tushar Hudkar"

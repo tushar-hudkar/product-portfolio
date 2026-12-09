@@ -4,6 +4,8 @@ export type Project = {
   shortTitle: string;
   cardTitle?: string; // shorter heading for the homepage card
   summary: string;
+  headline?: string; // case study page title: the story, not the product name (title stays for cards and metadata)
+  intro?: string; // case study page summary under the headline (summary stays for cards)
   company: string;
   year: string;
   platform: string;
@@ -30,22 +32,26 @@ export const projects: Project[] = [
     shortTitle: "AI-powered marketplace listing",
     summary:
       "Designing an end-to-end AI experience that transforms fragmented seller workflows into a unified marketplace listing platform.",
+    headline: "Helping Amazon sellers improve every listing, without losing control",
+    intro:
+      "Sellers rebuilt every Amazon listing by hand, across separate tools, agencies and spreadsheets. I designed one AI‑assisted workflow that connects to their Amazon account, shows which listings are weak and why, and leaves every decision that matters with the seller.",
     company: "Dresma",
     year: "2024–25",
-    platform: "Web app",
-    role: "Product Designer — research, strategy, IA, interaction design",
+    platform: "Web application",
+    role: "Senior Product Designer — research, strategy, IA, interaction design",
     timeline: "Feb 2024 – Feb 2025",
-    team: "Founders, Product, Engineering, AI, Marketing, Sales",
+    team: "Founders, Product, Engineering and Marketing",
     prototype: "/work/amazon-listing",
     hideHeroHighlight: true,
     highlight: {
       value: "28% → 64%",
       label: "Activation rate",
-      section: "Impact & Reflection",
+      section: "Impact",
     },
     tags: ["Generative AI", "B2B SaaS", "E-commerce"],
     cover: "/work/ai-marketplace-listing/cover.webp",
     coverTone: "dark",
+    hideHeroCover: true,
   },
   {
     slug: "design-studio",
@@ -120,7 +126,7 @@ export const projects: Project[] = [
     company: "Dresma",
     year: "2024",
     platform: "Web app",
-    role: "Product Designer — AI experience & system design",
+    role: "Senior Product Designer — AI experience & system design",
     tags: ["Agentic AI", "Conversational UX", "Multi-agent"],
     // Scope, not a metric: the five specialist agents named in the case study.
     highlight: { value: "5 agents", label: "In one shared conversation" },

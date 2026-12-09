@@ -67,7 +67,7 @@ function CheckCard({ x, y, ci, pass, id }: { x: number; y: number; ci: number; p
         const iy = titleY + 18 + TY.item + k * itemGap;
         return (
           <g key={item}>
-            <rect x={x + 20} y={iy - 12} width={14} height={14} rx={3.5} fill="#f2efe9" stroke={LINE} />
+            <rect x={x + 20} y={iy - 12} width={14} height={14} rx={3.5} fill="#eaedf1" stroke={LINE} />
             <g opacity={0}>
               <animate attributeName="opacity" dur={`${T}s`} repeatCount="indefinite" values="0;0;1;1;0" keyTimes={kt(0, at, at + 0.2, 9.4, T)} />
               <rect x={x + 20} y={iy - 12} width={14} height={14} rx={3.5} fill={GREEN} />
@@ -112,7 +112,7 @@ function OutputCard({ x, top, id }: { x: number; top: number; id: string }) {
             {i > 0 && <line x1={x + 18} y1={cy - ROW / 2} x2={right} y2={cy - ROW / 2} stroke="#efebe4" />}
             <g>
               <animate attributeName="opacity" dur={`${T}s`} repeatCount="indefinite" values="1;1;0;0;1" keyTimes={kt(0, at, at + 0.3, 9.4, T)} />
-              <rect x={x + 18} y={cy - 16} width={32} height={32} rx={9} fill="#f2efe9" />
+              <rect x={x + 18} y={cy - 16} width={32} height={32} rx={9} fill="#eaedf1" />
               <rect x={x + 62} y={cy - 11} width={88} height={8} rx={4} fill="#efebe4" />
               <rect x={x + 62} y={cy + 5} width={56} height={7} rx={3.5} fill="#f4f1eb" />
               <rect x={right - 76} y={cy - 11} width={76} height={8} rx={4} fill="#efebe4" />
@@ -134,7 +134,7 @@ function OutputCard({ x, top, id }: { x: number; top: number; id: string }) {
                   {" "}/100
                 </tspan>
               </text>
-              <rect x={right - 96} y={cy + 10} width={96} height={4} rx={2} fill="#f2efe9" />
+              <rect x={right - 96} y={cy + 10} width={96} height={4} rx={2} fill="#eaedf1" />
               <rect x={right - 96} y={cy + 10} width={0} height={4} rx={2} fill={t.fg}>
                 <animate attributeName="width" dur={`${T}s`} repeatCount="indefinite" values={`0;0;${bar};${bar};0`} keyTimes={kt(0, at + 0.1, at + 0.9, 9.4, T)} />
               </rect>
