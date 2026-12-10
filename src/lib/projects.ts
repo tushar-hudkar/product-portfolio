@@ -140,7 +140,21 @@ export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);
 }
 
+// The case study order everywhere: homepage, Work page and each page's "next case study".
+export const caseStudyOrder = [
+  "ai-marketplace-listing",
+  "saas-content-platform",
+  "product-capture-app",
+  "agentic-ai-workflow",
+  "design-studio",
+];
+
+export function orderedCaseStudies() {
+  return caseStudyOrder.map((slug) => projects.find((p) => p.slug === slug)).filter((p): p is Project => !!p);
+}
+
 export function getNextProject(slug: string) {
-  const i = projects.findIndex((p) => p.slug === slug);
-  return projects[(i + 1) % projects.length];
+  const list = orderedCaseStudies();
+  const i = list.findIndex((p) => p.slug === slug);
+  return list[(i + 1) % list.length];
 }

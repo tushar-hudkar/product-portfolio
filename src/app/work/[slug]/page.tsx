@@ -6,7 +6,9 @@ import { notFound } from "next/navigation";
 import GithubSlugger from "github-slugger";
 import { Figure } from "@/components/figure";
 import { Toc } from "@/components/toc";
-import { getNextProject, getProject, projects } from "@/lib/projects";
+import { getProject, projects } from "@/lib/projects";
+import { BackToTop } from "@/components/back-to-top";
+import { WorkNav } from "@/components/work-nav";
 import { pageMetadata } from "@/lib/metadata";
 
 export function generateStaticParams() {
@@ -46,7 +48,6 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
   if (!project) notFound();
 
   const { default: Content } = await import(`@/content/work/${slug}.mdx`);
-  const next = getNextProject(slug);
   const sections = getSections(slug);
   const impactId = sections.find((s) => s.text === project.highlight?.section)?.id;
 
@@ -148,19 +149,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         </div>
       </div>
 
-      <nav aria-label="Next case study" className="mx-auto mt-32 max-w-6xl px-6">
-        <Link
-          href={`/work/${next.slug}`}
-          className="group grid gap-4 rounded-lg bg-surface p-8 transition-colors hover:bg-[#e1e5eb] sm:p-12"
-        >
-          <p className="font-hand text-2xl text-brand">next case study</p>
-          <p className="font-serif text-3xl leading-tight sm:text-5xl">
-            {next.cardTitle ?? next.title}{" "}
-            <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
-          </p>
-          <p className="max-w-2xl text-muted">{next.summary}</p>
-        </Link>
-      </nav>
+      <WorkNav current={slug} />
+      <BackToTop />
     </article>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/metadata";
 import { FairmarqStory } from "./story";
+import { BackToTop } from "@/components/back-to-top";
+import { WorkNav } from "@/components/work-nav";
 import "./fairmarq.css";
 
 export const metadata: Metadata = pageMetadata({
@@ -13,5 +15,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function FairmarqPage() {
-  return <FairmarqStory />;
+  return (
+    <>
+      <FairmarqStory />
+      <WorkNav current="fairmarq" palette="fairmarq" />
+      <BackToTop tone="light" />
+    </>
+  );
 }

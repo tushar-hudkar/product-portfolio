@@ -49,7 +49,7 @@ export function FooterName({ name }: { name: string }) {
       onPointerEnter={enter}
       onPointerMove={move}
       onPointerLeave={leave}
-      className="name-spot mt-16 -mb-[0.1em] sm:mt-24 text-center font-serif text-[17vw] leading-none tracking-tight whitespace-nowrap lowercase select-none"
+      className="name-spot mt-16 -mb-[0.1em] sm:mt-24 text-center font-serif text-[15vw] leading-none tracking-tight whitespace-nowrap lowercase select-none"
     >
       {name}
     </p>

@@ -1,19 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { projects, type Project } from "@/lib/projects";
+import { orderedCaseStudies, type Project } from "@/lib/projects";
 import { FlowE, FlowEVertical } from "./listing-flow";
 import { HandPhone } from "./hand-phone";
 import { PhoneFrame } from "./phone-frame";
+import { SectionIntro } from "@/components/section-intro";
 import { StudioScreens } from "./studio-screens";
 
 // Display order on the homepage.
-const ORDER = [
-  "ai-marketplace-listing",
-  "saas-content-platform",
-  "product-capture-app",
-  "agentic-ai-workflow",
-  "design-studio",
-];
 
 const CAPTURE = {
   screen: "/work/product-capture-app/camera-screen.svg",
@@ -165,7 +159,7 @@ function Details({ p }: { p: Project }) {
 }
 
 // Each case study is a bordered box the width of the page column, lined up with the
-// "featured work" label and the rest of the page; 32px padding (24px on phones).
+// "case studies" heading and the rest of the page; 32px padding (24px on phones).
 // On hover it takes the live site's row tint, and hovering the visual or the title darkens the CTA underline and nudges its arrow.
 const ITEM = "mx-auto max-w-6xl px-6";
 const BOX =
@@ -260,12 +254,11 @@ function CaseStudy({ p }: { p: Project }) {
 }
 
 export function CaseStudies() {
-  const ordered = ORDER.map((slug) => projects.find((p) => p.slug === slug)).filter((p): p is Project => !!p);
+  const ordered = orderedCaseStudies();
   return (
     <section id="work" className="scroll-mt-20 pt-28">
-      {/* 27px + the ~5px the handwriting leaves under its letters = the 32px gap between cards. */}
-      <div className="mx-auto mb-[27px] max-w-6xl px-6">
-        <h2 className="font-hand text-2xl text-brand">featured work</h2>
+      <div className="mx-auto mb-10 max-w-6xl px-6">
+        <SectionIntro id="case-studies" tag="case studies" title="From research to measurable outcomes." />
       </div>
       <ol className="space-y-8">
         {ordered.map((p) => (

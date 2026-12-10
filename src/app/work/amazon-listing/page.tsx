@@ -5,6 +5,8 @@ import { ArrowsClockwise, Info, Laptop, Sparkle, UserCheck, UsersThree } from "@
 import { pageMetadata } from "@/lib/metadata";
 import { Reveal } from "./reveal";
 import { LivePrototype } from "./live";
+import { BackToTop } from "@/components/back-to-top";
+import { WorkNav } from "@/components/work-nav";
 import "./amazon-listing.css";
 
 // The platform's own interface typeface, so the story reads in the product's voice.
@@ -201,6 +203,7 @@ const months = [
 export default function AmazonListingPage() {
   const total = parts.reduce((a, p) => a + p.pts, 0);
   return (
+    <>
     <div className={`al ${instrument.variable}`} data-dark-hero>
       <Reveal />
 
@@ -538,6 +541,10 @@ export default function AmazonListingPage() {
           </div>
         </div>
       </section>
+      <BackToTop tone="light" />
     </div>
+    {/* Outside .al, so its element styles don't reach the links. */}
+    <WorkNav current="amazon-listing" palette="listing" />
+    </>
   );
 }

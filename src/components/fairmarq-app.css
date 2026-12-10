@@ -1,0 +1,39 @@
+/* Fairmarq app overlay for the homepage and Work page: the same look as on the Fairmarq project page
+   (src/app/work/fairmarq/fairmarq.css), with its own fqa- names so the two never clash. */
+.fqa-overlay {
+  --bg: #0b0d0c; --raised: #1a1e1c; --line: #232725; --text: #f2f4f3; --muted: #9ba19d; --accent: #19c37d;
+  position: fixed; inset: 0; z-index: 60; background: rgba(4, 6, 5, .86);
+  -webkit-backdrop-filter: blur(16px) saturate(.8); backdrop-filter: blur(16px) saturate(.8);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 20px max(20px, env(safe-area-inset-bottom, 0px));
+  opacity: 0; transition: opacity .2s ease;
+}
+.fqa-overlay.open { opacity: 1; }
+.fqa-phone { --h: min(852px, calc(100svh - 64px)); border-radius: 52px; padding: 11px; background: linear-gradient(160deg, #2a2f2c, #141715 40%, #0e100f); box-shadow: 0 0 0 1px #2c312e, 0 40px 80px -30px rgba(0,0,0,.8); }
+.fqa-scr { height: var(--h); aspect-ratio: 393 / 852; border-radius: 42px; overflow: hidden; position: relative; background: var(--bg); }
+.fqa-scr iframe { position: absolute; top: 0; left: 0; width: 393px; height: 852px; border: 0; transform-origin: 0 0; }
+
+/* Close sits on the right edge, where the project page's floating button is; Restart below it once you're past the start. */
+.fqa-actions { position: fixed; z-index: 2; top: calc(50% - 30px); right: max(20px, calc((100vw - 1152px) / 2 - 92px)); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.fqa-close, .fqa-restart { position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); cursor: pointer; color: var(--text); background: var(--raised); }
+.fqa-close { width: 60px; height: 60px; border-radius: 30px; }
+.fqa-restart { width: 48px; height: 48px; border-radius: 24px; color: var(--muted); }
+.fqa-close:hover, .fqa-restart:hover { background: #252a27; color: var(--text); }
+.fqa-close:focus-visible, .fqa-restart:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.fqa-label { display: none; }
+.fqa-tip { position: absolute; right: calc(100% + 12px); white-space: nowrap; background: var(--raised); color: var(--text); font-size: 13px; font-weight: 500; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); opacity: 0; transform: translateX(6px); transition: opacity .15s ease, transform .15s ease; pointer-events: none; }
+.fqa-close:hover .fqa-tip, .fqa-restart:hover .fqa-tip, .fqa-close:focus-visible .fqa-tip, .fqa-restart:focus-visible .fqa-tip { opacity: 1; transform: none; }
+
+/* Phones: the app full screen, with a slim bar above it for Close (and Restart), so nothing covers the app. */
+@media (max-width: 900px) {
+  .fqa-overlay { padding: env(safe-area-inset-top, 0px) 0 0; background: var(--bg); justify-content: flex-start; gap: 0; }
+  .fqa-phone { flex: 1; min-height: 0; width: 100%; border-radius: 0; padding: 0; background: none; box-shadow: none; }
+  .fqa-scr { border-radius: 0; height: 100%; width: 100%; aspect-ratio: auto; }
+  .fqa-scr iframe { position: static; width: 100%; height: 100%; transform: none; }
+  .fqa-actions { position: static; flex-direction: row; justify-content: space-between; align-self: stretch; height: 48px; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--bg); flex: none; }
+  .fqa-close, .fqa-restart { width: auto; height: 40px; border: 0; border-radius: 20px; background: transparent; gap: 8px; padding: 0 10px; font-size: 15px; font-weight: 500; }
+  .fqa-restart { color: var(--accent); }
+  .fqa-label { display: inline; }
+  .fqa-tip { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .fqa-overlay, .fqa-tip { transition: none; } }
