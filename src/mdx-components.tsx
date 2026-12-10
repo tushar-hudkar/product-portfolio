@@ -1,6 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import { Figure } from "@/components/figure";
-import { Metrics, Callout, Cards, Card, Lead, Insight, Decision, Row, Stages } from "@/components/case-study";
+import { Metrics, Callout, Cards, Card, Lead, Insight, Decision, Row, Stages, Sources } from "@/components/case-study";
 
 const isRight = (props: { align?: string; style?: { textAlign?: string } }) =>
   props.align === "right" || props.style?.textAlign === "right";
@@ -56,6 +56,7 @@ const components: MDXComponents = {
   Decision,
   Row,
   Stages,
+  Sources,
 };
 
 export function useMDXComponents(): MDXComponents {

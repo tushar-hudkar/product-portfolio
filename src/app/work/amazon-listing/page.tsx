@@ -184,7 +184,6 @@ const journey: { label: string; t: string; s: string; points?: string[] }[] = [
 const metrics = [
   ["28% → 64%", "Activation rate"],
   ["25% → 46%", "Retention rate"],
-  ["75% → 54%", "Churn rate"],
   ["255 → 872", "Active users"],
 ];
 
@@ -511,9 +510,9 @@ export default function AmazonListingPage() {
           <div className="head" data-rv>
             <Num n={6} label="Outcomes" />
             <h2>What changed <em>after launch.</em></h2>
-            <p className="lede">On the live Dresma platform, May to November 2024. Better activation and retention grew active users from 255 to 872.</p>
+            <p className="lede">On Dresma’s live Amazon Listing platform, May to November 2024, better activation and retention grew its active users from 255 to 872.</p>
           </div>
-          <div className="stats four" data-rv>
+          <div className="stats three" data-rv>
             {metrics.map(([n, w]) => (
               <div key={w}>
                 <strong>{n}</strong>
@@ -523,7 +522,7 @@ export default function AmazonListingPage() {
           </div>
           <div className="months" data-rv role="region" aria-labelledby="months-cap" tabIndex={0}>
             <table>
-              <caption id="months-cap">Month by month on the live platform, 2024</caption>
+              <caption id="months-cap">Month by month on the Amazon Listing platform, 2024</caption>
               <thead>
                 <tr>{monthsHead.map((h) => <th key={h} scope="col">{h}</th>)}</tr>
               </thead>

@@ -34,7 +34,7 @@ const lessons = [
 ];
 
 // Matches the resume and LinkedIn (Nov 2025): titles, dates and points. `freelance` adds a tag beside the company.
-const experience: { period: string; role: string; company: string; freelance?: boolean; label: string; points: string[] }[] = [
+const experience: { period: string; role: string; company: string; freelance?: boolean; label: string; points: string[]; impact?: string[] }[] = [
   {
     period: "Nov 2025 – Present",
     role: "Product Design Consultant",
@@ -51,11 +51,15 @@ const experience: { period: string; role: string; company: string; freelance?: b
     period: "Dec 2021 – Mar 2025",
     role: "Senior Product Designer",
     company: "Dresma",
-    label: "Business impact · Sep 2023 – Nov 2024",
+    label: "Product impact",
     points: [
-      "220% growth in average monthly users.",
-      "Churn down from 75% to 54%.",
-      "Conversion up from 0.8% to 1.4%.",
+      "Amazon Listing platform: activation up from 28% to 64% and monthly retention from 25% to 46%, growing active users from 255 to 872 in seven months.",
+      "Design Studio: activated users grew from 120 to 1,710.",
+    ],
+    // Whole-Dresma numbers, kept apart from the product results above.
+    impact: [
+      "Platform users up about 45% (Oct–Dec 2022 to Sep–Nov 2024).",
+      "Conversion up from 0.8% to 1.4% (Sep 2023 – Nov 2024).",
     ],
   },
   {
@@ -209,6 +213,16 @@ export default function AboutPage() {
                     <li key={pt}>{pt}</li>
                   ))}
                 </ul>
+                {job.impact && (
+                  <>
+                    <p className="mt-8 text-xs uppercase tracking-widest text-muted">Business impact</p>
+                    <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed marker:text-muted">
+                      {job.impact.map((pt) => (
+                        <li key={pt}>{pt}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             </li>
           ))}

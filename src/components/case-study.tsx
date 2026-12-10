@@ -7,7 +7,7 @@ export function Metrics({
   items: { value: string; label: string }[];
 }) {
   return (
-    <div className="my-10 grid gap-3 sm:grid-cols-3">
+    <div className={`my-10 grid gap-3 ${items.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
       {items.map((m) => (
         <div key={m.label} className="rounded-lg bg-brand/10 p-6">
           <p className="font-serif text-2xl whitespace-nowrap text-brand">{m.value}</p>
@@ -132,5 +132,28 @@ export function Stages({ items }: { items: { t: string; s: string[] }[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+/** A small, visible source line under outside facts. Each source opens in a new tab. */
+export function Sources({ items }: { items: { name: string; href: string }[] }) {
+  return (
+    <p className="-mt-1 mb-4 max-w-[65ch] text-sm leading-relaxed text-muted">
+      Sources:{" "}
+      {items.map((s, i) => (
+        <span key={s.href}>
+          <a
+            href={s.href}
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-line decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+          >
+            {s.name}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          {i < items.length - 1 ? ", " : ""}
+        </span>
+      ))}
+    </p>
   );
 }

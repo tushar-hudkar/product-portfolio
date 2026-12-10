@@ -247,9 +247,9 @@
 .al .legend3.tight { margin-top: 0; }
 
 /* Metrics */
-.al .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.al .stats.four strong { font-size: clamp(30px, 3.2vw, 44px); white-space: nowrap; color: var(--text); }
-.al .stats.four > div:first-child strong { color: var(--text); }
+.al .stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.al .stats.three strong { font-size: clamp(30px, 3.2vw, 44px); white-space: nowrap; color: var(--text); }
+.al .stats.three > div:first-child strong { color: var(--text); }
 .al .months { margin-top: 40px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
 .al .months:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
 .al .months table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -265,7 +265,6 @@
   .al .tour { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .al .tour li:nth-child(odd) { padding-left: 0; border-left: 0; }
   .al .tour li:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .al .stats.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
   .al .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -273,7 +272,7 @@
   .al .overview-ch { padding: 56px 0; }
 }
 @media (max-width: 560px) {
-  .al .overview, .al .stats.four, .al .tour { grid-template-columns: minmax(0, 1fr); }
+  .al .overview, .al .stats.three, .al .tour { grid-template-columns: minmax(0, 1fr); }
   .al .tour li { padding: 16px 0; border-left: 0; }
   .al .tour li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
   .al .pill.big-cta { width: 100%; justify-content: center; }
