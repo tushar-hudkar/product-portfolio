@@ -2,10 +2,10 @@
 export const site = {
   name: "Tushar Hudkar",
   role: "Senior Product Designer & UX Lead", // the LinkedIn headline
-  email: "hudkar.design@gmail.com",
+  email: "tusharhudkar5@gmail.com",
   phone: "+91 9560855095",
   linkedin: "https://www.linkedin.com/in/tushar-hudkar",
-  resume: "https://drive.google.com/file/d/1tPgs962U7wxhh3Rd9E4JuM13_glUse5v/view?usp=sharing",
+  resume: "https://drive.google.com/file/d/1i9VTg8TZK0TjsCqGIQFrsYll9ncTWJ8m/view?usp=sharing",
   url: "https://tusharhudkar.vercel.app",
   // The resume summary's first sentence: Google shows about 155 characters.
   description:
