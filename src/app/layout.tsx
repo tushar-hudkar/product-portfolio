@@ -60,6 +60,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // globals.css scrolls smoothly; this lets Next switch that off while changing pages, so a new page starts at the
+      // top instead of stopping partway (Next 16 only does this when asked).
+      data-scroll-behavior="smooth"
       className={`${monaSans.variable} ${geistSans.variable} ${geistMono.variable} ${editorsNote.variable} ${caveat.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">

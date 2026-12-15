@@ -15,8 +15,8 @@ const projectPages: (Item & { key: string })[] = [
   {
     key: "amazon-listing",
     href: "/work/amazon-listing",
-    title: "Amazon Listing",
-    summary: "Score every listing in a catalog, fix the gaps with AI, and publish nothing until the seller says yes.",
+    title: "Marketplace Listing Platform",
+    summary: "Score every listing in a catalog, fix the gaps with AI, and publish once the seller approves, so a whole catalog improves in one pass instead of one listing at a time.",
   },
   {
     key: "fairmarq",
@@ -73,6 +73,8 @@ export function WorkNav({ current, palette = "site" }: { current: string; palett
     label = "next case study";
     next = { href: `/work/${n.slug}`, title: n.cardTitle ?? n.title, summary: n.summary };
   }
+  // "Back to the list you came from": project pages → the projects, case studies → the case study list.
+  const all = projectIndex >= 0 ? { href: "/#work", label: "View all work" } : { href: "/#case-studies", label: "View all case studies" };
   const pair = pairs[current];
   // Don't offer the pair twice if it is also the "next" page.
   const showPair = pair && pair.href !== next.href && (projectIndex >= 0 || getProject(current));
@@ -98,8 +100,8 @@ export function WorkNav({ current, palette = "site" }: { current: string; palett
           ) : (
             <span />
           )}
-          <Link href="/work" className={`underline underline-offset-[6px] transition-colors ${c.link}`}>
-            View all work →
+          <Link href={all.href} className={`underline underline-offset-[6px] transition-colors ${c.link}`}>
+            {all.label} →
           </Link>
         </div>
       </nav>

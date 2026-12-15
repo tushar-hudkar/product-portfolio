@@ -21,7 +21,7 @@ import {
   tone,
 } from "./flow-parts";
 
-// The homepage visual for "AI Powered Marketplace Listing Platform": product data from the
+// The homepage visual for "AI-Powered Marketplace Listing Platform": product data from the
 // sources runs through the AI engine and both checks into scored listings. FlowE is the wide
 // version (from 1024px); FlowEVertical runs top to bottom for narrower screens.
 

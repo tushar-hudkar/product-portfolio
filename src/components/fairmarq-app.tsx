@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./fairmarq-app.css";
+import { useInertOutside } from "./use-inert-outside";
 
 /**
  * "Try the app" for Fairmarq on the homepage and Work page: the full app, from onboarding, in a phone-framed
@@ -23,7 +24,9 @@ export function FairmarqTrigger({ className, style, children, label }: { classNa
       style={style}
       onClick={(e) => {
         e.preventDefault();
-        window.dispatchEvent(new CustomEvent(OPEN_EVENT));
+        // The trigger itself is passed: a mouse click doesn't focus a link in every browser (Safari), so
+        // document.activeElement can't be trusted for where focus goes back on close.
+        window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: e.currentTarget }));
       }}
     >
       {children}
@@ -40,6 +43,10 @@ export function FairmarqAppOverlay() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const scrRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const unmountTimer = useRef(0);
+  // Tab stays inside the overlay and screen readers skip the page behind it.
+  useInertOutside(dialogRef, open);
 
   // Desktop: the app is 393 × 852, scaled to the phone frame. Phones show it full screen, unscaled.
   const fit = useCallback(() => {
@@ -50,8 +57,10 @@ export function FairmarqAppOverlay() {
   }, []);
 
   useEffect(() => {
-    const onOpen = () => {
-      lastFocus.current = document.activeElement as HTMLElement | null;
+    const onOpen = (e: Event) => {
+      // Reopened within the 200ms fade-out: keep it mounted.
+      window.clearTimeout(unmountTimer.current);
+      lastFocus.current = ((e as CustomEvent).detail as HTMLElement | undefined) ?? (document.activeElement as HTMLElement | null);
       setCanRestart(false);
       setMounted(true);
     };
@@ -62,8 +71,10 @@ export function FairmarqAppOverlay() {
   const close = useCallback(() => {
     setOpen(false);
     document.body.style.overflow = "";
-    window.setTimeout(() => setMounted(false), 200);
-    lastFocus.current?.focus();
+    window.clearTimeout(unmountTimer.current);
+    unmountTimer.current = window.setTimeout(() => setMounted(false), 200);
+    // Next frame, once the page behind is no longer inert (an inert element can't take focus).
+    requestAnimationFrame(() => lastFocus.current?.focus({ preventScroll: true }));
   }, []);
 
   useEffect(() => {
@@ -100,6 +111,7 @@ export function FairmarqAppOverlay() {
   // Rendered into <body>, so the card section's own layer (isolate) can't keep it under the site header.
   return createPortal(
     <div
+      ref={dialogRef}
       className={`fqa-overlay${open ? " open" : ""}`}
       role="dialog"
       aria-modal="true"

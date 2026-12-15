@@ -1,0 +1,9 @@
+/* Entrance: headline words rise in turn (~0.9s in all), then the side details and intro fade up. Off for reduced motion. */
+.hero-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.hero-word { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word { animation: hero-rise 0.8s cubic-bezier(0.2, 0.75, 0.15, 1) both; }
+  .hero-fade { animation: hero-fade 0.8s cubic-bezier(0.2, 0.75, 0.15, 1) both; }
+}
+@keyframes hero-rise { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes hero-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

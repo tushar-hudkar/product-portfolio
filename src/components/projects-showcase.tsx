@@ -74,9 +74,9 @@ function AmazonCard() {
       <div className="px-8 pt-8 sm:px-10 sm:pt-10">
         {/* Dresma wordmark, turned light for the dark card. */}
         <Image src="/logos/dresma-wordmark.svg" alt="Dresma" width={441} height={139} className="h-5 w-auto invert" />
-        <h3 className="mt-6 text-3xl font-semibold tracking-tight">Amazon Listing</h3>
+        <h3 className="mt-6 text-3xl font-semibold tracking-tight">Marketplace Listing Platform</h3>
         <p className="mt-3 max-w-[46ch] text-base leading-relaxed" style={{ color: c.muted }}>
-          Score every listing in a catalog, fix the gaps with AI, and publish nothing until the seller says yes.
+          Score every listing in a catalog, fix the gaps with AI, and publish once the seller approves, so a whole catalog improves in one pass instead of one listing at a time.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
           <PrimaryCta href={AMAZON_PROTOTYPE} bg={c.ink} fg={c.bg}>Try the prototype</PrimaryCta>
@@ -236,7 +236,7 @@ function FairmarqCard() {
 
 export function ProjectsShowcase() {
   return (
-    <section aria-labelledby="projects" className="relative isolate overflow-hidden pt-16 pb-4">
+    <section id="work" aria-labelledby="projects" className="relative isolate scroll-mt-20 overflow-hidden pt-16 pb-4">
       <div className="mx-auto max-w-6xl px-6">
         <SectionIntro id="projects" tag="projects" title="Products you can try." />
         <div className="relative mt-10 grid gap-6 lg:grid-cols-[1.7fr_1fr]">

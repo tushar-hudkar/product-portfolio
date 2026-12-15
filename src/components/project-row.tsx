@@ -21,7 +21,7 @@ export function ProjectRow({ project, index }: { project: Project; index: number
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{project.summary}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {project.highlight && (
-              <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
+              <span className={`rounded-full px-3 py-1 text-xs font-medium ${project.highlight.neutral ? "bg-line/60 text-muted" : "bg-brand/10 text-brand"}`}>
                 {project.highlight.value} {project.highlight.label.toLowerCase()}
               </span>
             )}

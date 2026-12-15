@@ -1,0 +1,49 @@
+/* Floating prototype button (listing case study). Same look as .al .fab on the Amazon Listing project page. */
+.proto-fab {
+  --violet: #b4a6ff;
+  position: fixed; z-index: 40; top: 50%; transform: translateY(-50%);
+  right: max(20px, calc((100vw - 1132px) / 2 - 92px));
+  width: 60px; height: 60px; border-radius: 30px;
+  background: var(--violet); color: #15102b;
+  display: flex; align-items: center; justify-content: center; text-decoration: none;
+  box-shadow: 0 12px 32px -8px rgba(80, 0, 222, .35), 0 0 0 1px rgba(21, 16, 43, .06) inset;
+  transition: transform .2s ease, background .2s ease, opacity .2s ease;
+}
+.proto-fab:hover { transform: translateY(-50%) scale(1.06); background: #c6bbff; }
+.proto-fab::before, .proto-fab::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--violet);
+  opacity: 0; pointer-events: none; animation: proto-fab-ripple 2.4s ease-out 1s 2;
+}
+.proto-fab::after { animation-delay: 2.2s; }
+.proto-fab:hover::before, .proto-fab:focus-visible::before { animation: proto-fab-ripple 1.6s ease-out infinite; }
+.proto-fab:hover::after, .proto-fab:focus-visible::after { animation: proto-fab-ripple 1.6s ease-out .8s infinite; }
+@keyframes proto-fab-ripple { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.8); opacity: 0; } }
+.proto-fab:focus-visible { outline: 2px solid #16181d; outline-offset: 3px; }
+
+/* Hover label: ink on the light page, to the left of the button. */
+.proto-fab-label {
+  position: absolute; right: calc(100% + 12px); white-space: nowrap;
+  background: #16181d; color: #fff; font-size: 13px; font-weight: 500; padding: 8px 12px; border-radius: 999px;
+  opacity: 0; transform: translateX(6px); transition: opacity .15s ease, transform .15s ease; pointer-events: none;
+}
+.proto-fab:hover .proto-fab-label, .proto-fab:focus-visible .proto-fab-label { opacity: 1; transform: none; }
+
+/* Dark pages (Amazon Listing project page): violet glow, and a dark label with a light outline for focus. */
+.proto-fab.on-dark { box-shadow: 0 12px 32px -8px rgba(180, 166, 255, .5), 0 0 0 1px rgba(255, 255, 255, .08) inset; }
+.proto-fab.on-dark:focus-visible { outline-color: #f3f1ec; }
+.proto-fab.on-dark .proto-fab-label { background: #1a1917; color: #f3f1ec; border: 1px solid #2f2c28; }
+
+/* Below 1280px the side margin is too narrow for the button beside the text, so it moves to the bottom-right corner. */
+@media (max-width: 1279px) {
+  .proto-fab {
+    top: auto; transform: none; width: 56px; height: 56px;
+    bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px)); right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .proto-fab:hover { transform: scale(1.06); }
+  /* Near the end, back-to-top takes the corner. */
+  .proto-fab.near-end { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; transition: opacity .2s ease, transform .2s ease, visibility 0s .2s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proto-fab, .proto-fab-label { transition: none; }
+  .proto-fab::before, .proto-fab::after { animation: none !important; }
+}

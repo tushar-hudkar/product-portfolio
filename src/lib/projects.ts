@@ -13,7 +13,7 @@ export type Project = {
   timeline?: string;
   team?: string;
   // section: case study heading the card links to
-  highlight?: { value: string; label: string; section?: string };
+  highlight?: { value: string; label: string; section?: string; neutral?: boolean }; // neutral: a fact, not a result, so shown in grey, never green
   tags: string[];
   cover: string;
   coverTone: "dark" | "light";
@@ -28,8 +28,9 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "ai-marketplace-listing",
-    title: "AI Powered Marketplace Listing Platform",
+    title: "AI-Powered Marketplace Listing Platform",
     shortTitle: "AI-powered marketplace listing",
+    cardTitle: "Marketplace-ready listings, from one AI-assisted workflow",
     summary:
       "Designing an end-to-end AI experience that transforms fragmented seller workflows into a unified marketplace listing platform.",
     headline: "Helping Amazon sellers improve every listing, without losing control",
@@ -128,8 +129,9 @@ export const projects: Project[] = [
     platform: "Web app",
     role: "Senior Product Designer — AI experience & system design",
     tags: ["Agentic AI", "Conversational UX", "Multi-agent"],
-    // Scope, not a metric: the five specialist agents named in the case study.
-    highlight: { value: "5 agents", label: "In one shared conversation" },
+    // Scope, not a result: the five specialist agents named in the case study. Neutral (grey) because the product
+    // was pulled early in production; green would read as a success metric. Revisit with the "What happened" section.
+    highlight: { value: "5 specialized agents", label: "In one shared conversation", neutral: true },
     cover: "/work/agentic-ai-workflow/cover.webp",
     coverTone: "dark",
     hideHeroSummary: true,

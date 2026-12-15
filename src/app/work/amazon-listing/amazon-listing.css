@@ -278,22 +278,7 @@
   .al .pill.big-cta { width: 100%; justify-content: center; }
 }
 
-/* Floating "Open full screen" button, always visible (same pattern as the Fairmarq page) */
-.al .fab { position: fixed; z-index: 40; top: 50%; transform: translateY(-50%); right: max(20px, calc((100vw - 1132px) / 2 - 92px)); width: 60px; height: 60px; border-radius: 30px; background: var(--violet); color: #15102b; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 12px 32px -8px rgba(180,166,255,.5), 0 0 0 1px rgba(255,255,255,.08) inset; transition: transform .2s ease, background .2s ease; }
-.al .fab:hover { transform: translateY(-50%) scale(1.06); background: #c6bbff; }
-.al .fab::before, .al .fab::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--violet); opacity: 0; pointer-events: none; animation: fab-ripple 2.4s ease-out 1s 2; }
-.al .fab::after { animation-delay: 2.2s; }
-.al .fab:hover::before, .al .fab:focus-visible::before { animation: fab-ripple 1.6s ease-out infinite; }
-.al .fab:hover::after, .al .fab:focus-visible::after { animation: fab-ripple 1.6s ease-out .8s infinite; }
-@keyframes fab-ripple { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.8); opacity: 0; } }
-.al .fab:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 30px; }
-.al .fab-label { position: absolute; right: calc(100% + 12px); white-space: nowrap; background: var(--surface); color: var(--text); font: 500 13px var(--sans); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); opacity: 0; transform: translateX(6px); transition: opacity .15s ease, transform .15s ease; pointer-events: none; }
-.al .fab:hover .fab-label, .al .fab:focus-visible .fab-label { opacity: 1; transform: none; }
-@media (max-width: 900px) {
-  .al .fab { top: auto; transform: none; bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px)); right: max(16px, env(safe-area-inset-right, 0px)); width: 56px; height: 56px; }
-  .al .fab:hover { transform: scale(1.06); }
-}
-@media (prefers-reduced-motion: reduce) { .al .fab, .al .fab-label { transition: none; } .al .fab::before, .al .fab::after { animation: none !important; } }
+/* Floating "Open full screen" button: the shared PrototypeFab (src/components/prototype-fab.css). */
 
 /* Problem: smaller full-width heading; scale and objective in one compact box */
 .al .problem-ch .head h2 { max-width: none; }

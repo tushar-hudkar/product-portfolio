@@ -125,7 +125,7 @@ function Tags({ p }: { p: Project }) {
 function Metric({ p }: { p: Project }) {
   if (!p.highlight) return null;
   return (
-    <p className="text-sm font-medium text-brand">
+    <p className={`text-sm font-medium ${p.highlight.neutral ? "text-muted" : "text-brand"}`}>
       {p.highlight.value} {p.highlight.label.toLowerCase()}
     </p>
   );
@@ -191,7 +191,7 @@ function CaseStudy({ p }: { p: Project }) {
           <Meta p={p} extra={v.name && `${v.name.title} — ${v.name.sub}`} />
           <Link
             href={`/work/${p.slug}`}
-            aria-label={`${p.title}: read case study`}
+            aria-label={`${p.cardTitle ?? p.title}: read case study`}
             className="cs-visual mt-5 block border-y border-line"
           >
             {v.node}
@@ -214,7 +214,7 @@ function CaseStudy({ p }: { p: Project }) {
   const visual = v.ownLink ? (
     <div className={visualClass}>{v.node}</div>
   ) : (
-    <Link href={`/work/${p.slug}`} aria-label={`${p.title}: read case study`} className={visualClass}>
+    <Link href={`/work/${p.slug}`} aria-label={`${p.cardTitle ?? p.title}: read case study`} className={visualClass}>
       {v.node}
     </Link>
   );
@@ -256,9 +256,9 @@ function CaseStudy({ p }: { p: Project }) {
 export function CaseStudies() {
   const ordered = orderedCaseStudies();
   return (
-    <section id="work" className="scroll-mt-20 pt-28">
+    <section id="case-studies" aria-labelledby="case-studies-title" className="pt-28">
       <div className="mx-auto mb-10 max-w-6xl px-6">
-        <SectionIntro id="case-studies" tag="case studies" title="From research to measurable outcomes." />
+        <SectionIntro id="case-studies-title" tag="case studies" title="From research to measurable outcomes." />
       </div>
       <ol className="space-y-8">
         {ordered.map((p) => (

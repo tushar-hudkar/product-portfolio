@@ -226,3 +226,22 @@ body {
 }
 
 
+
+/* Header and footer links: text goes Medium on hover/focus without nudging its neighbours.
+   A hidden Medium copy (from data-text) reserves the wider width up front. */
+.weight-hover {
+  display: inline-grid;
+}
+.weight-hover::after {
+  content: attr(data-text) / "";
+  font-weight: 500;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+a:hover .weight-hover,
+a:focus-visible .weight-hover {
+  font-weight: 500;
+}

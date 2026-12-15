@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Instrument_Sans } from "next/font/google";
-import { ArrowsClockwise, Info, Laptop, Sparkle, UserCheck, UsersThree } from "@phosphor-icons/react/ssr";
+import { ArrowsClockwise, Info, Sparkle, UserCheck, UsersThree } from "@phosphor-icons/react/ssr";
+import { PrototypeFab } from "@/components/prototype-fab";
 import { pageMetadata } from "@/lib/metadata";
 import { Reveal } from "./reveal";
 import { LivePrototype } from "./live";
@@ -13,11 +14,11 @@ import "./amazon-listing.css";
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-al-sans", display: "swap" });
 
 export const metadata: Metadata = pageMetadata({
-  title: "Amazon Listing",
+  title: "Marketplace Listing Platform",
   description:
     "Designing a system that scores every Amazon listing in a catalog, fixes the gaps with AI, and sends nothing to Amazon until the seller says yes. A working prototype.",
   path: "/work/amazon-listing",
-  ogTitle: "Amazon Listing · Fix every listing, keep the seller in charge",
+  ogTitle: "Marketplace Listing Platform · Fix every listing, keep the seller in charge",
   images: ["/work/amazon-listing/catalogue.webp"],
 });
 
@@ -207,17 +208,15 @@ export default function AmazonListingPage() {
     <div className={`al ${instrument.variable}`} data-dark-hero>
       <Reveal />
 
-      {/* Always-visible way into the prototype, like the Fairmarq page's floating button. */}
-      <a className="fab" href={PROTOTYPE} target="_blank" rel="noreferrer" aria-label="Open the prototype full screen, in a new tab">
-        <Laptop size={30} weight="bold" aria-hidden />
-        <span className="fab-label" aria-hidden>Open full screen</span>
-      </a>
+      {/* Always-visible way into the prototype (shared with the listing case study): beside the text from 1280px,
+          bottom-right on narrower screens, where it steps aside near the end for back-to-top. */}
+      <PrototypeFab href={PROTOTYPE} tone="dark" label="Open full screen" ariaLabel="Open the prototype full screen, in a new tab" />
 
       {/* 1–2 · HERO AND THE PROTOTYPE */}
       <section className="hero">
         <div className="wrap">
-          <Link className="back" href="/work">← All work</Link>
-          <p className="eyebrow">Dresma · Amazon Listing · B2B SaaS</p>
+          <Link className="back" href="/#work">← All work</Link>
+          <p className="eyebrow">Dresma · Marketplace Listing Platform · B2B SaaS</p>
           <h1>Fix every listing in a catalog. <em>Keep the seller in charge.</em></h1>
           <p className="lede">
             Most sellers improve their Amazon listings one at a time, and it’s slow work that’s easy to get wrong. I

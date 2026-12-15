@@ -47,7 +47,11 @@ const nextConfig: NextConfig = {
   },
   // Earlier versions of the marketplace prototype lived at -v2 and -v3; the one version is /prototype/marketplace.
   async redirects() {
-    return ["v2", "v3"].map((v) => ({ source: `/prototype/marketplace-${v}`, destination: "/prototype/marketplace", permanent: false }));
+    return [
+      ...["v2", "v3"].map((v) => ({ source: `/prototype/marketplace-${v}`, destination: "/prototype/marketplace", permanent: false })),
+      // The Work page is gone: the homepage shows every project and case study. Old /work links land on its work section.
+      { source: "/work", destination: "/#work", permanent: true },
+    ];
   },
   // 85 for the About portrait (the default 75 softens skin and hair).
   images: { qualities: [75, 85] },
