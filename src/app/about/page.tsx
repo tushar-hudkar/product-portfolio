@@ -261,7 +261,7 @@ const lessons = [
 const experience: { period: string; role: string; company: string; freelance?: boolean; label: string; points: string[]; impact?: string[] }[] = [
   {
     period: "Nov 2025 – Present",
-    role: "Product Design Consultant",
+    role: "Senior Product Design Consultant",
     company: "Maayka",
     freelance: true,
     label: "Role",
